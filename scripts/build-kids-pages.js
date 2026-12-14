@@ -222,7 +222,7 @@ ${r.songs.map(songCard).join("\n")}
     write(`/kids/songs/${g.slug}`, shell({
       site, relPath: `/kids/songs/${g.slug}`, current: null, type: "video.other", image: og(g.slug), imageAlt: `Title card for the song ${g.title}`,
       title: `${g.title} — kids song — Stand`,
-      description: clip(`A sing-along song for children for ${g.title} (${g.date.toLowerCase()}): ${g.lesson} With captions, lyrics and hand motions.`, 160),
+      description: clip(`A sing-along song for children for ${g.title} (${g.date}): ${g.lesson} With captions, lyrics and hand motions.`, 160),
       main: `      <article class="devotional song-page">
         <p class="eyebrow"><a href="/kids/songs">Songs</a></p>
         <div class="title-row"><div><p class="day-number">Song ${g.n} · ${seasonPill(g.season)} · ${esc(g.date)}</p><h1>${esc(g.title)}</h1></div></div>

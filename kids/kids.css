@@ -1,0 +1,80 @@
+/* The kids' area (/kids). Loaded after styles.css: same tokens, light and
+   dark, with bigger type, rounder shapes and the season colors. */
+.kids{--kid-radius:20px;--season-violet:#6b4c9a;--season-gold:#f1c879;--season-green:#1e7a49;--season-red:#b3302e;--season-all:#24506a}
+.kids .kids-shell{max-width:1040px}
+.kids .brand-mark{font-size:1.05rem}
+.kids-hero h1{font-family:Georgia,serif;font-size:clamp(2.4rem,7vw,4.4rem);line-height:1.05;font-weight:500;letter-spacing:-.03em;margin:10px 0 16px}
+.kids-hero .landing-lead{font-size:1.15rem;max-width:40em}
+.kids .hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.kids .hero-actions .complete-button{width:auto;padding:15px 26px;border-radius:999px}
+.kids .hero-secondary{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--ink);font-weight:800}
+
+.season-pill{display:inline-block;padding:4px 14px;border-radius:999px;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;vertical-align:middle}
+.season-violet{background:var(--season-violet)}
+.season-gold{background:var(--season-gold);color:#132a3a}
+.season-green{background:var(--season-green)}
+.season-red{background:var(--season-red)}
+.season-all{background:var(--season-all)}
+
+.kid-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.kid-tile{display:flex;flex-direction:column;gap:6px;min-height:150px;padding:22px;border-radius:var(--kid-radius);background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;box-shadow:var(--shadow);transition:transform .15s ease,border-color .15s ease}
+.kid-tile:hover,.kid-tile:focus-visible{transform:translateY(-3px);border-color:var(--gold)}
+.kid-tile-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--gold);color:var(--on-gold);font-size:1.4rem}
+.kid-tile-title{font-family:Georgia,serif;font-size:1.5rem}
+.kid-tile-text{color:var(--muted);font-size:.95rem;line-height:1.45}
+
+.kid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.kid-card{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--kid-radius);background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;box-shadow:var(--shadow);transition:transform .15s ease,border-color .15s ease}
+.kid-card:hover,.kid-card:focus-visible{transform:translateY(-3px);border-color:var(--gold)}
+.kid-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#132a3a}
+.kid-card-body{display:flex;flex-direction:column;gap:4px;padding:14px 16px 18px}
+.kid-card-meta{color:var(--gold-text);font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.kid-card-title{font-family:Georgia,serif;font-size:1.3rem;line-height:1.2}
+.kid-card-text{color:var(--muted);font-size:.92rem;line-height:1.45}
+
+.song-page h1{font-size:clamp(2.4rem,7vw,4.6rem)}
+.song-page .day-number{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.song-lesson{font:italic 1.3rem/1.5 Georgia,serif;margin:0 0 22px}
+.song-video{margin:0 0 30px}
+.song-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:var(--kid-radius);background:#132a3a}
+.song-video video::cue{font-size:1.1em;background:rgba(13,27,36,.82);color:#f7f4ec}
+.song-video figcaption{margin-top:10px;color:var(--muted);font-size:.85rem}
+.try-this{margin-top:10px}
+.lyrics-heading{margin:38px 0 6px}
+.lyrics-block h3{margin:26px 0 8px;font-size:1rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-text)}
+.lyrics-table{width:100%;border-collapse:collapse;font-size:1.05rem}
+.lyrics-table th{text-align:left;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+.lyrics-table td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.lyrics-table td:first-child{width:58%;font-weight:700}
+.lyrics-table td:last-child{color:var(--muted);font-style:italic}
+.lyrics-table .who{display:inline-block;margin-right:4px;padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:var(--gold-text);font-size:.72rem;font-style:normal;letter-spacing:.06em;text-transform:uppercase}
+.kids .day-nav{flex-wrap:wrap;gap:12px;margin-top:34px}
+.kids .day-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700}
+
+.kids-prayer{margin:18px 0;border-radius:var(--kid-radius)}
+.kids-prayer .prayer-title{font-size:1.6rem}
+.kids-prayer p{font:var(--prayer-text)}
+.kids-prayer .prayer-when{font:700 .9rem/1.5 inherit;color:var(--muted);margin-bottom:10px}
+.kids-prayer audio{display:block;width:100%;max-width:420px;margin-top:16px}
+
+.season-block{padding:6px 0 6px 20px;border-left:6px solid var(--line)}
+.season-violet-edge{border-left-color:var(--season-violet)}
+.season-gold-edge{border-left-color:var(--season-gold)}
+.season-green-edge{border-left-color:var(--season-green)}
+.season-red-edge{border-left-color:var(--season-red)}
+.season-block h2{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:1.2rem}
+.season-color{color:var(--muted);font-size:.95rem;font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600}
+.season-songs{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.season-songs li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.season-songs a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700}
+.season-songs span{color:var(--muted);font-size:.85rem}
+.kids-footer .footer-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+.kids .eyebrow a{color:inherit;display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+
+@media (max-width:600px){.kids .devotional{margin:10px 12px 40px}.lyrics-table td:first-child{width:55%}}
+@media (prefers-reduced-motion:reduce){.kid-tile,.kid-card{transition:none}.kid-tile:hover,.kid-card:hover{transform:none}}
+@media print{
+  .kids .topbar,.kids .landing-footer,.kids .song-video,.kids .day-nav,.kids .hero-actions{display:none!important}
+  .kids .devotional{margin:0;padding:0;border:0;box-shadow:none}
+  .lyrics-block{break-inside:avoid}
+}

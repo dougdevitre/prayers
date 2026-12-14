@@ -1,0 +1,325 @@
+// The kids' area: /kids and its pages, generated from kids/songs.json (the 33
+// church-year songs: words, motions and lessons) and the Prayer Book corpus.
+//
+//   /kids                    hub
+//   /kids/songs              all 33 songs, in church-year order
+//   /kids/songs/<slug>       one song: video with captions, lyrics and motions
+//   /kids/prayers            first prayers, with the recordings the app uses
+//   /kids/church-year        the seasons and their colors
+//   /kids/for-grown-ups      how to use the songs at home, in class or at church
+//
+// The kids' pages have their own menu and never link into the app, Steady me
+// now or the fear journeys: a child who wanders off a song page lands on
+// another song, not on a page written for an adult in a hard moment. They
+// carry no script and collect nothing. Videos stream from the kids' media host
+// (KIDS_MEDIA, also in the CSP's media-src); captions and posters are served
+// from this site. English only for now, so each page is its own x-default.
+//
+// Run by scripts/build-day-pages.js (npm run build:seo), which adds the paths
+// it returns to the sitemap.
+
+const fs = require("fs");
+const path = require("path");
+const { prayerBook } = require("../prayerbook.js");
+const { audioManifest } = require("../audio-manifest.js");
+
+const KIDS_MEDIA = "https://prayers-kids-media.vercel.app";
+const ROOT = path.join(__dirname, "..");
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const clip = (text, max) => {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const head = cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:—–-]+$/, "");
+  return /[.!?]$/.test(head) ? head : head + "…";
+};
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+
+const SEASONS = {
+  "All seasons": { cls: "all", about: "The whole year at once: a song to learn the seasons and their colors." },
+  "Advent": { cls: "violet", color: "Violet", about: "Four weeks of getting ready for Jesus. We wait, we hope and we light one more candle each week." },
+  "Christmas": { cls: "gold", color: "White and gold", about: "Jesus is born! We celebrate God coming to us as a little baby, and the people who welcomed him." },
+  "Ordinary Time": { cls: "green", color: "Green", about: "The growing season. Green like plants, because this is when we grow in faith, day by day." },
+  "Lent": { cls: "violet", color: "Violet", about: "Forty days to say sorry, give to others and pray. We make room in our hearts for Jesus." },
+  "Holy Week": { cls: "red", color: "Red and violet", about: "The most important week of the year: Jesus’ last supper, his death on the cross and the quiet wait." },
+  "Easter": { cls: "gold", color: "White and gold", about: "Jesus is alive! Fifty days of alleluias, ending with the Holy Spirit at Pentecost." }
+};
+// The church year in order, for the seasons page.
+const SEASON_ORDER = ["Advent", "Christmas", "Ordinary Time", "Lent", "Holy Week", "Easter"];
+
+// First prayers: the Prayer Book's own words and recordings (never retyped
+// here, so a page cannot drift from the app), plus the Guardian Angel prayer,
+// which the Prayer Book does not carry and which has no recording yet.
+const FIRST_PRAYERS = [
+  { id: "sign-of-the-cross", when: "To begin and end every prayer. Touch forehead, chest, left shoulder, right shoulder." },
+  { id: "our-father", when: "The prayer Jesus taught his friends." },
+  { id: "hail-mary", when: "Saying hello to Mary, Jesus’ mother, and asking her to pray for us." },
+  { id: "glory-be", when: "A short prayer of praise. Good at the end of anything." },
+  { id: "grace-before-meals", when: "Before we eat, to say thank you." },
+  { id: "come-holy-spirit", when: "When we need help to be brave, kind or wise." },
+  { id: "angel-of-god", name: "Angel of God (Guardian Angel Prayer)", when: "At bedtime, or any time we feel alone.",
+    text: "Angel of God, my guardian dear, to whom God’s love commits me here, ever this day be at my side, to light and guard, to rule and guide. Amen." }
+];
+
+function shell({ site, relPath, title, description, image, imageAlt, type = "website", main, current }) {
+  const url = `${site}${relPath}`;
+  const nav = [["/kids", "Kids home"], ["/kids/songs", "Songs"], ["/kids/prayers", "Prayers"], ["/kids/church-year", "Church year"], ["/kids/for-grown-ups", "For grown-ups"]];
+  const items = nav.filter(([h]) => h !== current).map(([h, l]) => `            <li><a href="${h}">${l}</a></li>`).join("\n");
+  return `<!doctype html>
+<html lang="en" class="theme-auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#132a3a" />
+  <meta name="description" content="${esc(description)}" />
+  <meta property="og:title" content="${esc(title)}" />
+  <meta property="og:description" content="${esc(description)}" />
+  <meta property="og:type" content="${type}" />
+  <meta property="og:url" content="${url}" />
+  <meta property="og:image" content="${image}" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="720" />
+  <meta property="og:image:alt" content="${esc(imageAlt)}" />
+  <meta property="og:site_name" content="Stand" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${esc(title)}" />
+  <meta name="twitter:description" content="${esc(description)}" />
+  <meta name="twitter:image" content="${image}" />
+  <meta name="twitter:image:alt" content="${esc(imageAlt)}" />
+  <meta property="og:locale" content="en_US" />
+  <link rel="alternate" hreflang="en" href="${url}" />
+  <link rel="alternate" hreflang="x-default" href="${url}" />
+  <link rel="canonical" href="${url}" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/kids/kids.css" />
+  <title>${esc(title)}</title>
+</head>
+<body class="kids">
+  <div class="app-shell kids-shell">
+    <header class="topbar">
+      <a class="brand" href="/kids" aria-label="Stand Kids"><span class="brand-mark">♪</span><span>KIDS</span></a>
+      <nav class="site-nav" aria-label="Kids menu">
+        <a class="nav-cta" href="/kids/songs">Songs</a>
+        <details class="nav-menu">
+          <summary>Menu</summary>
+          <ul>
+${items}
+          </ul>
+        </details>
+      </nav>
+    </header>
+    <main>
+${main}
+    </main>
+    <footer class="landing-footer kids-footer">
+      <p class="footer-links"><a href="/kids/songs">Songs</a> · <a href="/kids/prayers">Prayers</a> · <a href="/kids/church-year">Church year</a> · <a href="/kids/for-grown-ups">For grown-ups</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+      <p>Free songs and prayers for children. No sign-in, no ads and nothing collected. Grown-ups: <a href="/">Stand, a prayer companion</a>.</p>
+    </footer>
+  </div>
+</body>
+</html>
+`;
+}
+
+const seasonPill = s => `<span class="season-pill season-${SEASONS[s].cls}">${esc(s)}</span>`;
+
+function songCard(g) {
+  return `          <a class="kid-card" href="/kids/songs/${g.slug}">
+            <img src="/kids/posters/${g.slug}.jpg" width="640" height="360" loading="lazy" decoding="async" alt="" />
+            <span class="kid-card-body"><span class="kid-card-meta">Song ${g.n} · ${esc(g.date)}</span><span class="kid-card-title">${esc(g.title)}</span><span class="kid-card-text">${esc(g.lesson)}</span></span>
+          </a>`;
+}
+
+// Consecutive songs in the same season, so Ordinary Time appears where it
+// falls in the year (after Christmas, and again after Easter).
+function runs(songs) {
+  const out = [];
+  for (const g of songs) {
+    const last = out[out.length - 1];
+    if (last && last.season === g.season) last.songs.push(g); else out.push({ season: g.season, songs: [g] });
+  }
+  return out;
+}
+
+function sheetBlock(b) {
+  if (/^(Narrator|How To Sing)/.test(b.h)) return "";
+  const rows = b.rows.length ? b.rows.map(r => `            <tr><td>${r.w ? `<span class="who">${esc(r.w)}</span> ` : ""}${esc(r.t)}</td><td>${esc(r.m || "")}</td></tr>`).join("\n")
+    : `            <tr><td colspan="2">Sing the chorus again, with the same motions.</td></tr>`;
+  return `        <section class="lyrics-block">
+          <h3>${esc(b.h)}</h3>
+          <table class="lyrics-table">
+            <thead><tr><th scope="col">Sing</th><th scope="col">Do</th></tr></thead>
+            <tbody>
+${rows}
+            </tbody>
+          </table>
+        </section>`;
+}
+
+function build({ SITE_URL }) {
+  const site = SITE_URL;
+  const { songs } = JSON.parse(fs.readFileSync(path.join(ROOT, "kids", "songs.json"), "utf8"));
+  const og = slug => `${site}/kids/posters/${slug}.jpg`;
+  const hubImage = og(songs[0].slug);
+  const paths = [];
+  const write = (relPath, html) => {
+    const file = path.join(ROOT, relPath.slice(1) + (fs.existsSync(path.join(ROOT, relPath.slice(1))) && fs.statSync(path.join(ROOT, relPath.slice(1))).isDirectory() ? "/index.html" : ".html"));
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, html);
+    paths.push(relPath);
+  };
+  fs.mkdirSync(path.join(ROOT, "kids", "songs"), { recursive: true });
+
+  // /kids
+  write("/kids", shell({
+    site, relPath: "/kids", current: "/kids", image: hubImage, imageAlt: "Kids songs for the church year",
+    title: "Kids — songs and prayers for the church year — Stand",
+    description: "Free sing-along songs and first prayers for children: 33 songs for the church year with captions and hand motions, and prayers to listen to.",
+    main: `      <section class="landing-hero kids-hero">
+        <p class="eyebrow">For children, families and classrooms</p>
+        <h1>Sing and pray through the church year</h1>
+        <p class="landing-lead">Thirty-three short songs, one for each season and feast, with the words on screen and a hand motion for every line. And the first prayers every child learns, ready to listen to.</p>
+        <div class="hero-actions"><a class="complete-button" href="/kids/songs">Watch the songs</a><a class="hero-secondary" href="/kids/prayers">First prayers</a></div>
+      </section>
+      <section class="landing-section">
+        <h2 class="section-kicker">Explore</h2>
+        <div class="kid-tiles">
+          <a class="kid-tile tile-songs" href="/kids/songs"><span class="kid-tile-icon" aria-hidden="true">♪</span><span class="kid-tile-title">Songs</span><span class="kid-tile-text">33 sing-along videos, from Advent to Christ the King.</span></a>
+          <a class="kid-tile tile-prayers" href="/kids/prayers"><span class="kid-tile-icon" aria-hidden="true">✦</span><span class="kid-tile-title">Prayers</span><span class="kid-tile-text">The Sign of the Cross, the Our Father, the Hail Mary and more.</span></a>
+          <a class="kid-tile tile-year" href="/kids/church-year"><span class="kid-tile-icon" aria-hidden="true">◐</span><span class="kid-tile-title">Church year</span><span class="kid-tile-text">The seasons, their colors and what each one is for.</span></a>
+          <a class="kid-tile tile-grown" href="/kids/for-grown-ups"><span class="kid-tile-icon" aria-hidden="true">☰</span><span class="kid-tile-title">For grown-ups</span><span class="kid-tile-text">How to lead a song at home, in class or at church.</span></a>
+        </div>
+      </section>
+      <section class="landing-section">
+        <h2 class="section-kicker">Start here</h2>
+        <div class="kid-grid">
+${songCard(songs[0])}
+        </div>
+      </section>`
+  }));
+
+  // /kids/songs
+  write("/kids/songs", shell({
+    site, relPath: "/kids/songs", current: "/kids/songs", image: hubImage, imageAlt: "Kids songs for the church year",
+    title: "Kids songs for the church year — all 33 — Stand",
+    description: "All 33 sing-along songs for children, in church-year order from Advent to Christ the King, each with captions, lyrics and a hand motion for every line.",
+    main: `      <section class="landing-hero kids-hero">
+        <p class="eyebrow"><a href="/kids">Kids</a></p>
+        <h1>Songs for the church year</h1>
+        <p class="landing-lead">Each video is about two and a half minutes: a short story, a countdown, the song with every word on screen, a moment for the children to answer, and one thing to try today.</p>
+      </section>
+${runs(songs).map((r, i) => `      <section class="landing-section" id="season-${i + 1}">
+        <h2 class="section-kicker">${seasonPill(r.season)}</h2>
+        <div class="kid-grid">
+${r.songs.map(songCard).join("\n")}
+        </div>
+      </section>`).join("\n")}`
+  }));
+
+  // /kids/songs/<slug>
+  songs.forEach((g, i) => {
+    const prev = songs[i - 1], next = songs[i + 1];
+    write(`/kids/songs/${g.slug}`, shell({
+      site, relPath: `/kids/songs/${g.slug}`, current: null, type: "video.other", image: og(g.slug), imageAlt: `Title card for the song ${g.title}`,
+      title: `${g.title} — kids song — Stand`,
+      description: clip(`A sing-along song for children for ${g.title} (${g.date.toLowerCase()}): ${g.lesson} With captions, lyrics and hand motions.`, 160),
+      main: `      <article class="devotional song-page">
+        <p class="eyebrow"><a href="/kids/songs">Songs</a></p>
+        <div class="title-row"><div><p class="day-number">Song ${g.n} · ${seasonPill(g.season)} · ${esc(g.date)}</p><h1>${esc(g.title)}</h1></div></div>
+        <p class="song-lesson">${esc(g.lesson)}</p>
+        <figure class="song-video">
+          <video controls preload="none" playsinline width="1280" height="720" poster="/kids/posters/${g.slug}.jpg">
+            <source src="${KIDS_MEDIA}/${g.slug}.mp4" type="video/mp4" />
+            <track kind="captions" src="/kids/captions/${g.slug}.vtt" srclang="en" label="English" default />
+            <a href="${KIDS_MEDIA}/${g.slug}.mp4">Watch ${esc(g.title)}</a>
+          </video>
+          <figcaption>${mmss(g.duration)} · Tune: ${esc(g.tune || "an original melody")} · Captions are on; use the CC button to turn them off.</figcaption>
+        </figure>
+        <section class="declaration-panel"><p class="section-kicker">Today we learned</p><p>${esc(g.take)}</p><p class="try-this"><strong>Try this today:</strong> ${esc(g.tryThis)}</p></section>
+        <h2 class="lyrics-heading">Words and motions</h2>
+${g.sheet.map(sheetBlock).filter(Boolean).join("\n")}
+        <nav class="day-nav" aria-label="Song navigation">${prev ? `<a href="/kids/songs/${prev.slug}">← ${esc(prev.title)}</a>` : `<a href="/kids/songs">← All songs</a>`}${next ? `<a href="/kids/songs/${next.slug}">${esc(next.title)} →</a>` : `<a href="/kids/songs">All songs →</a>`}</nav>
+      </article>`
+    }));
+  });
+
+  // /kids/prayers
+  const prayers = FIRST_PRAYERS.map(p => {
+    const book = prayerBook.prayers().find(x => x.id === p.id);
+    const rec = audioManifest.items && audioManifest.items[`en/prayer/${p.id}`];
+    return { ...p, name: p.name || (book && book.name.en), text: p.text || (book && book.text.en.trim()), audio: rec ? `${audioManifest.base}/${rec.key}` : null };
+  });
+  for (const p of prayers) if (!p.name || !p.text) throw new Error(`kids prayer ${p.id}: not in the Prayer Book`);
+  write("/kids/prayers", shell({
+    site, relPath: "/kids/prayers", current: "/kids/prayers", image: hubImage, imageAlt: "First prayers for children",
+    title: "First prayers for kids — listen and learn — Stand",
+    description: "The first prayers children learn: the Sign of the Cross, the Our Father, the Hail Mary, the Glory Be, grace before meals and the Guardian Angel prayer.",
+    main: `      <section class="landing-hero kids-hero">
+        <p class="eyebrow"><a href="/kids">Kids</a></p>
+        <h1>First prayers</h1>
+        <p class="landing-lead">Read them together, or press play and pray along. Start with one, say it every day for a week, then add the next.</p>
+      </section>
+${prayers.map(p => `      <section class="prayer-panel kids-prayer" id="${p.id}">
+        <h2 class="prayer-title">${esc(p.name)}</h2>
+        <p class="prayer-when">${esc(p.when)}</p>
+        <p>${esc(p.text)}</p>
+${p.audio ? `        <audio controls preload="none" src="${p.audio}" aria-label="Listen: ${esc(p.name)}"></audio>\n` : ""}      </section>`).join("\n")}`
+  }));
+
+  // /kids/church-year
+  write("/kids/church-year", shell({
+    site, relPath: "/kids/church-year", current: "/kids/church-year", image: hubImage, imageAlt: "The seasons of the church year",
+    title: "The church year for kids — seasons and colors — Stand",
+    description: "The seasons of the church year explained for children: Advent, Christmas, Ordinary Time, Lent, Holy Week and Easter, with their colors and songs.",
+    main: `      <section class="landing-hero kids-hero">
+        <p class="eyebrow"><a href="/kids">Kids</a></p>
+        <h1>The church year</h1>
+        <p class="landing-lead">The Church has its own calendar. It starts with Advent, four weeks before Christmas, and every season has a color you can spot at Mass.</p>
+        <div class="hero-actions"><a class="complete-button" href="/kids/songs/${songs[0].slug}">Sing the church year song</a></div>
+      </section>
+${SEASON_ORDER.map(s => {
+  const list = songs.filter(g => g.season === s);
+  return `      <section class="landing-section season-block season-${SEASONS[s].cls}-edge">
+        <h2>${seasonPill(s)} <span class="season-color">${esc(SEASONS[s].color)}</span></h2>
+        <p>${esc(SEASONS[s].about)}</p>
+        <ul class="season-songs">${list.map(g => `<li><a href="/kids/songs/${g.slug}">${esc(g.title)}</a> <span>${esc(g.date)}</span></li>`).join("")}</ul>
+      </section>`;
+}).join("\n")}`
+  }));
+
+  // /kids/for-grown-ups
+  write("/kids/for-grown-ups", shell({
+    site, relPath: "/kids/for-grown-ups", current: "/kids/for-grown-ups", image: hubImage, imageAlt: "How to lead the kids songs",
+    title: "Leading the kids songs — a guide for grown-ups — Stand",
+    description: "How to use the 33 church-year songs at home, in a classroom or at children’s liturgy: picking a song, teaching the motions, printing the words and leading.",
+    main: `      <section class="landing-hero kids-hero">
+        <p class="eyebrow"><a href="/kids">Kids</a></p>
+        <h1>For grown-ups</h1>
+        <p class="landing-lead">The songs are made to be led by anyone: a parent at the kitchen table, a teacher with a projector, a catechist before children’s liturgy.</p>
+      </section>
+      <section class="landing-section">
+        <h2 class="section-kicker">How to lead a song</h2>
+        <div class="feature-grid">
+          <div class="feature-card"><h3>Pick the feast</h3><p>Songs are in church-year order. The <a href="/kids/church-year">church year page</a> lists which songs go with which season.</p></div>
+          <div class="feature-card"><h3>Teach the motions first</h3><p>Every song page has the words with a motion for each line. Practise two or three lines before you press play.</p></div>
+          <div class="feature-card"><h3>Read the cues</h3><p>On screen, “Your turn” means the children answer, “Leader” is the grown-up’s line, and “Everyone” sings together.</p></div>
+          <div class="feature-card"><h3>Print the words</h3><p>Print any song page: the menu and video drop away and the words and motions fit on a page or two.</p></div>
+          <div class="feature-card"><h3>Captions on</h3><p>Captions are on by default, so the words show even on a TV or projector. Turn them off with the CC button.</p></div>
+          <div class="feature-card"><h3>Nothing collected</h3><p>No sign-in, no ads, no tracking and no comments. The videos play from our own media host.</p></div>
+        </div>
+      </section>
+      <section class="landing-section">
+        <h2 class="section-kicker">Prayer for you, too</h2>
+        <p>Stand is a free prayer companion for grown-ups, for the days when worry is loud. <a href="/">Find out about Stand</a>.</p>
+      </section>`
+  }));
+
+  return paths;
+}
+
+module.exports = { build, KIDS_MEDIA };
+
+if (require.main === module) {
+  const paths = build({ SITE_URL: (process.env.SITE_URL || "https://prayers.dougdevitre.org").replace(/\/+$/, "") });
+  console.log(`Wrote ${paths.length} kids pages`);
+}

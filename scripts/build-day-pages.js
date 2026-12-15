@@ -83,6 +83,7 @@ const LOCALES = [
       { href: "/fears", label: "Start from a fear" },
       { href: "/prayers", label: "Prayer Book" },
       { href: "/prayers/rosary", label: "Rosary" },
+      { href: "/kids", label: "Kids" },
       { href: "/", label: "What Stand does" }
     ],
     legal: [
@@ -199,6 +200,7 @@ const LOCALES = [
       { href: "/es/fears", label: "Empezar por un miedo" },
       { href: "/es/oraciones", label: "Devocionario" },
       { href: "/es/oraciones/rosario", label: "Rosario" },
+      { href: "/kids", label: "Para niños (en inglés)" },
       { href: "/es", label: "Qué hace Stand" }
     ],
     legal: [

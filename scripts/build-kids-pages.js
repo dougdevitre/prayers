@@ -11,7 +11,7 @@
 // The kids' pages have their own menu and never link into the app, Steady me
 // now or the fear journeys: a child who wanders off a song page lands on
 // another song, not on a page written for an adult in a hard moment. They
-// carry no script and collect nothing. Videos stream from the kids' media host
+// carry no script but the hub's kids/now.js and collect nothing. Videos stream from the kids' media host
 // (KIDS_MEDIA, also in the CSP's media-src); captions and posters are served
 // from this site. English only for now, so each page is its own x-default.
 //
@@ -48,7 +48,8 @@ const SEASON_ORDER = ["Advent", "Christmas", "Ordinary Time", "Lent", "Holy Week
 
 // First prayers: the Prayer Book's own words and recordings (never retyped
 // here, so a page cannot drift from the app), plus the Guardian Angel prayer,
-// which the Prayer Book does not carry and which has no recording yet.
+// which the Prayer Book does not carry: its recording, in the same voice, is
+// on the kids' media host.
 const FIRST_PRAYERS = [
   { id: "sign-of-the-cross", when: "To begin and end every prayer. Touch forehead, chest, left shoulder, right shoulder." },
   { id: "our-father", when: "The prayer Jesus taught his friends." },
@@ -57,10 +58,11 @@ const FIRST_PRAYERS = [
   { id: "grace-before-meals", when: "Before we eat, to say thank you." },
   { id: "come-holy-spirit", when: "When we need help to be brave, kind or wise." },
   { id: "angel-of-god", name: "Angel of God (Guardian Angel Prayer)", when: "At bedtime, or any time we feel alone.",
-    text: "Angel of God, my guardian dear, to whom God’s love commits me here, ever this day be at my side, to light and guard, to rule and guide. Amen." }
+    text: "Angel of God, my guardian dear, to whom God’s love commits me here, ever this day be at my side, to light and guard, to rule and guide. Amen.",
+    audio: `${KIDS_MEDIA}/angel-of-god.mp3` }
 ];
 
-function shell({ site, relPath, title, description, image, imageAlt, type = "website", main, current }) {
+function shell({ site, relPath, title, description, image, imageAlt, type = "website", main, current, script = "" }) {
   const url = `${site}${relPath}`;
   const nav = [["/kids", "Kids home"], ["/kids/songs", "Songs"], ["/kids/prayers", "Prayers"], ["/kids/church-year", "Church year"], ["/kids/for-grown-ups", "For grown-ups"]];
   const items = nav.filter(([h]) => h !== current).map(([h, l]) => `            <li><a href="${h}">${l}</a></li>`).join("\n");
@@ -92,7 +94,8 @@ function shell({ site, relPath, title, description, image, imageAlt, type = "web
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/kids/kids.css" />
-  <title>${esc(title)}</title>
+${script ? `  <script src="${script}" defer></script>
+` : ""}  <title>${esc(title)}</title>
 </head>
 <body class="kids">
   <div class="app-shell kids-shell">
@@ -172,7 +175,7 @@ function build({ SITE_URL }) {
 
   // /kids
   write("/kids", shell({
-    site, relPath: "/kids", current: "/kids", image: hubImage, imageAlt: "Kids songs for the church year",
+    site, relPath: "/kids", current: "/kids", image: hubImage, script: "/kids/now.js", imageAlt: "Kids songs for the church year",
     title: "Kids — songs and prayers for the church year — Stand",
     description: "Free sing-along songs and first prayers for children: 33 songs for the church year with captions and hand motions, and prayers to listen to.",
     main: `      <section class="landing-hero kids-hero">
@@ -181,6 +184,12 @@ function build({ SITE_URL }) {
         <p class="landing-lead">Thirty-three short songs, one for each season and feast, with the words on screen and a hand motion for every line. And the first prayers every child learns, ready to listen to.</p>
         <div class="hero-actions"><a class="complete-button" href="/kids/songs">Watch the songs</a><a class="hero-secondary" href="/kids/prayers">First prayers</a></div>
       </section>
+      <section class="landing-section this-week" id="this-week" hidden>
+        <h2 class="section-kicker">Coming up</h2>
+        <p class="this-week-season"></p>
+        <div class="kid-grid"></div>
+      </section>
+      <script type="application/json" id="kids-calendar">${JSON.stringify(songs.map(g => ({ slug: g.slug, title: g.title, date: g.date, season: g.season, lesson: g.lesson }))).replace(/</g, "\\u003c")}</script>
       <section class="landing-section">
         <h2 class="section-kicker">Explore</h2>
         <div class="kid-tiles">
@@ -237,7 +246,9 @@ ${r.songs.map(songCard).join("\n")}
         </figure>
         <section class="declaration-panel"><p class="section-kicker">Today we learned</p><p>${esc(g.take)}</p><p class="try-this"><strong>Try this today:</strong> ${esc(g.tryThis)}</p></section>
         <h2 class="lyrics-heading">Words and motions</h2>
+        <p class="sheet-link"><a class="complete-button" href="/kids/sheets/${g.slug}.pdf" download>Download the words and motions (PDF)</a></p>
 ${g.sheet.map(sheetBlock).filter(Boolean).join("\n")}
+        <p class="print-only">Song ${g.n} of 33 · Watch and sing along at ${site.replace(/^https:\/\//, "")}/kids/songs/${g.slug}</p>
         <nav class="day-nav" aria-label="Song navigation">${prev ? `<a href="/kids/songs/${prev.slug}">← ${esc(prev.title)}</a>` : `<a href="/kids/songs">← All songs</a>`}${next ? `<a href="/kids/songs/${next.slug}">${esc(next.title)} →</a>` : `<a href="/kids/songs">All songs →</a>`}</nav>
       </article>`
     }));
@@ -247,7 +258,7 @@ ${g.sheet.map(sheetBlock).filter(Boolean).join("\n")}
   const prayers = FIRST_PRAYERS.map(p => {
     const book = prayerBook.prayers().find(x => x.id === p.id);
     const rec = audioManifest.items && audioManifest.items[`en/prayer/${p.id}`];
-    return { ...p, name: p.name || (book && book.name.en), text: p.text || (book && book.text.en.trim()), audio: rec ? `${audioManifest.base}/${rec.key}` : null };
+    return { ...p, name: p.name || (book && book.name.en), text: p.text || (book && book.text.en.trim()), audio: p.audio || (rec ? `${audioManifest.base}/${rec.key}` : null) };
   });
   for (const p of prayers) if (!p.name || !p.text) throw new Error(`kids prayer ${p.id}: not in the Prayer Book`);
   write("/kids/prayers", shell({

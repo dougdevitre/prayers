@@ -73,7 +73,7 @@ function shareBlock({ url, title, text, label, card, cardAlt }) {
   const links = shareLinks({ url, title, text });
   const platform = (name, l) => `<a class="share-link" href="${esc(links[name])}" target="_blank" rel="noopener noreferrer" aria-label="${esc(l)}" title="${esc(l)}">${ICON[name]}</a>`;
   const file = `stand-kids-${card}.png`;
-  return `      <section class="kids-share">
+  return `      <section class="landing-section kids-share">
         <nav class="share-row" aria-label="${esc(label)}" data-url="${esc(url)}" data-title="${esc(title)}" data-text="${esc(text)}">
           <span class="share-label">${esc(label)}</span>
           <button type="button" class="share-copy" data-copied="${esc(SHARE.copied)}" hidden>${ICON.link}<span>${esc(SHARE.copy)}</span></button>
@@ -162,6 +162,19 @@ ${shareBlock({ url, title, text: shareText, label: shareLabel, card, cardAlt: im
 
 const seasonPill = s => `<span class="season-pill season-${SEASONS[s].cls}">${esc(s)}</span>`;
 
+// A wide card: poster beside the words, for the one song a page features.
+function featureCard(g) {
+  return `          <a class="kid-feature" href="/kids/songs/${g.slug}">
+            <img src="/kids/posters/${g.slug}.jpg" width="640" height="360" loading="lazy" decoding="async" alt="" />
+            <span class="kid-card-body"><span class="kid-card-meta">Song ${g.n} · ${esc(g.date)} · ${mmss(g.duration)}</span><span class="kid-feature-title">${esc(g.title)}</span><span class="kid-card-text">${esc(g.lesson)} Learn every season’s color and what it means.</span><span class="kid-feature-cta">▶ Watch and sing</span></span>
+          </a>`;
+}
+
+// Prev/next at the foot of a song page: small cards with the poster.
+function navCard(g, dir) {
+  return `<a class="song-nav-card song-nav-${dir}" href="/kids/songs/${g.slug}"><img src="/kids/posters/${g.slug}.jpg" width="640" height="360" loading="lazy" decoding="async" alt="" /><span><span class="kid-card-meta">${dir === "prev" ? "← Previous" : "Next →"}</span><span class="song-nav-title">${esc(g.title)}</span></span></a>`;
+}
+
 function songCard(g) {
   return `          <a class="kid-card" href="/kids/songs/${g.slug}">
             <img src="/kids/posters/${g.slug}.jpg" width="640" height="360" loading="lazy" decoding="async" alt="" />
@@ -177,11 +190,21 @@ function runs(songs) {
     const last = out[out.length - 1];
     if (last && last.season === g.season) last.songs.push(g); else out.push({ season: g.season, songs: [g] });
   }
+  // Ordinary Time comes twice: name each stretch so the two don't read as one.
+  const ot = out.filter(r => r.season === "Ordinary Time");
+  if (ot.length === 2) { ot[0].label = "Ordinary Time · winter"; ot[1].label = "Ordinary Time · summer and fall"; }
+  for (const r of out) r.label = r.label || r.season;
   return out;
 }
 
 function sheetBlock(b) {
   if (/^(Narrator|How To Sing)/.test(b.h)) return "";
+  if (/^(Kid Moment|Big Finish)/.test(b.h)) {
+    return `        <section class="lyrics-callout${/^Kid/.test(b.h) ? " callout-kid" : " callout-finish"}">
+          <h3><span aria-hidden="true">${/^Kid/.test(b.h) ? "★" : "✦"}</span> ${esc(b.h)}</h3>
+${b.rows.map(r => `          <p>${r.w ? `<span class="who">${esc(r.w)}</span> ` : ""}${esc(r.t)}${r.m ? ` <em>(${esc(r.m)})</em>` : ""}</p>`).join("\n")}
+        </section>`;
+  }
   const rows = b.rows.length ? b.rows.map(r => `            <tr><td>${r.w ? `<span class="who">${esc(r.w)}</span> ` : ""}${esc(r.t)}</td><td>${esc(r.m || "")}</td></tr>`).join("\n")
     : `            <tr><td colspan="2">Sing the chorus again, with the same motions.</td></tr>`;
   return `        <section class="lyrics-block">
@@ -218,7 +241,7 @@ function build({ SITE_URL }) {
         <p class="eyebrow">For children, families and classrooms</p>
         <h1>Sing and pray through the church year</h1>
         <p class="landing-lead">Thirty-three short songs, one for each season and feast, with the words on screen and a hand motion for every line. And the first prayers every child learns, ready to listen to.</p>
-        <div class="hero-actions"><a class="complete-button" href="/kids/songs">Watch the songs</a><a class="hero-secondary" href="/kids/prayers">First prayers</a></div>
+        <div class="hero-actions"><a class="complete-button" href="/kids/songs">Watch the songs</a><a class="pill-button" href="/kids/prayers">First prayers</a></div>
       </section>
       <section class="landing-section this-week" id="this-week" hidden>
         <h2 class="section-kicker">Coming up</h2>
@@ -237,9 +260,8 @@ function build({ SITE_URL }) {
       </section>
       <section class="landing-section">
         <h2 class="section-kicker">Start here</h2>
-        <div class="kid-grid">
-${songCard(songs[0])}
-        </div>
+        ${featureCard(songs[0])}
+        <p class="more-link"><a href="/kids/songs">See all 33 songs →</a></p>
       </section>`
   }));
 
@@ -253,8 +275,10 @@ ${songCard(songs[0])}
         <h1>Songs for the church year</h1>
         <p class="landing-lead">Each video is about two and a half minutes: a short story, a countdown, the song with every word on screen, a moment for the children to answer, and one thing to try today.</p>
       </section>
+      <nav class="season-jump" aria-label="Jump to a season">${runs(songs).map((r, i) => `<a class="season-pill season-${SEASONS[r.season].cls}" href="#season-${i + 1}">${esc(r.label)}</a>`).join("")}</nav>
 ${runs(songs).map((r, i) => `      <section class="landing-section" id="season-${i + 1}">
-        <h2 class="section-kicker">${seasonPill(r.season)}</h2>
+        <h2 class="season-head"><span class="season-pill season-${SEASONS[r.season].cls}">${esc(r.label)}</span> <span class="season-count">${r.songs.length} ${r.songs.length === 1 ? "song" : "songs"}</span></h2>
+        <p class="season-about">${esc(SEASONS[r.season].about)}</p>
         <div class="kid-grid">
 ${r.songs.map(songCard).join("\n")}
         </div>
@@ -281,12 +305,13 @@ ${r.songs.map(songCard).join("\n")}
           </video>
           <figcaption>${mmss(g.duration)} · Tune: ${esc(g.tune || "an original melody")} · Captions are on; use the CC button to turn them off.</figcaption>
         </figure>
-        <section class="declaration-panel"><p class="section-kicker">Today we learned</p><p>${esc(g.take)}</p><p class="try-this"><strong>Try this today:</strong> ${esc(g.tryThis)}</p></section>
+        <section class="declaration-panel take-panel"><p class="section-kicker">Today we learned</p><p class="take-line">${esc(g.take)}</p><p class="try-this"><strong>Try this today:</strong> ${esc(g.tryThis)}</p></section>
         <h2 class="lyrics-heading">Words and motions</h2>
-        <p class="sheet-link"><a class="complete-button" href="/kids/sheets/${g.slug}.pdf" download>Download the words and motions (PDF)</a></p>
+        <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${g.slug}.pdf" download><span aria-hidden="true">⤓</span> Download the words and motions (PDF)</a></p>
 ${g.sheet.map(sheetBlock).filter(Boolean).join("\n")}
         <p class="print-only">Song ${g.n} of 33 · Watch and sing along at ${site.replace(/^https:\/\//, "")}/kids/songs/${g.slug}</p>
-        <nav class="day-nav" aria-label="Song navigation">${prev ? `<a href="/kids/songs/${prev.slug}">← ${esc(prev.title)}</a>` : `<a href="/kids/songs">← All songs</a>`}${next ? `<a href="/kids/songs/${next.slug}">${esc(next.title)} →</a>` : `<a href="/kids/songs">All songs →</a>`}</nav>
+        <nav class="song-nav" aria-label="Song navigation">${prev ? navCard(prev, "prev") : ""}${next ? navCard(next, "next") : ""}</nav>
+        <p class="more-link"><a href="/kids/songs">All 33 songs</a></p>
       </article>`
     }));
   });
@@ -306,6 +331,7 @@ ${g.sheet.map(sheetBlock).filter(Boolean).join("\n")}
         <p class="eyebrow"><a href="/kids">Kids</a></p>
         <h1>First prayers</h1>
         <p class="landing-lead">Read them together, or press play and pray along. Start with one, say it every day for a week, then add the next.</p>
+        <nav class="prayer-jump" aria-label="Jump to a prayer">${prayers.map(p => `<a href="#${p.id}">${esc(p.name.replace(/ \(.*\)$/, ""))}</a>`).join("")}</nav>
       </section>
 ${prayers.map(p => `      <section class="prayer-panel kids-prayer" id="${p.id}">
         <h2 class="prayer-title">${esc(p.name)}</h2>
@@ -351,7 +377,7 @@ ${SEASON_ORDER.map(s => {
           <div class="feature-card"><h3>Pick the feast</h3><p>Songs are in church-year order. The <a href="/kids/church-year">church year page</a> lists which songs go with which season.</p></div>
           <div class="feature-card"><h3>Teach the motions first</h3><p>Every song page has the words with a motion for each line. Practise two or three lines before you press play.</p></div>
           <div class="feature-card"><h3>Read the cues</h3><p>On screen, “Your turn” means the children answer, “Leader” is the grown-up’s line, and “Everyone” sings together.</p></div>
-          <div class="feature-card"><h3>Print the words</h3><p>Print any song page: the menu and video drop away and the words and motions fit on a page or two.</p></div>
+          <div class="feature-card"><h3>Print the words</h3><p>Every song page has a PDF of the words and motions to hand out. Printing the page itself works too: the menu and video drop away.</p></div>
           <div class="feature-card"><h3>Captions on</h3><p>Captions are on by default, so the words show even on a TV or projector. Turn them off with the CC button.</p></div>
           <div class="feature-card"><h3>Nothing collected</h3><p>No sign-in, no ads, no tracking and no comments. The videos play from our own media host.</p></div>
         </div>

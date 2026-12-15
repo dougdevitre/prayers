@@ -11,7 +11,8 @@
 // The kids' pages have their own menu and never link into the app, Steady me
 // now or the fear journeys: a child who wanders off a song page lands on
 // another song, not on a page written for an adult in a hard moment. They
-// carry no script but the hub's kids/now.js and collect nothing. Videos stream from the kids' media host
+// carry no script but share.js (the share row, as on the day pages) and the
+// hub's kids/now.js, and collect nothing. Videos stream from the kids' media host
 // (KIDS_MEDIA, also in the CSP's media-src); captions and posters are served
 // from this site. English only for now, so each page is its own x-default.
 //
@@ -22,6 +23,7 @@ const fs = require("fs");
 const path = require("path");
 const { prayerBook } = require("../prayerbook.js");
 const { audioManifest } = require("../audio-manifest.js");
+const { shareLinks, shareIcons: ICON } = require("../share.js");
 
 const KIDS_MEDIA = "https://prayers-kids-media.vercel.app";
 const ROOT = path.join(__dirname, "..");
@@ -62,7 +64,39 @@ const FIRST_PRAYERS = [
     audio: `${KIDS_MEDIA}/angel-of-god.mp3` }
 ];
 
-function shell({ site, relPath, title, description, image, imageAlt, type = "website", main, current, script = "" }) {
+// The share row and card, as on Stand's day pages: four platform links that
+// work without script, plus Copy link, Share… and Share card, which the
+// deferred, same-origin share.js reveals where the device can do them.
+const SHARE = { copy: "Copy link", copied: "Link copied", native: "Share…", x: "Share on X", facebook: "Share on Facebook",
+  whatsapp: "Share on WhatsApp", email: "Share by email", url: "Page link", card: "Share as a card", download: "Download card", shareImage: "Share card" };
+function shareBlock({ url, title, text, label, card, cardAlt }) {
+  const links = shareLinks({ url, title, text });
+  const platform = (name, l) => `<a class="share-link" href="${esc(links[name])}" target="_blank" rel="noopener noreferrer" aria-label="${esc(l)}" title="${esc(l)}">${ICON[name]}</a>`;
+  const file = `stand-kids-${card}.png`;
+  return `      <section class="kids-share">
+        <nav class="share-row" aria-label="${esc(label)}" data-url="${esc(url)}" data-title="${esc(title)}" data-text="${esc(text)}">
+          <span class="share-label">${esc(label)}</span>
+          <button type="button" class="share-copy" data-copied="${esc(SHARE.copied)}" hidden>${ICON.link}<span>${esc(SHARE.copy)}</span></button>
+          <button type="button" class="share-native" hidden>${ICON.share}<span>${esc(SHARE.native)}</span></button>
+          ${platform("x", SHARE.x)}
+          ${platform("facebook", SHARE.facebook)}
+          ${platform("whatsapp", SHARE.whatsapp)}
+          ${platform("email", SHARE.email)}
+          <input class="share-url" type="text" readonly value="${esc(url)}" aria-label="${esc(SHARE.url)}" hidden />
+        </nav>
+        <figure class="share-card">
+          <p class="section-kicker">${esc(SHARE.card)}</p>
+          <a class="share-card-image" href="/kids/cards/${card}.png"><img src="/kids/cards/${card}.png" width="1200" height="630" loading="lazy" decoding="async" alt="${esc(cardAlt)}" /></a>
+          <figcaption>
+            <a class="share-card-download" href="/kids/cards/${card}.png" download="${file}">${ICON.download}<span>${esc(SHARE.download)}</span></a>
+            <button type="button" class="share-card-native" data-file="${file}" hidden>${ICON.share}<span>${esc(SHARE.shareImage)}</span></button>
+          </figcaption>
+        </figure>
+      </section>`;
+}
+
+function shell({ site, relPath, title, description, image, imageAlt, type = "website", main, current, script = "",
+  card = "kids", shareText = description, shareLabel = "Share this page" }) {
   const url = `${site}${relPath}`;
   const nav = [["/kids", "Kids home"], ["/kids/songs", "Songs"], ["/kids/prayers", "Prayers"], ["/kids/church-year", "Church year"], ["/kids/for-grown-ups", "For grown-ups"]];
   const items = nav.filter(([h]) => h !== current).map(([h, l]) => `            <li><a href="${h}">${l}</a></li>`).join("\n");
@@ -78,8 +112,8 @@ function shell({ site, relPath, title, description, image, imageAlt, type = "web
   <meta property="og:type" content="${type}" />
   <meta property="og:url" content="${url}" />
   <meta property="og:image" content="${image}" />
-  <meta property="og:image:width" content="1280" />
-  <meta property="og:image:height" content="720" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="${esc(imageAlt)}" />
   <meta property="og:site_name" content="Stand" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -94,6 +128,7 @@ function shell({ site, relPath, title, description, image, imageAlt, type = "web
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/kids/kids.css" />
+  <script src="/share.js" defer></script>
 ${script ? `  <script src="${script}" defer></script>
 ` : ""}  <title>${esc(title)}</title>
 </head>
@@ -113,6 +148,7 @@ ${items}
     </header>
     <main>
 ${main}
+${shareBlock({ url, title, text: shareText, label: shareLabel, card, cardAlt: imageAlt })}
     </main>
     <footer class="landing-footer kids-footer">
       <p class="footer-links"><a href="/kids/songs">Songs</a> · <a href="/kids/prayers">Prayers</a> · <a href="/kids/church-year">Church year</a> · <a href="/kids/for-grown-ups">For grown-ups</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
@@ -162,8 +198,8 @@ ${rows}
 function build({ SITE_URL }) {
   const site = SITE_URL;
   const { songs } = JSON.parse(fs.readFileSync(path.join(ROOT, "kids", "songs.json"), "utf8"));
-  const og = slug => `${site}/kids/posters/${slug}.jpg`;
-  const hubImage = og(songs[0].slug);
+  const og = slug => `${site}/kids/cards/${slug}.png`;
+  const hubImage = og("kids");
   const paths = [];
   const write = (relPath, html) => {
     const file = path.join(ROOT, relPath.slice(1) + (fs.existsSync(path.join(ROOT, relPath.slice(1))) && fs.statSync(path.join(ROOT, relPath.slice(1))).isDirectory() ? "/index.html" : ".html"));
@@ -229,7 +265,8 @@ ${r.songs.map(songCard).join("\n")}
   songs.forEach((g, i) => {
     const prev = songs[i - 1], next = songs[i + 1];
     write(`/kids/songs/${g.slug}`, shell({
-      site, relPath: `/kids/songs/${g.slug}`, current: null, type: "video.other", image: og(g.slug), imageAlt: `Title card for the song ${g.title}`,
+      site, relPath: `/kids/songs/${g.slug}`, current: null, type: "video.other", image: og(g.slug), imageAlt: `Share card for the kids song ${g.title}: ${g.lesson}`,
+      card: g.slug, shareLabel: "Share this song", shareText: `Sing along with the kids song “${g.title}”: ${g.lesson}`,
       title: `${g.title} — kids song — Stand`,
       description: clip(`A sing-along song for children for ${g.title} (${g.date}): ${g.lesson} With captions, lyrics and hand motions.`, 160),
       main: `      <article class="devotional song-page">

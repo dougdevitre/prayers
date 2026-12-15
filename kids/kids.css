@@ -77,10 +77,12 @@
 .sheet-link{margin:4px 0 10px}
 .sheet-link .complete-button{width:auto;display:inline-flex;padding:12px 20px;border-radius:999px;font-size:.95rem}
 .print-only{display:none}
+.kids-share{max-width:760px;margin:8px auto 40px;padding:0 16px}
+.kids-share .share-card-image{width:min(560px,100%);border-radius:14px;overflow:hidden}
 @media (max-width:600px){.kids .devotional{margin:10px 12px 40px}.lyrics-table td:first-child{width:55%}}
 @media (prefers-reduced-motion:reduce){.kid-tile,.kid-card{transition:none}.kid-tile:hover,.kid-card:hover{transform:none}}
 @media print{
-  .kids .topbar,.kids .landing-footer,.kids .song-video,.kids .day-nav,.kids .hero-actions{display:none!important}
+  .kids .topbar,.kids .landing-footer,.kids .song-video,.kids .day-nav,.kids .hero-actions,.kids .kids-share{display:none!important}
   .kids .devotional{margin:0;padding:0;border:0;box-shadow:none}
   .lyrics-block{break-inside:auto}
   .lyrics-block h3{break-after:avoid}

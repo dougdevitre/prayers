@@ -1,0 +1,7052 @@
+{
+ "songs": [
+  {
+   "n": 1,
+   "slug": "the-church-year-song",
+   "file": "01-the-church-year-song",
+   "title": "The Church Year Song",
+   "season": "All seasons",
+   "date": "Any time",
+   "lesson": "Every season teaches us something about Jesus.",
+   "tune": "Twinkle, Twinkle, Little Star",
+   "take": "Every season teaches us something about Jesus.",
+   "tryThis": "Find the color of today's season at church or at home.",
+   "hook": "Did you know the Church has its own year, with its own colors? Let's sing our way through every season!",
+   "duration": 190,
+   "feast": "All the colors of the year",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Did you know the Church has its own year, with its own colors?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Let's sing our way through every season!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "[holds up a purple card] What seasons are purple?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Advent and Lent!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "[white card] What seasons are white?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Christmas and Easter!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "[green card] And green?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Ordinary Time!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "[red card] And red?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Pentecost!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Purple candles, Advent's here,",
+       "m": "hold up four fingers like candles",
+       "w": ""
+      },
+      {
+       "t": "waiting for the Lord so dear.",
+       "m": "fold hands and sway",
+       "w": ""
+      },
+      {
+       "t": "Christmas comes in white and gold,",
+       "m": "jazz hands",
+       "w": ""
+      },
+      {
+       "t": "Jesus' birth the angels told.",
+       "m": "flap arms like wings",
+       "w": ""
+      },
+      {
+       "t": "Green means growing, day by day,",
+       "m": "crouch, then grow up tall",
+       "w": ""
+      },
+      {
+       "t": "walking in God's loving way.",
+       "m": "walk in place",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Purple, white and green and red,",
+       "m": "point to each color card",
+       "w": ""
+      },
+      {
+       "t": "every season, God has said:",
+       "m": "cup hand to ear",
+       "w": ""
+      },
+      {
+       "t": "\"I am with you all year long,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "join the Church and sing along!\"",
+       "m": "arms wide",
+       "w": ""
+      },
+      {
+       "t": "Round and round the year will go,",
+       "m": "spin around once",
+       "w": ""
+      },
+      {
+       "t": "watch our faith and love both grow.",
+       "m": "hands rise from the floor to the sky",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2 (sing in a whisper)",
+     "rows": [
+      {
+       "t": "Purple Lent, we turn around,",
+       "m": "turn around in place",
+       "w": ""
+      },
+      {
+       "t": "sharing all the good we've found.",
+       "m": "hands out to a neighbor",
+       "w": ""
+      },
+      {
+       "t": "Easter white, he rose again,",
+       "m": "jump up",
+       "w": ""
+      },
+      {
+       "t": "fifty days we sing amen.",
+       "m": "flash ten fingers five times",
+       "w": ""
+      },
+      {
+       "t": "Red for Spirit, fire and wind,",
+       "m": "wiggle fingers above head",
+       "w": ""
+      },
+      {
+       "t": "giving courage from within.",
+       "m": "hand on heart, stand tall",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL, loud)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "The leader holds up the color cards in random order, faster and faster. The children shout the season for each color.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Sing the chorus one last time, slowly at first and then faster. Everyone shouts \"All year long!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that every season teaches us something about Jesus.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: find the color of today's season at church or at home.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "slug": "st-nicholas",
+   "file": "02-st-nicholas",
+   "title": "St. Nicholas",
+   "season": "Advent",
+   "date": "December 6",
+   "lesson": "Give in secret, without needing credit.",
+   "tune": "The Farmer in the Dell",
+   "take": "God sees the good we do, even in secret.",
+   "tryThis": "Do one secret kindness for someone in your family.",
+   "hook": "Have you ever given a gift without anyone knowing? Saint Nicholas did, again and again. Shhh, let's sing quietly!",
+   "duration": 161,
+   "feast": "Violet · Advent",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Have you ever given a gift without anyone knowing?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Saint Nicholas did, again and again. Shhh, let's sing quietly!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "[whispers] Who gives gifts in secret?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "[whisper] Saint Nicholas!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "Shhh! Even quieter!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "[tiny whisper] Saint Nicholas!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Saint Nicholas gave gifts,",
+       "m": "hands out, like giving",
+       "w": ""
+      },
+      {
+       "t": "Saint Nicholas gave gifts,",
+       "m": "hands out to the other side",
+       "w": ""
+      },
+      {
+       "t": "he gave and did not tell,",
+       "m": "finger to lips",
+       "w": ""
+      },
+      {
+       "t": "Saint Nicholas gave gifts.",
+       "m": "hands out",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL, in a whisper)",
+     "rows": [
+      {
+       "t": "Shh, shh, give in secret,",
+       "m": "finger to lips, then open hands",
+       "w": ""
+      },
+      {
+       "t": "shh, shh, give in secret,",
+       "m": "finger to lips, then open hands",
+       "w": ""
+      },
+      {
+       "t": "God sees the good we do,",
+       "m": "hand above eyes, then point up",
+       "w": ""
+      },
+      {
+       "t": "shh, shh, give in secret.",
+       "m": "finger to lips",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "He tiptoed through the night,",
+       "m": "tiptoe in place",
+       "w": ""
+      },
+      {
+       "t": "he tiptoed through the night,",
+       "m": "tiptoe in place",
+       "w": ""
+      },
+      {
+       "t": "he left a gift in shoes,",
+       "m": "point to your shoes",
+       "w": ""
+      },
+      {
+       "t": "he tiptoed through the night.",
+       "m": "tiptoe in place",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL, in a whisper)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "Now we can give like him,",
+       "m": "point to yourself",
+       "w": ""
+      },
+      {
+       "t": "now we can give like him,",
+       "m": "point to a friend",
+       "w": ""
+      },
+      {
+       "t": "a gift, a hug, a help,",
+       "m": "hold out a gift, hug yourself, hold out a hand",
+       "w": ""
+      },
+      {
+       "t": "now we can give like him.",
+       "m": "thumbs up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL, in a whisper)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "What can you give this week?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "call out ideas, such as a hug, a drawing, sharing a toy",
+       "w": "Kids"
+      },
+      {
+       "t": "The leader sings each idea to the tune: \"I'll give a hug today, I'll give a hug today...\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Whisper the chorus one last time, pause, then everyone shouts \"Surprise!\" with hands in the air.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that God sees the good we do, even in secret.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: do one secret kindness for someone in your family.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "slug": "immaculate-conception",
+   "file": "03-immaculate-conception",
+   "title": "Immaculate Conception",
+   "season": "Advent",
+   "date": "December 8",
+   "lesson": "Saying yes to God, like Mary.",
+   "tune": "Frère Jacques",
+   "take": "Mary said yes to God, and we can too.",
+   "tryThis": "Say yes the first time someone asks you to help.",
+   "hook": "What do you say when God asks you to help? Mary said one little word that changed the world. Can you guess it?",
+   "duration": 156,
+   "feast": "White & gold · Mary’s feast",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "What do you say when God asks you to help?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Mary said one little word that changed the world. Can you guess it?",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "When God asks us to help, what do we say?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Yes!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "I can't hear you!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "YES!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "How To Sing",
+     "rows": [
+      {
+       "t": "The leader sings each line and the children echo it right back.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Mary said yes,",
+       "m": "big nod",
+       "w": ""
+      },
+      {
+       "t": "Mary said yes,",
+       "m": "big nod",
+       "w": ""
+      },
+      {
+       "t": "yes to God,",
+       "m": "point up",
+       "w": ""
+      },
+      {
+       "t": "yes to God.",
+       "m": "point up",
+       "w": ""
+      },
+      {
+       "t": "I can say yes like her,",
+       "m": "point to yourself",
+       "w": ""
+      },
+      {
+       "t": "I can say yes like her,",
+       "m": "point to yourself",
+       "w": ""
+      },
+      {
+       "t": "yes, yes, yes,",
+       "m": "three nods",
+       "w": ""
+      },
+      {
+       "t": "yes, yes, yes!",
+       "m": "three jumps",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "God chose Mary,",
+       "m": "point up",
+       "w": ""
+      },
+      {
+       "t": "God chose Mary,",
+       "m": "point up",
+       "w": ""
+      },
+      {
+       "t": "full of grace,",
+       "m": "hands on heart",
+       "w": ""
+      },
+      {
+       "t": "full of grace.",
+       "m": "hands on heart",
+       "w": ""
+      },
+      {
+       "t": "Free from sin from the start,",
+       "m": "sweep hands out",
+       "w": ""
+      },
+      {
+       "t": "free from sin from the start,",
+       "m": "sweep hands out",
+       "w": ""
+      },
+      {
+       "t": "full of grace,",
+       "m": "hands on heart",
+       "w": ""
+      },
+      {
+       "t": "full of grace.",
+       "m": "hands on heart",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "When God calls me,",
+       "m": "cup hand to ear",
+       "w": ""
+      },
+      {
+       "t": "when God calls me,",
+       "m": "cup hand to ear",
+       "w": ""
+      },
+      {
+       "t": "I'll say yes,",
+       "m": "big nod",
+       "w": ""
+      },
+      {
+       "t": "I'll say yes.",
+       "m": "big nod",
+       "w": ""
+      },
+      {
+       "t": "Helping, sharing, praying,",
+       "m": "hands out, hands give, hands fold",
+       "w": ""
+      },
+      {
+       "t": "helping, sharing, praying,",
+       "m": "hands out, hands give, hands fold",
+       "w": ""
+      },
+      {
+       "t": "I'll say yes,",
+       "m": "big nod",
+       "w": ""
+      },
+      {
+       "t": "I'll say yes.",
+       "m": "big nod",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "When someone asks you to share, what do you say?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Yes!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "To clean up?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Yes!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "To pray?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Yes!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Split into two groups and sing the chorus as a round. Everyone ends by shouting \"YES!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that Mary said yes to God, and we can too.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: say yes the first time someone asks you to help.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "slug": "our-lady-of-guadalupe",
+   "file": "04-our-lady-of-guadalupe",
+   "title": "Our Lady of Guadalupe",
+   "season": "Advent",
+   "date": "December 12",
+   "lesson": "God sees and loves everyone, especially people who feel overlooked.",
+   "tune": "Twinkle, Twinkle, Little Star",
+   "take": "God sees and loves everyone, big or small.",
+   "tryThis": "Be kind to someone who might feel left out.",
+   "hook": "Have you ever felt too small to matter? Let's hear about a man named Juan Diego, and the day Mary came to visit him.",
+   "duration": 174,
+   "feast": "White & gold · Mary’s feast",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Have you ever felt too small to matter?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Let's hear about a man named Juan Diego, and the day Mary came to visit him.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Who does God love?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Me!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "And who else?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Everybody!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1 (sing softly, like telling a story)",
+     "rows": [
+      {
+       "t": "On a hill one winter day,",
+       "m": "hand above eyes, looking far",
+       "w": ""
+      },
+      {
+       "t": "Juan Diego heard her say:",
+       "m": "cup hand to ear",
+       "w": ""
+      },
+      {
+       "t": "\"Little one, don't be afraid,",
+       "m": "hand on heart",
+       "w": ""
+      },
+      {
+       "t": "build a church where prayers are made.\"",
+       "m": "make a roof with your hands",
+       "w": ""
+      },
+      {
+       "t": "Mary came to one so small,",
+       "m": "crouch down small",
+       "w": ""
+      },
+      {
+       "t": "showing God loves one and all.",
+       "m": "stand and open arms wide",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Little one, you matter so,",
+       "m": "point to a friend",
+       "w": ""
+      },
+      {
+       "t": "God loves you from head to toe.",
+       "m": "touch head, then toes",
+       "w": ""
+      },
+      {
+       "t": "Big or small or young or old,",
+       "m": "arms high, then crouch low",
+       "w": ""
+      },
+      {
+       "t": "you are worth much more than gold.",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "Little one, you matter so,",
+       "m": "point to a friend",
+       "w": ""
+      },
+      {
+       "t": "God loves you from head to toe.",
+       "m": "touch head, then toes",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "Roses bloomed in winter cold,",
+       "m": "hands open like a flower",
+       "w": ""
+      },
+      {
+       "t": "in his cloak, so bright and bold.",
+       "m": "hold the bottom of your shirt like a cloak",
+       "w": ""
+      },
+      {
+       "t": "When he opened it up wide,",
+       "m": "open your arms wide",
+       "w": ""
+      },
+      {
+       "t": "Mary's picture was inside!",
+       "m": "hands on cheeks, surprised",
+       "w": ""
+      },
+      {
+       "t": "No one is too small to see,",
+       "m": "crouch, then pop up",
+       "w": ""
+      },
+      {
+       "t": "God loves you and God loves me.",
+       "m": "point to a friend, then yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Before the song, give each child a paper rose to hide in a pocket or lap. On \"When he opened it up wide,\" the children pull out their roses and hold them up.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Sing the chorus once more, slowly. Everyone lifts their roses and shouts \"God loves everybody!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that God sees and loves everyone, big or small.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: be kind to someone who might feel left out.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "slug": "christmas",
+   "file": "05-christmas",
+   "title": "Christmas",
+   "season": "Christmas",
+   "date": "December 25",
+   "lesson": "God came to us as a small child.",
+   "tune": "London Bridge",
+   "take": "God came to us as a tiny baby.",
+   "tryThis": "Sing to baby Jesus at your family's Nativity scene.",
+   "hook": "Who came to the stable on the very first Christmas? Let's find out, and make some animal noises too!",
+   "duration": 152,
+   "feast": "White & gold · Christmas",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Who came to the stable on the very first Christmas?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Let's find out, and make some animal noises too!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Who was in the stable? What did the cow say?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Moo!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "The donkey?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Hee-haw!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "The sheep?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Baa!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Baby Jesus came to earth,",
+       "m": "rock a baby in your arms",
+       "w": ""
+      },
+      {
+       "t": "came to earth, came to earth,",
+       "m": "rock the baby",
+       "w": ""
+      },
+      {
+       "t": "Baby Jesus came to earth,",
+       "m": "rock the baby",
+       "w": ""
+      },
+      {
+       "t": "Christmas morning!",
+       "m": "arms up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Glory, glory to our King,",
+       "m": "wave hands high like angels",
+       "w": ""
+      },
+      {
+       "t": "to our King, to our King,",
+       "m": "wave hands high",
+       "w": ""
+      },
+      {
+       "t": "glory, glory to our King,",
+       "m": "wave hands high",
+       "w": ""
+      },
+      {
+       "t": "Merry Christmas!",
+       "m": "jazz hands",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2 (sing softly, like a lullaby)",
+     "rows": [
+      {
+       "t": "In a stable, small and poor,",
+       "m": "make a roof with your hands",
+       "w": ""
+      },
+      {
+       "t": "small and poor, small and poor,",
+       "m": "make a roof",
+       "w": ""
+      },
+      {
+       "t": "in a stable, small and poor,",
+       "m": "make a roof",
+       "w": ""
+      },
+      {
+       "t": "God came near us.",
+       "m": "hug yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "Shepherds hurried to the King,",
+       "m": "run in place",
+       "w": ""
+      },
+      {
+       "t": "to the King, to the King,",
+       "m": "run in place",
+       "w": ""
+      },
+      {
+       "t": "shepherds hurried to the King,",
+       "m": "run in place",
+       "w": ""
+      },
+      {
+       "t": "angels singing.",
+       "m": "flap arms like wings",
+       "w": ""
+      },
+      {
+       "t": "Glory! Glory!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "During verse 3, half the children are shepherds who run in place, and the other half are sheep who answer \"Baa!\" after each line.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Everyone shouts \"Merry Christmas!\" and gives a neighbor a high five.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that God came to us as a tiny baby.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: sing to baby Jesus at your family's Nativity scene.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "slug": "st-stephen",
+   "file": "06-st-stephen",
+   "title": "St. Stephen",
+   "season": "Christmas",
+   "date": "December 26",
+   "lesson": "Courage and generosity to people in need.",
+   "tune": "Row, Row, Row Your Boat",
+   "take": "Being brave means helping people who need us.",
+   "tryThis": "Help someone without being asked.",
+   "hook": "What makes someone really brave? Saint Stephen was brave and kind at the same time. Show me your muscles!",
+   "duration": 165,
+   "feast": "Red · Martyr’s feast",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "What makes someone really brave?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Saint Stephen was brave and kind at the same time. Show me your muscles!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Show me your brave muscles!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "[flex arms] Brave!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "Show me your kind hands!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "[hands out] Kind!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Stephen helped the poor,",
+       "m": "hands out, giving",
+       "w": ""
+      },
+      {
+       "t": "sharing bread and food,",
+       "m": "pretend to break bread",
+       "w": ""
+      },
+      {
+       "t": "caring, sharing, helping, giving,",
+       "m": "hug, hands out, lift, give",
+       "w": ""
+      },
+      {
+       "t": "brave and kind and good.",
+       "m": "flex, then hands out",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Brave, brave, brave and kind,",
+       "m": "flex three times, then hands out",
+       "w": ""
+      },
+      {
+       "t": "Stephen shows the way,",
+       "m": "point forward",
+       "w": ""
+      },
+      {
+       "t": "helping, helping, helping, helping,",
+       "m": "hand out to four friends",
+       "w": ""
+      },
+      {
+       "t": "let's be brave today!",
+       "m": "fists up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "Stephen spoke out true,",
+       "m": "hands around mouth",
+       "w": ""
+      },
+      {
+       "t": "Jesus was his friend,",
+       "m": "hand on heart",
+       "w": ""
+      },
+      {
+       "t": "bravely, bravely, bravely, bravely,",
+       "m": "march in place",
+       "w": ""
+      },
+      {
+       "t": "faithful to the end.",
+       "m": "stand still and tall",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "We can help and share,",
+       "m": "hands out",
+       "w": ""
+      },
+      {
+       "t": "give to those in need,",
+       "m": "pretend to hand over a bag",
+       "w": ""
+      },
+      {
+       "t": "giving, giving, giving, giving,",
+       "m": "hand out four times",
+       "w": ""
+      },
+      {
+       "t": "love in word and deed.",
+       "m": "hand to mouth, then hands out",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Who needs our help?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "call out answers, such as a sad friend, someone hungry, a new kid at school",
+       "w": "Kids"
+      },
+      {
+       "t": "We can help!",
+       "m": "",
+       "w": "All"
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Split into two groups and sing the chorus as a round. End frozen in a brave pose.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that being brave means helping people who need us.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: help someone without being asked.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "slug": "holy-family",
+   "file": "07-holy-family",
+   "title": "Holy Family",
+   "season": "Christmas",
+   "date": "Sunday after Christmas",
+   "lesson": "Families grow by loving and helping each other.",
+   "tune": "Here We Go Round the Mulberry Bush",
+   "take": "Families grow when we love and help each other.",
+   "tryThis": "Do one job at home before anyone asks.",
+   "hook": "Did you know Jesus had a family, just like you? Let's hold hands and make a family circle!",
+   "duration": 173,
+   "feast": "White & gold · Christmas",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Did you know Jesus had a family, just like you?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Let's hold hands and make a family circle!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Who was in Jesus' family?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Jesus, Mary, Joseph!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "Let's make a family circle!",
+       "m": "",
+       "w": "Leader"
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL, walk in a circle holding hands)",
+     "rows": [
+      {
+       "t": "Here we go round as a family,",
+       "m": "",
+       "w": ""
+      },
+      {
+       "t": "a family, a family,",
+       "m": "",
+       "w": ""
+      },
+      {
+       "t": "here we go round as a family,",
+       "m": "",
+       "w": ""
+      },
+      {
+       "t": "all holding hands together.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "This is the way we help at home,",
+       "m": "sweep the floor",
+       "w": ""
+      },
+      {
+       "t": "help at home, help at home,",
+       "m": "sweep",
+       "w": ""
+      },
+      {
+       "t": "this is the way we help at home,",
+       "m": "sweep",
+       "w": ""
+      },
+      {
+       "t": "like Jesus, Mary, Joseph.",
+       "m": "hands together",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "This is the way we hug and love,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "hug and love, hug and love,",
+       "m": "hug a neighbor",
+       "w": ""
+      },
+      {
+       "t": "this is the way we hug and love,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "like Jesus, Mary, Joseph.",
+       "m": "hands together",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "This is the way we share our toys,",
+       "m": "hold out a pretend toy",
+       "w": ""
+      },
+      {
+       "t": "share our toys, share our toys,",
+       "m": "pass it to a neighbor",
+       "w": ""
+      },
+      {
+       "t": "this is the way we share our toys,",
+       "m": "pass it back",
+       "w": ""
+      },
+      {
+       "t": "like Jesus, Mary, Joseph.",
+       "m": "hands together",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "How else do you help at home?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "call out ideas, such as set the table, feed the dog, make my bed",
+       "w": "Kids"
+      },
+      {
+       "t": "Sing a new verse for each idea, with the action: \"This is the way we set the table...\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 4 (sing slowly and quietly)",
+     "rows": [
+      {
+       "t": "This is the way we pray as one,",
+       "m": "fold hands",
+       "w": ""
+      },
+      {
+       "t": "pray as one, pray as one,",
+       "m": "bow heads",
+       "w": ""
+      },
+      {
+       "t": "this is the way we pray as one,",
+       "m": "fold hands",
+       "w": ""
+      },
+      {
+       "t": "like Jesus, Mary, Joseph.",
+       "m": "hands together",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Sing the chorus fast, walking quickly in the circle. Everyone freezes and calls out \"We love our family!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that families grow when we love and help each other.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: do one job at home before anyone asks.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "slug": "holy-innocents",
+   "file": "08-holy-innocents",
+   "title": "Holy Innocents",
+   "season": "Christmas",
+   "date": "December 28",
+   "lesson": "God cares about protecting children. Children can always tell a safe grown-up.",
+   "tune": "Twinkle, Twinkle, Little Star (slow and gentle)",
+   "take": "God loves you, and you can always tell a safe grown-up how you feel.",
+   "tryThis": "Name one safe grown-up you can talk to.",
+   "hook": "Did you know God cares about keeping every child safe? Let's sing about it together, nice and gently.",
+   "duration": 167,
+   "feast": "Red · Martyrs’ feast",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Did you know God cares about keeping every child safe?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Let's sing about it together, nice and gently.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Who are safe grown-ups you can talk to?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "call out answers, such as a teacher, a grandparent, a parent, Father, a neighbor",
+       "w": "Kids"
+      },
+      {
+       "t": "Yes! God gives us people who care.",
+       "m": "",
+       "w": "Leader"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Jesus loves each little child,",
+       "m": "hands on heart",
+       "w": ""
+      },
+      {
+       "t": "every baby, meek and mild.",
+       "m": "rock a baby",
+       "w": ""
+      },
+      {
+       "t": "God wants children safe and sound,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "with kind grown-ups all around.",
+       "m": "point around the room",
+       "w": ""
+      },
+      {
+       "t": "Jesus loves each girl and boy,",
+       "m": "point to friends",
+       "w": ""
+      },
+      {
+       "t": "every one a gift of joy.",
+       "m": "open hands like a gift",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "I am safe and I am loved,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "held by God who's up above.",
+       "m": "point up",
+       "w": ""
+      },
+      {
+       "t": "I can tell and I can share,",
+       "m": "hands by mouth, then open",
+       "w": ""
+      },
+      {
+       "t": "there are grown-ups who will care.",
+       "m": "point around the room",
+       "w": ""
+      },
+      {
+       "t": "I am safe and I am loved,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "held by God who's up above.",
+       "m": "point up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2 (the leader sings a line, the children echo)",
+     "rows": [
+      {
+       "t": "If I'm hurt or feeling scared,",
+       "m": "hands on cheeks",
+       "w": ""
+      },
+      {
+       "t": "I can tell someone who cares.",
+       "m": "hands by mouth, then open",
+       "w": ""
+      },
+      {
+       "t": "Safe grown-ups will listen too,",
+       "m": "cup hand to ear",
+       "w": ""
+      },
+      {
+       "t": "they will know just what to do.",
+       "m": "nod",
+       "w": ""
+      },
+      {
+       "t": "I am never all alone,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "God's own child, I'm loved and known.",
+       "m": "hand on heart",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "I can tell.",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "I can tell.",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "I can share.",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "I can share.",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "God loves me.",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "God loves me.",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Hands on hearts, everyone says quietly together: \"Jesus, keep all children safe. Amen.\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that God loves you, and you can always tell a safe grown-up how you feel.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: name one safe grown-up you can talk to.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "slug": "mary-mother-of-god",
+   "file": "09-mary-mother-of-god",
+   "title": "Mary, Mother of God",
+   "season": "Christmas",
+   "date": "January 1",
+   "lesson": "Start the new year close to God.",
+   "tune": "Row, Row, Row Your Boat",
+   "take": "Mary helps us start the new year close to Jesus.",
+   "tryThis": "Say one prayer for the new year with your family.",
+   "hook": "A brand new year is here! Who can help us stay close to God all year long? Mary, Jesus' mother!",
+   "duration": 159,
+   "feast": "White & gold · New Year’s Day",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "A brand new year is here!",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Who can help us stay close to God all year long? Mary, Jesus' mother!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Let's count down to the new year! Five, four, three, two, one...",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Happy New Year!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Mary, Mother dear,",
+       "m": "hands on heart",
+       "w": ""
+      },
+      {
+       "t": "a new year now is here,",
+       "m": "wave hello",
+       "w": ""
+      },
+      {
+       "t": "happy, happy, happy, happy,",
+       "m": "clap four times",
+       "w": ""
+      },
+      {
+       "t": "keep us close and near.",
+       "m": "hug yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Happy, happy year,",
+       "m": "wave both hands",
+       "w": ""
+      },
+      {
+       "t": "Mary's always near,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "Jesus, Jesus, Jesus, Jesus,",
+       "m": "point up four times",
+       "w": ""
+      },
+      {
+       "t": "hold us close and dear.",
+       "m": "hug a neighbor",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "Mother of God's Son,",
+       "m": "rock a baby",
+       "w": ""
+      },
+      {
+       "t": "Jesus, Holy One,",
+       "m": "point up",
+       "w": ""
+      },
+      {
+       "t": "praying, praying, praying, praying,",
+       "m": "fold hands and sway",
+       "w": ""
+      },
+      {
+       "t": "new year has begun.",
+       "m": "jump",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "What will I hope for,",
+       "m": "finger on chin, thinking",
+       "w": ""
+      },
+      {
+       "t": "this year and much more?",
+       "m": "arms out wide",
+       "w": ""
+      },
+      {
+       "t": "hoping, hoping, hoping, hoping,",
+       "m": "cross fingers",
+       "w": ""
+      },
+      {
+       "t": "God goes on before.",
+       "m": "point forward",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "",
+       "m": "each child calls out one hope, such as \"I hope I learn to swim!\"",
+       "w": "Kids"
+      },
+      {
+       "t": "Amen!",
+       "m": "",
+       "w": "All"
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Split into two groups and sing the chorus as a round. Count down together and shout \"Happy New Year, Mary!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that Mary helps us start the new year close to Jesus.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: say one prayer for the new year with your family.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "slug": "epiphany",
+   "file": "10-epiphany",
+   "title": "Epiphany",
+   "season": "Christmas",
+   "date": "January 6",
+   "lesson": "Jesus came for everyone, from every nation.",
+   "tune": "Twinkle, Twinkle, Little Star",
+   "take": "Jesus came for everyone, from every land.",
+   "tryThis": "Bless your front door with chalk, or say hello to someone new.",
+   "hook": "How did three wise men find baby Jesus? They followed a very special star! Twinkle your fingers.",
+   "duration": 177,
+   "feast": "White & gold · Christmas",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "How did three wise men find baby Jesus?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "They followed a very special star! Twinkle your fingers.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "How many wise men?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Three!",
+       "m": "hold up three fingers",
+       "w": "Kids"
+      },
+      {
+       "t": "What did they follow?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "A star!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL, walking slowly like camels)",
+     "rows": [
+      {
+       "t": "Shining star, so big and bright,",
+       "m": "twinkle fingers high",
+       "w": ""
+      },
+      {
+       "t": "leading wise men through the night.",
+       "m": "walk slowly in place",
+       "w": ""
+      },
+      {
+       "t": "From far lands they traveled on,",
+       "m": "shade eyes, looking far",
+       "w": ""
+      },
+      {
+       "t": "till they found God's little one.",
+       "m": "rock a baby",
+       "w": ""
+      },
+      {
+       "t": "Shining star, so big and bright,",
+       "m": "twinkle fingers high",
+       "w": ""
+      },
+      {
+       "t": "Jesus is the world's true light.",
+       "m": "make a big circle with your arms",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Gifts of gold and myrrh they bring,",
+       "m": "hold out a pretend gift",
+       "w": ""
+      },
+      {
+       "t": "incense for the newborn King.",
+       "m": "wave a hand like smoke rising",
+       "w": ""
+      },
+      {
+       "t": "People come from every land,",
+       "m": "point all around",
+       "w": ""
+      },
+      {
+       "t": "all are welcome, take his hand.",
+       "m": "hold a neighbor's hand",
+       "w": ""
+      },
+      {
+       "t": "Shining star, so big and bright,",
+       "m": "twinkle fingers high",
+       "w": ""
+      },
+      {
+       "t": "Jesus is the world's true light.",
+       "m": "big circle with your arms",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "C and M and B we write,",
+       "m": "write the letters in the air",
+       "w": ""
+      },
+      {
+       "t": "\"Christ, bless this house,\" day and night.",
+       "m": "make a roof with your hands",
+       "w": ""
+      },
+      {
+       "t": "Every home and every door,",
+       "m": "knock in the air",
+       "w": ""
+      },
+      {
+       "t": "Jesus loves us more and more.",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "Shining star, so big and bright,",
+       "m": "twinkle fingers high",
+       "w": ""
+      },
+      {
+       "t": "Jesus is the world's true light.",
+       "m": "big circle with your arms",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Choose three children to be the wise men. During the chorus they walk slowly around the room with pretend gifts while everyone else twinkles their fingers as the star.",
+       "m": "",
+       "w": ""
+      },
+      {
+       "t": "What gift would you bring to Jesus?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "call out answers",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Everyone makes a giant star shape with arms and legs spread wide and shouts \"Jesus is the light!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that Jesus came for everyone, from every land.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: bless your front door with chalk, or say hello to someone new.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "slug": "baptism-of-the-lord",
+   "file": "11-baptism-of-the-lord",
+   "title": "Baptism of the Lord",
+   "season": "Christmas",
+   "date": "Sunday after Epiphany",
+   "lesson": "You belong to God's family.",
+   "tune": "Frère Jacques",
+   "take": "When you were baptized, you became part of God's family.",
+   "tryThis": "Ask a grown-up about the day you were baptized.",
+   "hook": "Do you know the day you were baptized? Jesus was baptized too, in a river! Let's splash.",
+   "duration": 154,
+   "feast": "White & gold · Last day of Christmas",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Do you know the day you were baptized?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Jesus was baptized too, in a river! Let's splash.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "What sound does water make?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Splash!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "Splash, splash!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Splash, splash!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "How To Sing",
+     "rows": [
+      {
+       "t": "The leader sings each line and the children echo it right back.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "In the river,",
+       "m": "wiggle fingers like water",
+       "w": ""
+      },
+      {
+       "t": "in the river,",
+       "m": "wiggle fingers like water",
+       "w": ""
+      },
+      {
+       "t": "Jesus stood,",
+       "m": "stand tall",
+       "w": ""
+      },
+      {
+       "t": "Jesus stood.",
+       "m": "stand tall",
+       "w": ""
+      },
+      {
+       "t": "Then a voice from heaven,",
+       "m": "cup hand to ear and look up",
+       "w": ""
+      },
+      {
+       "t": "then a voice from heaven:",
+       "m": "cup hand to ear and look up",
+       "w": ""
+      },
+      {
+       "t": "\"My dear Son,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "my dear Son.\"",
+       "m": "hug yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "I was baptized,",
+       "m": "pretend to pour water on your head",
+       "w": ""
+      },
+      {
+       "t": "I was baptized,",
+       "m": "pour water",
+       "w": ""
+      },
+      {
+       "t": "just like him,",
+       "m": "point up",
+       "w": ""
+      },
+      {
+       "t": "just like him.",
+       "m": "point up",
+       "w": ""
+      },
+      {
+       "t": "I belong to Jesus,",
+       "m": "hand on heart",
+       "w": ""
+      },
+      {
+       "t": "I belong to Jesus,",
+       "m": "hand on heart",
+       "w": ""
+      },
+      {
+       "t": "God's own child,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "God's own child.",
+       "m": "hug yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "Light my candle,",
+       "m": "hold up one finger like a candle",
+       "w": ""
+      },
+      {
+       "t": "light my candle,",
+       "m": "hold up one finger",
+       "w": ""
+      },
+      {
+       "t": "shining bright,",
+       "m": "wiggle the finger like a flame",
+       "w": ""
+      },
+      {
+       "t": "shining bright.",
+       "m": "wiggle the finger",
+       "w": ""
+      },
+      {
+       "t": "I am loved forever,",
+       "m": "arms wide",
+       "w": ""
+      },
+      {
+       "t": "I am loved forever,",
+       "m": "arms wide",
+       "w": ""
+      },
+      {
+       "t": "God's own light,",
+       "m": "candle finger up high",
+       "w": ""
+      },
+      {
+       "t": "God's own light.",
+       "m": "candle finger up high",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "The leader points to one child at a time, and that child sings their own name in the chorus: \"Maria belongs to Jesus!\" Everyone echoes it back.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Split into two groups and sing the chorus as a round. Everyone ends with a jump and a big \"Splash!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that when you were baptized, you became part of God's family.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: ask a grown-up about the day you were baptized.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "slug": "st-john-bosco",
+   "file": "12-st-john-bosco",
+   "title": "St. John Bosco",
+   "season": "Ordinary Time",
+   "date": "January 31",
+   "lesson": "Learning can be joyful, and kindness helps people grow.",
+   "tune": "Skip to My Lou",
+   "take": "Learning is a gift, and kindness helps everyone grow.",
+   "tryThis": "Teach someone something you know how to do.",
+   "hook": "Can learning be fun? Saint John Bosco thought so, and he even juggled to prove it!",
+   "duration": 156,
+   "feast": "White & gold · Saint’s day",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Can learning be fun?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Saint John Bosco thought so, and he even juggled to prove it!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Can you juggle? Let's try with pretend balls. One, two, three, toss!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "[pretend to juggle] Whoa!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "How To Sing",
+     "rows": [
+      {
+       "t": "The leader sings the first three lines of each verse. Everyone answers with \"John Bosco showed us the way!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Learn, learn, learn and play,",
+       "m": "tap head on \"learn,\" clap on \"play\"",
+       "w": ""
+      },
+      {
+       "t": "learn, learn, learn and play,",
+       "m": "tap head, clap",
+       "w": ""
+      },
+      {
+       "t": "learn, learn, learn and play,",
+       "m": "tap head, clap",
+       "w": ""
+      },
+      {
+       "t": "John Bosco showed us the way!",
+       "m": "point forward, then thumbs up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "John did tricks and he juggled for kids,",
+       "m": "pretend to juggle",
+       "w": ""
+      },
+      {
+       "t": "John did tricks and he juggled for kids,",
+       "m": "pretend to juggle",
+       "w": ""
+      },
+      {
+       "t": "John did tricks and he juggled for kids,",
+       "m": "pretend to juggle",
+       "w": ""
+      },
+      {
+       "t": "John Bosco showed us the way!",
+       "m": "thumbs up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "He taught the children who had no school,",
+       "m": "pretend to write on a board",
+       "w": ""
+      },
+      {
+       "t": "he taught the children who had no school,",
+       "m": "pretend to write",
+       "w": ""
+      },
+      {
+       "t": "he taught the children who had no school,",
+       "m": "pretend to write",
+       "w": ""
+      },
+      {
+       "t": "John Bosco showed us the way!",
+       "m": "thumbs up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "Be kind, be glad, and learn something new,",
+       "m": "hand on heart, big smile, tap head",
+       "w": ""
+      },
+      {
+       "t": "be kind, be glad, and learn something new,",
+       "m": "hand on heart, big smile, tap head",
+       "w": ""
+      },
+      {
+       "t": "be kind, be glad, and learn something new,",
+       "m": "hand on heart, big smile, tap head",
+       "w": ""
+      },
+      {
+       "t": "John Bosco showed us the way!",
+       "m": "thumbs up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "What is something new you learned this week?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "call out answers",
+       "w": "Kids"
+      },
+      {
+       "t": "Hooray!",
+       "m": "",
+       "w": "All"
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Sing the chorus three times: slow, then medium, then super fast while skipping in place. End with a pretend juggle and a bow.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that learning is a gift, and kindness helps everyone grow.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: teach someone something you know how to do.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "slug": "candlemas",
+   "file": "13-candlemas",
+   "title": "Candlemas",
+   "season": "Ordinary Time",
+   "date": "February 2",
+   "lesson": "Jesus is the light of the world.",
+   "tune": "London Bridge",
+   "take": "Jesus is the light of the world, and we can shine his light too.",
+   "tryThis": "Light a candle at dinner with a grown-up and say a prayer.",
+   "hook": "What happens when you turn on a light in a dark room? Everything shines! Jesus is like that light.",
+   "duration": 150,
+   "feast": "White & gold · Feast of the Lord",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "What happens when you turn on a light in a dark room?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Everything shines! Jesus is like that light.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "[turns the lights down] It's dark! Who is the light of the world?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Jesus!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "[turns the lights back up] Yes!",
+       "m": "",
+       "w": "Leader"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Joseph, Mary came to pray,",
+       "m": "fold hands",
+       "w": ""
+      },
+      {
+       "t": "came to pray, came to pray,",
+       "m": "walk in place",
+       "w": ""
+      },
+      {
+       "t": "Joseph, Mary came to pray,",
+       "m": "fold hands",
+       "w": ""
+      },
+      {
+       "t": "Jesus with them.",
+       "m": "rock a baby",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Shine your light for all to see,",
+       "m": "hold up a candle or one finger",
+       "w": ""
+      },
+      {
+       "t": "all to see, all to see,",
+       "m": "move the candle left and right",
+       "w": ""
+      },
+      {
+       "t": "shine your light for all to see,",
+       "m": "hold the candle high",
+       "w": ""
+      },
+      {
+       "t": "shining brightly!",
+       "m": "jazz hands",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "Old Simeon sang with joy,",
+       "m": "lift a pretend baby high",
+       "w": ""
+      },
+      {
+       "t": "sang with joy, sang with joy,",
+       "m": "sway",
+       "w": ""
+      },
+      {
+       "t": "old Simeon sang with joy:",
+       "m": "sway",
+       "w": ""
+      },
+      {
+       "t": "\"Here is the Light!\"",
+       "m": "point up",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "Jesus is the light for all,",
+       "m": "make a big circle with your arms",
+       "w": ""
+      },
+      {
+       "t": "light for all, light for all,",
+       "m": "point to friends",
+       "w": ""
+      },
+      {
+       "t": "Jesus is the light for all,",
+       "m": "big circle",
+       "w": ""
+      },
+      {
+       "t": "shine your candle!",
+       "m": "candle up high",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Give each child a paper candle, a battery candle or a flashlight. Start with the lights low. Each time the chorus comes back, the children raise their candles higher.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Turn the room lights all the way up for the last chorus. Everyone shouts \"Jesus, our light!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that Jesus is the light of the world, and we can shine his light too.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: light a candle at dinner with a grown-up and say a prayer.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "slug": "ash-wednesday",
+   "file": "14-ash-wednesday",
+   "title": "Ash Wednesday",
+   "season": "Lent",
+   "date": "46 days before Easter",
+   "lesson": "A fresh start is always possible.",
+   "tune": "Row, Row, Row Your Boat",
+   "take": "Lent helps us pray, fast and give.",
+   "tryThis": "Choose one small thing to give up or give away.",
+   "hook": "Have you ever wanted a fresh start? Lent is a time to begin again. Let's turn around and sing!",
+   "duration": 149,
+   "feast": "Violet · Lent",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Have you ever wanted a fresh start?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Lent is a time to begin again. Let's turn around and sing!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Lent has three things to do. Pray!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Pray!",
+       "m": "fold hands",
+       "w": "Kids"
+      },
+      {
+       "t": "Fast!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Fast!",
+       "m": "hand on tummy",
+       "w": "Kids"
+      },
+      {
+       "t": "Give!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Give!",
+       "m": "hands out",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Turn, turn, turn around,",
+       "m": "turn around in place",
+       "w": ""
+      },
+      {
+       "t": "back to God today,",
+       "m": "point up",
+       "w": ""
+      },
+      {
+       "t": "starting over, starting over,",
+       "m": "wipe hands clean",
+       "w": ""
+      },
+      {
+       "t": "Lent shows us the way.",
+       "m": "point forward",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Pray and fast and give,",
+       "m": "fold hands, hand on tummy, hands out",
+       "w": ""
+      },
+      {
+       "t": "three things we can do,",
+       "m": "hold up three fingers",
+       "w": ""
+      },
+      {
+       "t": "turning, turning, turning, turning,",
+       "m": "turn slowly in place",
+       "w": ""
+      },
+      {
+       "t": "starting fresh and new.",
+       "m": "open hands wide",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "Pray, pray, pray each day,",
+       "m": "fold hands",
+       "w": ""
+      },
+      {
+       "t": "talk to God above,",
+       "m": "point up",
+       "w": ""
+      },
+      {
+       "t": "praying, praying, praying, praying,",
+       "m": "sway with folded hands",
+       "w": ""
+      },
+      {
+       "t": "tell him of your love.",
+       "m": "hand on heart",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "Give up one small thing,",
+       "m": "hold up a pretend treat, then hide it behind your back",
+       "w": ""
+      },
+      {
+       "t": "give it to the poor,",
+       "m": "hands out",
+       "w": ""
+      },
+      {
+       "t": "giving, giving, giving, giving,",
+       "m": "hand out to four friends",
+       "w": ""
+      },
+      {
+       "t": "love a little more.",
+       "m": "hug yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "What small thing could you give up for Lent?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "call out answers, such as candy, video games, juice",
+       "w": "Kids"
+      },
+      {
+       "t": "We can do it!",
+       "m": "",
+       "w": "All"
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Split into two groups and sing the chorus as a round. On the last line, everyone turns around once and freezes facing forward.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that Lent helps us pray, fast and give.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: choose one small thing to give up or give away.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "slug": "st-patrick",
+   "file": "15-st-patrick",
+   "title": "St. Patrick",
+   "season": "Lent",
+   "date": "March 17",
+   "lesson": "Sharing faith with courage.",
+   "tune": "The Farmer in the Dell",
+   "take": "There is one God in three Persons, and Saint Patrick shared that with courage.",
+   "tryThis": "Draw a shamrock and explain it to a friend.",
+   "hook": "How can one God be three Persons? Saint Patrick used a little green leaf to explain it!",
+   "duration": 172,
+   "feast": "Green · Ireland’s saint",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "How can one God be three Persons?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Saint Patrick used a little green leaf to explain it!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "How many leaves on a shamrock?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Three!",
+       "m": "hold up three fingers",
+       "w": "Kids"
+      },
+      {
+       "t": "How many Gods?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "One!",
+       "m": "hold up one finger",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "How To Sing",
+     "rows": [
+      {
+       "t": "The leader sings the first line of each verse and the children echo it.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Saint Patrick shared his faith,",
+       "m": "hands around mouth",
+       "w": ""
+      },
+      {
+       "t": "Saint Patrick shared his faith,",
+       "m": "hands around mouth",
+       "w": ""
+      },
+      {
+       "t": "he told the Irish land,",
+       "m": "sweep an arm across",
+       "w": ""
+      },
+      {
+       "t": "Saint Patrick shared his faith.",
+       "m": "thumbs up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "One God in Persons three,",
+       "m": "one finger, then three fingers",
+       "w": ""
+      },
+      {
+       "t": "one God in Persons three,",
+       "m": "one finger, then three fingers",
+       "w": ""
+      },
+      {
+       "t": "Father, Son and Spirit,",
+       "m": "point up, make a cross, wiggle fingers down",
+       "w": ""
+      },
+      {
+       "t": "one God in Persons three.",
+       "m": "one finger, then three fingers",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "A shamrock has three leaves,",
+       "m": "three fingers like leaves",
+       "w": ""
+      },
+      {
+       "t": "a shamrock has three leaves,",
+       "m": "three fingers like leaves",
+       "w": ""
+      },
+      {
+       "t": "he used it to explain,",
+       "m": "hold up the shamrock",
+       "w": ""
+      },
+      {
+       "t": "a shamrock has three leaves.",
+       "m": "three fingers like leaves",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "I'll share my faith with joy,",
+       "m": "point to yourself and smile",
+       "w": ""
+      },
+      {
+       "t": "I'll share my faith with joy,",
+       "m": "point to a friend and smile",
+       "w": ""
+      },
+      {
+       "t": "be brave like Patrick too,",
+       "m": "flex arms",
+       "w": ""
+      },
+      {
+       "t": "I'll share my faith with joy.",
+       "m": "thumbs up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL, fast, like a jig)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "During a music break, everyone dances an Irish jig in place: hands on hips, hopping from foot to foot.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Hooray for...",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Saint Patrick!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that there is one God in three Persons, and Saint Patrick shared that with courage.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: draw a shamrock and explain it to a friend.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "slug": "st-joseph",
+   "file": "16-st-joseph",
+   "title": "St. Joseph",
+   "season": "Lent",
+   "date": "March 19",
+   "lesson": "Quiet, faithful work that protects others.",
+   "tune": "Here We Go Round the Mulberry Bush",
+   "take": "Quiet, faithful work is a way of loving others.",
+   "tryThis": "Help with a job at home, carefully and without complaining.",
+   "hook": "Who helped take care of Jesus when he was growing up? Saint Joseph, a hard-working carpenter! Get your hammer ready.",
+   "duration": 164,
+   "feast": "White & gold · Solemnity",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Who helped take care of Jesus when he was growing up?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Saint Joseph, a hard-working carpenter! Get your hammer ready.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Joseph was a carpenter. What tools did he use?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "A hammer! A saw!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "What does a hammer say?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Bang, bang!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "What does a saw say?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Zzz, zzz!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Bang, bang, bang and zzz, zzz, zzz,",
+       "m": "hammer, then saw",
+       "w": ""
+      },
+      {
+       "t": "zzz, zzz, zzz, zzz, zzz, zzz,",
+       "m": "saw",
+       "w": ""
+      },
+      {
+       "t": "bang, bang, bang and zzz, zzz, zzz,",
+       "m": "hammer, then saw",
+       "w": ""
+      },
+      {
+       "t": "like Saint Joseph the worker.",
+       "m": "wipe your brow and smile",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "This is the way we hammer and saw,",
+       "m": "hammer",
+       "w": ""
+      },
+      {
+       "t": "hammer and saw, hammer and saw,",
+       "m": "hammer, then saw",
+       "w": ""
+      },
+      {
+       "t": "this is the way we hammer and saw,",
+       "m": "saw",
+       "w": ""
+      },
+      {
+       "t": "like Saint Joseph the worker.",
+       "m": "wipe your brow",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 2 (stand tall and strong)",
+     "rows": [
+      {
+       "t": "This is the way we help and guard,",
+       "m": "arms out wide, protecting",
+       "w": ""
+      },
+      {
+       "t": "help and guard, help and guard,",
+       "m": "arms out wide",
+       "w": ""
+      },
+      {
+       "t": "this is the way we help and guard,",
+       "m": "arms out wide",
+       "w": ""
+      },
+      {
+       "t": "like Saint Joseph the worker.",
+       "m": "stand tall",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3 (sing quietly)",
+     "rows": [
+      {
+       "t": "This is the way we work and pray,",
+       "m": "fold hands",
+       "w": ""
+      },
+      {
+       "t": "work and pray, work and pray,",
+       "m": "bow head",
+       "w": ""
+      },
+      {
+       "t": "this is the way we work and pray,",
+       "m": "fold hands",
+       "w": ""
+      },
+      {
+       "t": "like Saint Joseph the worker.",
+       "m": "hands together",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "What jobs do you do to help?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "call out answers",
+       "w": "Kids"
+      },
+      {
+       "t": "Sing a new verse for each job, with the action: \"This is the way we wash the dishes...\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Sing the chorus loud. Everyone builds a tall pretend tower with their hands and shouts \"Thank you, Saint Joseph!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that quiet, faithful work is a way of loving others.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: help with a job at home, carefully and without complaining.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "slug": "palm-sunday",
+   "file": "17-palm-sunday",
+   "title": "Palm Sunday",
+   "season": "Holy Week",
+   "date": "Sunday before Easter",
+   "lesson": "Welcoming Jesus with joy.",
+   "tune": "When Johnny Comes Marching Home (the melody of \"The Ants Go Marching\")",
+   "take": "We welcome Jesus with joy.",
+   "tryThis": "Make a cross from a palm or wave a green branch and sing \"Hosanna!\"",
+   "hook": "How would you welcome a king? The people waved palm branches and shouted \"Hosanna!\" Grab your palm!",
+   "duration": 171,
+   "feast": "Red · Palm Sunday",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "How would you welcome a king?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "The people waved palm branches and shouted \"Hosanna!\" Grab your palm!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Hosanna!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Hosanna!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "Louder!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "HOSANNA!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "How To Sing",
+     "rows": [
+      {
+       "t": "The leader sings the long lines and the children answer \"Hosanna, hosanna!\" The \"Hosanna\" answer is the chorus and comes back in every verse.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 1 (start softly, like a parade far away)",
+     "rows": [
+      {
+       "t": "We wave our palms and march along,",
+       "m": "wave palms, march in place",
+       "w": "Leader"
+      },
+      {
+       "t": "Hosanna, hosanna!",
+       "m": "wave palms high",
+       "w": "Kids"
+      },
+      {
+       "t": "We wave our palms and march along,",
+       "m": "wave palms, march",
+       "w": "Leader"
+      },
+      {
+       "t": "Hosanna, hosanna!",
+       "m": "wave palms high",
+       "w": "Kids"
+      },
+      {
+       "t": "We wave our palms and march along,",
+       "m": "march",
+       "w": "All"
+      },
+      {
+       "t": "we sing to Jesus a happy song,",
+       "m": "hands around mouth",
+       "w": ""
+      },
+      {
+       "t": "and we all go marching through the town",
+       "m": "march in a big circle",
+       "w": ""
+      },
+      {
+       "t": "to welcome Jesus our King!",
+       "m": "arms up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2 (a little louder)",
+     "rows": [
+      {
+       "t": "He rode a donkey, small and slow,",
+       "m": "bounce like riding a donkey",
+       "w": "Leader"
+      },
+      {
+       "t": "Hosanna, hosanna!",
+       "m": "wave palms high",
+       "w": "Kids"
+      },
+      {
+       "t": "He rode a donkey, small and slow,",
+       "m": "bounce",
+       "w": "Leader"
+      },
+      {
+       "t": "Hosanna, hosanna!",
+       "m": "wave palms high",
+       "w": "Kids"
+      },
+      {
+       "t": "He rode a donkey, small and slow,",
+       "m": "bounce",
+       "w": "All"
+      },
+      {
+       "t": "the people cheered and waved hello,",
+       "m": "wave",
+       "w": ""
+      },
+      {
+       "t": "and we all go marching through the town",
+       "m": "march in a big circle",
+       "w": ""
+      },
+      {
+       "t": "to welcome Jesus our King!",
+       "m": "arms up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 3 (loudest)",
+     "rows": [
+      {
+       "t": "We lay our coats upon the road,",
+       "m": "lay a pretend coat down",
+       "w": "Leader"
+      },
+      {
+       "t": "Hosanna, hosanna!",
+       "m": "wave palms high",
+       "w": "Kids"
+      },
+      {
+       "t": "We lay our coats upon the road,",
+       "m": "lay a coat down",
+       "w": "Leader"
+      },
+      {
+       "t": "Hosanna, hosanna!",
+       "m": "wave palms high",
+       "w": "Kids"
+      },
+      {
+       "t": "We lay our coats upon the road,",
+       "m": "lay a coat down",
+       "w": "All"
+      },
+      {
+       "t": "the donkey carries a gentle load,",
+       "m": "bounce",
+       "w": ""
+      },
+      {
+       "t": "and we all go marching through the town",
+       "m": "march in a big circle",
+       "w": ""
+      },
+      {
+       "t": "to welcome Jesus our King!",
+       "m": "arms up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Give each child a palm branch or green paper streamer. During verse 3, the children lay streamers or jackets on the floor to make a road while one child rides by on a pretend donkey.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Hosanna! Hosanna! Hosanna!",
+       "m": "three big jumps with palms up",
+       "w": "All"
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that we welcome Jesus with joy.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: make a cross from a palm or wave a green branch and sing \"Hosanna!\"",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 18,
+   "slug": "holy-thursday",
+   "file": "18-holy-thursday",
+   "title": "Holy Thursday",
+   "season": "Holy Week",
+   "date": "Thursday before Easter",
+   "lesson": "Jesus serves and gives us the Eucharist.",
+   "tune": "Here We Go Round the Mulberry Bush (slow)",
+   "take": "Jesus showed us that loving means serving.",
+   "tryThis": "Serve your family at a meal.",
+   "hook": "What did Jesus do at the Last Supper with his friends? Something surprising: he washed their feet!",
+   "duration": 166,
+   "feast": "White & gold · The Lord’s Supper",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "What did Jesus do at the Last Supper with his friends?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Something surprising: he washed their feet!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Jesus said, \"Love one another.\"",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Love one another.",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "\"As I have loved you.\"",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "As I have loved you.",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "This is the way he washed their feet,",
+       "m": "pretend to pour water",
+       "w": ""
+      },
+      {
+       "t": "washed their feet, washed their feet,",
+       "m": "pretend to wash feet",
+       "w": ""
+      },
+      {
+       "t": "this is the way he washed their feet,",
+       "m": "pretend to dry with a towel",
+       "w": ""
+      },
+      {
+       "t": "the night of the Last Supper.",
+       "m": "hands together",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "This is the way we love each other,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "love each other, love each other,",
+       "m": "hold hands with neighbors",
+       "w": ""
+      },
+      {
+       "t": "this is the way we love each other,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "the way that Jesus loved us.",
+       "m": "point up, then hand on heart",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2 (sing in a whisper)",
+     "rows": [
+      {
+       "t": "This is the way he broke the bread,",
+       "m": "pretend to break bread",
+       "w": ""
+      },
+      {
+       "t": "broke the bread, broke the bread,",
+       "m": "hold it up",
+       "w": ""
+      },
+      {
+       "t": "this is the way he broke the bread,",
+       "m": "break bread",
+       "w": ""
+      },
+      {
+       "t": "the night of the Last Supper.",
+       "m": "bow head",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "This is the way we serve like him,",
+       "m": "hold out helping hands",
+       "w": ""
+      },
+      {
+       "t": "serve like him, serve like him,",
+       "m": "hand a pretend cup to a neighbor",
+       "w": ""
+      },
+      {
+       "t": "this is the way we serve like him,",
+       "m": "helping hands",
+       "w": ""
+      },
+      {
+       "t": "Jesus showed us how to serve.",
+       "m": "point up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "The children pair up. One pours pretend water and gently \"washes\" a partner's hands, then they switch. A real bowl of water and a towel work well on camera.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Sing the chorus slowly, holding hands in a circle. End with a quiet \"Amen.\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that Jesus showed us that loving means serving.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: serve your family at a meal.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 19,
+   "slug": "good-friday",
+   "file": "19-good-friday",
+   "title": "Good Friday",
+   "season": "Holy Week",
+   "date": "Friday before Easter",
+   "lesson": "Love that gives everything.",
+   "tune": "Amazing Grace (the melody \"New Britain\"), sung quietly",
+   "take": "Jesus loves us so much that he gave everything.",
+   "tryThis": "Spend a few quiet minutes praying.",
+   "hook": "Today is a quiet day. Let's remember together how much Jesus loves us.",
+   "duration": 167,
+   "feast": "Red · Good Friday",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Today is a quiet day.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Let's remember together how much Jesus loves us.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "How To Sing",
+     "rows": [
+      {
+       "t": "The leader sings each line and the children sing it back. This is called \"lining out,\" an old way of teaching hymns.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Today we remember how much Jesus loves us. Let's be very still.",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "Pause for five seconds of silence.",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "On Friday Jesus gave his life,",
+       "m": "make a cross with two fingers",
+       "w": ""
+      },
+      {
+       "t": "because he loves us so.",
+       "m": "hands on heart",
+       "w": ""
+      },
+      {
+       "t": "Upon the cross he showed his love,",
+       "m": "arms out wide",
+       "w": ""
+      },
+      {
+       "t": "the greatest love we know.",
+       "m": "hug yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Refrain (ALL)",
+     "rows": [
+      {
+       "t": "He loves us so, he loves us so,",
+       "m": "hands on heart, sway",
+       "w": ""
+      },
+      {
+       "t": "his love will never end.",
+       "m": "make a big circle with your arms",
+       "w": ""
+      },
+      {
+       "t": "And Sunday's coming, wait and see,",
+       "m": "peek through your fingers",
+       "w": ""
+      },
+      {
+       "t": "he is our greatest friend.",
+       "m": "hug a neighbor",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "He said, \"Forgive them,\" on the cross,",
+       "m": "hands together",
+       "w": ""
+      },
+      {
+       "t": "with kindness to the end.",
+       "m": "hand on heart",
+       "w": ""
+      },
+      {
+       "t": "He gives us strength to love like him,",
+       "m": "flex gently",
+       "w": ""
+      },
+      {
+       "t": "and be a loving friend.",
+       "m": "hand on a neighbor's shoulder",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Refrain (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "We keep a quiet time today,",
+       "m": "finger to lips",
+       "w": ""
+      },
+      {
+       "t": "we bow our heads and pray.",
+       "m": "bow head, fold hands",
+       "w": ""
+      },
+      {
+       "t": "And Sunday's coming, joy will come,",
+       "m": "peek through your fingers and smile",
+       "w": ""
+      },
+      {
+       "t": "so hope is here to stay.",
+       "m": "arms wide",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Refrain (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Give each child a small paper cross to hold up during the last refrain. Or the children trace a small cross on their palm with one finger.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Five seconds of silence with heads bowed.",
+       "m": "",
+       "w": ""
+      },
+      {
+       "t": "[whispers] Sunday's coming!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "[whisper] Sunday's coming!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that Jesus loves us so much that he gave everything.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: spend a few quiet minutes praying.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 20,
+   "slug": "holy-saturday",
+   "file": "20-holy-saturday",
+   "title": "Holy Saturday",
+   "season": "Holy Week",
+   "date": "Easter Vigil",
+   "lesson": "Waiting with hope in the dark.",
+   "tune": "Hush, Little Baby",
+   "take": "Even in the dark, God keeps his promises.",
+   "tryThis": "When you have to wait for something, say a little prayer.",
+   "hook": "Shhh. Have you ever had to wait in the dark? Today the Church waits for Easter. Let's wait together.",
+   "duration": 153,
+   "feast": "White & gold · Easter Vigil",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Shhh. Have you ever had to wait in the dark?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Today the Church waits for Easter. Let's wait together.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "[whispers] Shhh. It's dark, and we are waiting. What are we waiting for?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "[whisper] Easter!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Hush now, it's dark, but don't be afraid,",
+       "m": "finger to lips",
+       "w": ""
+      },
+      {
+       "t": "Jesus is resting where he was laid.",
+       "m": "hands under cheek, like sleeping",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Refrain (ALL, in a whisper)",
+     "rows": [
+      {
+       "t": "Wait, wait, wait and see.",
+       "m": "tap your wrist three times, then open hands",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "We light a candle out in the night,",
+       "m": "hold up one finger like a candle",
+       "w": ""
+      },
+      {
+       "t": "candle by candle, the church gets bright.",
+       "m": "pass the light to a neighbor",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Refrain (ALL, in a whisper)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3 (crouch low, then rise slowly)",
+     "rows": [
+      {
+       "t": "Waiting with hope, we know what's ahead,",
+       "m": "crouch low",
+       "w": ""
+      },
+      {
+       "t": "Jesus is rising, just as he said!",
+       "m": "rise slowly to standing",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Refrain (ALL, in a whisper)",
+     "rows": []
+    },
+    {
+     "h": "Verse 4",
+     "rows": [
+      {
+       "t": "So when it's dark and we have to wait,",
+       "m": "hands over eyes",
+       "w": ""
+      },
+      {
+       "t": "God keeps his promises, never late.",
+       "m": "pinky promise",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Refrain (ALL, in a whisper)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Dim the room. One child holds a battery candle or flashlight and \"passes the light\" to the next child during verse 2, until every light is on.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "After the last refrain, everyone jumps up and shouts \"Alleluia!\" for the first time since Lent began, just like at the Easter Vigil.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that even in the dark, God keeps his promises.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: when you have to wait for something, say a little prayer.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 21,
+   "slug": "easter-sunday",
+   "file": "21-easter-sunday",
+   "title": "Easter Sunday",
+   "season": "Easter",
+   "date": "Easter",
+   "lesson": "Jesus is risen, and hope wins.",
+   "tune": "Ode to Joy",
+   "take": "Jesus is risen, and hope wins.",
+   "tryThis": "Greet someone with \"He is risen!\"",
+   "hook": "What is the happiest day of the whole year? Easter! Crouch down low and get ready to jump!",
+   "duration": 161,
+   "feast": "White & gold · Easter",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "What is the happiest day of the whole year?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Easter! Crouch down low and get ready to jump!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "He is risen!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "He is risen indeed! Alleluia!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "Louder! He is risen!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "HE IS RISEN INDEED! ALLELUIA!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1 (start crouched low, like seeds)",
+     "rows": [
+      {
+       "t": "Alleluia! He is risen!",
+       "m": "pop up",
+       "w": ""
+      },
+      {
+       "t": "Jesus lives, the tomb is bare.",
+       "m": "open empty hands",
+       "w": ""
+      },
+      {
+       "t": "Sing it loud and tell the people,",
+       "m": "hands around mouth",
+       "w": ""
+      },
+      {
+       "t": "hope and joy are everywhere!",
+       "m": "arms wide, spin",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Alleluia, alleluia,",
+       "m": "jump on each \"alleluia\"",
+       "w": ""
+      },
+      {
+       "t": "Jesus is alive today!",
+       "m": "arms up high",
+       "w": ""
+      },
+      {
+       "t": "Alleluia, alleluia,",
+       "m": "jump on each \"alleluia\"",
+       "w": ""
+      },
+      {
+       "t": "shout it out and jump and play!",
+       "m": "jump and wiggle",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "Sadness never has the last word,",
+       "m": "sad face, then a big smile",
+       "w": ""
+      },
+      {
+       "t": "love is stronger than the night.",
+       "m": "flex arms",
+       "w": ""
+      },
+      {
+       "t": "Easter morning, bright and early,",
+       "m": "stretch like waking up",
+       "w": ""
+      },
+      {
+       "t": "Jesus fills the world with light.",
+       "m": "big circle with your arms",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "Fifty days we keep on singing",
+       "m": "flash ten fingers five times",
+       "w": ""
+      },
+      {
+       "t": "Alleluia every day.",
+       "m": "clap",
+       "w": ""
+      },
+      {
+       "t": "New life grows in every garden,",
+       "m": "grow from a crouch",
+       "w": ""
+      },
+      {
+       "t": "Jesus shows the hopeful way.",
+       "m": "walk forward",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Hide an empty box as the tomb. One child opens it, finds it empty and shouts \"He's not here! He is risen!\" Everyone cheers.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Everyone crouches down and whispers the first \"alleluia\" of the chorus, then jumps higher on each one, ending with arms up.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that Jesus is risen, and hope wins.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: greet someone with \"He is risen!\"",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 22,
+   "slug": "divine-mercy-sunday",
+   "file": "22-divine-mercy-sunday",
+   "title": "Divine Mercy Sunday",
+   "season": "Easter",
+   "date": "Sunday after Easter",
+   "lesson": "God always forgives a sorry heart.",
+   "tune": "Frère Jacques",
+   "take": "God always forgives a sorry heart.",
+   "tryThis": "Say sorry to someone, or forgive someone who says sorry to you.",
+   "hook": "What does Jesus do when we say we're sorry? Let's sing about his mercy.",
+   "duration": 163,
+   "feast": "White & gold · Easter",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "What does Jesus do when we say we're sorry?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Let's sing about his mercy.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Jesus, I trust...",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "in you!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "Jesus, I trust...",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "IN YOU!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "How To Sing",
+     "rows": [
+      {
+       "t": "The leader sings each line and the children echo it right back.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Jesus, I trust,",
+       "m": "hands on heart",
+       "w": ""
+      },
+      {
+       "t": "Jesus, I trust,",
+       "m": "hands on heart",
+       "w": ""
+      },
+      {
+       "t": "I trust you,",
+       "m": "open hands upward",
+       "w": ""
+      },
+      {
+       "t": "I trust you.",
+       "m": "open hands upward",
+       "w": ""
+      },
+      {
+       "t": "When I say I'm sorry,",
+       "m": "hands pressed together",
+       "w": ""
+      },
+      {
+       "t": "when I say I'm sorry,",
+       "m": "hands pressed together",
+       "w": ""
+      },
+      {
+       "t": "you forgive,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "you forgive.",
+       "m": "hug yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Mercy, mercy,",
+       "m": "hands move out from heart like rays",
+       "w": ""
+      },
+      {
+       "t": "mercy, mercy,",
+       "m": "hands move out from heart like rays",
+       "w": ""
+      },
+      {
+       "t": "full of love,",
+       "m": "arms in a big circle",
+       "w": ""
+      },
+      {
+       "t": "full of love.",
+       "m": "arms in a big circle",
+       "w": ""
+      },
+      {
+       "t": "Jesus' heart is open,",
+       "m": "hands on heart, then open wide",
+       "w": ""
+      },
+      {
+       "t": "Jesus' heart is open,",
+       "m": "hands on heart, then open wide",
+       "w": ""
+      },
+      {
+       "t": "full of love,",
+       "m": "big circle",
+       "w": ""
+      },
+      {
+       "t": "full of love.",
+       "m": "big circle",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "I'll show mercy,",
+       "m": "point to yourself",
+       "w": ""
+      },
+      {
+       "t": "I'll show mercy,",
+       "m": "point to yourself",
+       "w": ""
+      },
+      {
+       "t": "to my friends,",
+       "m": "point to friends",
+       "w": ""
+      },
+      {
+       "t": "to my friends.",
+       "m": "point to friends",
+       "w": ""
+      },
+      {
+       "t": "Kind and quick forgiving,",
+       "m": "hand on a neighbor's shoulder",
+       "w": ""
+      },
+      {
+       "t": "kind and quick forgiving,",
+       "m": "hand on a neighbor's shoulder",
+       "w": ""
+      },
+      {
+       "t": "every day,",
+       "m": "clap",
+       "w": ""
+      },
+      {
+       "t": "every day.",
+       "m": "clap",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "The children practice with a partner. One says \"I'm sorry.\" The other says \"I forgive you.\" They give a high five, then switch.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Split into two groups and sing the chorus as a round. Everyone ends together: \"Jesus, I trust in you!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that God always forgives a sorry heart.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: say sorry to someone, or forgive someone who says sorry to you.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 23,
+   "slug": "ascension",
+   "file": "23-ascension",
+   "title": "Ascension",
+   "season": "Easter",
+   "date": "40 days after Easter",
+   "lesson": "Jesus sends us out to share his love.",
+   "tune": "Row, Row, Row Your Boat",
+   "take": "Jesus is always with us, and he sends us to share his love.",
+   "tryThis": "Tell someone that Jesus loves them.",
+   "hook": "Where did Jesus go forty days after Easter? Up to heaven, and he is still with us! Let's sing.",
+   "duration": 155,
+   "feast": "White & gold · Easter",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Where did Jesus go forty days after Easter?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Up to heaven, and he is still with us! Let's sing.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Where did Jesus go?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Up to heaven!",
+       "m": "point up",
+       "w": "Kids"
+      },
+      {
+       "t": "Is he still with us?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Always!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1 (start crouched and rise slowly)",
+     "rows": [
+      {
+       "t": "Up, up, up he went,",
+       "m": "rise slowly",
+       "w": ""
+      },
+      {
+       "t": "into heaven high,",
+       "m": "reach up",
+       "w": ""
+      },
+      {
+       "t": "rising, rising, rising, rising,",
+       "m": "tiptoe, reaching higher",
+       "w": ""
+      },
+      {
+       "t": "blessing us goodbye.",
+       "m": "wave",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Go, go, go and tell,",
+       "m": "march, pointing outward",
+       "w": ""
+      },
+      {
+       "t": "Jesus is our friend,",
+       "m": "hand on heart",
+       "w": ""
+      },
+      {
+       "t": "telling, telling, telling, telling,",
+       "m": "hands around mouth, turning to four sides",
+       "w": ""
+      },
+      {
+       "t": "love that has no end.",
+       "m": "big circle with your arms",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "\"Go and tell the world,",
+       "m": "point outward",
+       "w": ""
+      },
+      {
+       "t": "I am always near,\"",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "sharing, sharing, sharing, sharing,",
+       "m": "hands out",
+       "w": ""
+      },
+      {
+       "t": "love for all to hear.",
+       "m": "cup hand to ear",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "We can share his love",
+       "m": "hands out",
+       "w": ""
+      },
+      {
+       "t": "everywhere we go,",
+       "m": "point all around",
+       "w": ""
+      },
+      {
+       "t": "going, going, going, going,",
+       "m": "march in place",
+       "w": ""
+      },
+      {
+       "t": "let the whole world know.",
+       "m": "arms wide",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Where can you share Jesus' love?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "call out places, such as school, home, the beach, the park",
+       "w": "Kids"
+      },
+      {
+       "t": "Go and tell!",
+       "m": "",
+       "w": "All"
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Blow bubbles or wave streamers during the last chorus. End reaching up high and freezing.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that Jesus is always with us, and he sends us to share his love.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: tell someone that Jesus loves them.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 24,
+   "slug": "pentecost",
+   "file": "24-pentecost",
+   "title": "Pentecost",
+   "season": "Easter",
+   "date": "7 weeks after Easter",
+   "lesson": "The Holy Spirit gives us courage and gifts.",
+   "tune": "Here We Go Round the Mulberry Bush",
+   "take": "The Holy Spirit gives us courage and gifts to share.",
+   "tryThis": "Use one of your gifts to help someone.",
+   "hook": "Have you ever felt the wind, even though you couldn't see it? The Holy Spirit is a little like that. Let's sing!",
+   "duration": 171,
+   "feast": "Red · Holy Spirit",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Have you ever felt the wind, even though you couldn't see it?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "The Holy Spirit is a little like that. Let's sing!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "What sound does the wind make?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Whoosh!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "A big wind!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "WHOOSH!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1 (start soft and get louder, like a gust of wind)",
+     "rows": [
+      {
+       "t": "This is the way the wind went whoosh,",
+       "m": "sway arms side to side",
+       "w": ""
+      },
+      {
+       "t": "wind went whoosh, wind went whoosh,",
+       "m": "sway bigger",
+       "w": ""
+      },
+      {
+       "t": "this is the way the wind went whoosh,",
+       "m": "sway biggest",
+       "w": ""
+      },
+      {
+       "t": "on the day of Pentecost.",
+       "m": "arms up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Come, Holy Spirit, fill us up,",
+       "m": "hands above head, moving down",
+       "w": ""
+      },
+      {
+       "t": "fill us up, fill us up,",
+       "m": "hands down to the toes",
+       "w": ""
+      },
+      {
+       "t": "come, Holy Spirit, fill us up,",
+       "m": "hands above head, moving down",
+       "w": ""
+      },
+      {
+       "t": "and give us lots of courage!",
+       "m": "flex arms",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "This is the way the flames came down,",
+       "m": "wiggle fingers above head",
+       "w": ""
+      },
+      {
+       "t": "flames came down, flames came down,",
+       "m": "wiggle fingers down",
+       "w": ""
+      },
+      {
+       "t": "this is the way the flames came down,",
+       "m": "wiggle fingers above head",
+       "w": ""
+      },
+      {
+       "t": "on the day of Pentecost.",
+       "m": "arms up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "This is the way we share our gifts,",
+       "m": "hands out",
+       "w": ""
+      },
+      {
+       "t": "share our gifts, share our gifts,",
+       "m": "hands out to neighbors",
+       "w": ""
+      },
+      {
+       "t": "this is the way we share our gifts,",
+       "m": "hands out",
+       "w": ""
+      },
+      {
+       "t": "filled with the Holy Spirit.",
+       "m": "hand on heart",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "",
+       "m": "each child calls out one thing they are good at, such as \"I'm good at drawing!\"",
+       "w": "Kids"
+      },
+      {
+       "t": "Use it for God!",
+       "m": "",
+       "w": "All"
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Wave red streamers on the last chorus. Everyone ends with one giant \"Whoosh!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that the Holy Spirit gives us courage and gifts to share.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: use one of your gifts to help someone.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 25,
+   "slug": "trinity-sunday",
+   "file": "25-trinity-sunday",
+   "title": "Trinity Sunday",
+   "season": "Ordinary Time",
+   "date": "Sunday after Pentecost",
+   "lesson": "God is a family of love: Father, Son and Spirit.",
+   "tune": "Three Blind Mice",
+   "take": "There is one God in three Persons: Father, Son and Holy Spirit.",
+   "tryThis": "Make the sign of the cross slowly and carefully before you eat.",
+   "hook": "How many fingers am I holding up? Three! And how many Gods? One! Let's sing about a big mystery called the Trinity.",
+   "duration": 171,
+   "feast": "White & gold · Solemnity",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "How many fingers am I holding up? Three! And how many Gods? One!",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Let's sing about a big mystery called the Trinity.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "One God!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "One God!",
+       "m": "one finger",
+       "w": "Kids"
+      },
+      {
+       "t": "Three Persons!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Three Persons!",
+       "m": "three fingers",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "One, two, three,",
+       "m": "count on fingers",
+       "w": ""
+      },
+      {
+       "t": "one, two, three,",
+       "m": "count on fingers",
+       "w": ""
+      },
+      {
+       "t": "Father, Son,",
+       "m": "point up, make a cross",
+       "w": ""
+      },
+      {
+       "t": "Spirit, we see,",
+       "m": "wiggle fingers down",
+       "w": ""
+      },
+      {
+       "t": "one God of love in a family,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "three Persons together in unity,",
+       "m": "link arms with neighbors",
+       "w": ""
+      },
+      {
+       "t": "one God, not three, that's the mystery,",
+       "m": "one finger, shake head, shrug",
+       "w": ""
+      },
+      {
+       "t": "the Trinity!",
+       "m": "draw a triangle in the air",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse (the sign of the cross)",
+     "rows": [
+      {
+       "t": "In the name,",
+       "m": "hand ready at forehead",
+       "w": ""
+      },
+      {
+       "t": "in the name,",
+       "m": "hand ready at forehead",
+       "w": ""
+      },
+      {
+       "t": "of the Father,",
+       "m": "touch forehead",
+       "w": ""
+      },
+      {
+       "t": "and of the Son,",
+       "m": "touch chest",
+       "w": ""
+      },
+      {
+       "t": "and the Holy Spirit we pray,",
+       "m": "touch left shoulder, then right",
+       "w": ""
+      },
+      {
+       "t": "we make the sign of the cross each day,",
+       "m": "make the whole sign of the cross",
+       "w": ""
+      },
+      {
+       "t": "forehead, heart and shoulders, then we say:",
+       "m": "touch each one",
+       "w": ""
+      },
+      {
+       "t": "A-a-men!",
+       "m": "hands together",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Split into three groups: Father (point up), Son (make a cross) and Spirit (wiggle fingers). Each group shouts its name when the leader points to it. When the leader points to everyone, all shout \"One God!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Sing the chorus as a three-part round, one group for each Person. Everyone ends together: \"The Trinity!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that there is one God in three Persons: Father, Son and Holy Spirit.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: make the sign of the cross slowly and carefully before you eat.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 26,
+   "slug": "corpus-christi",
+   "file": "26-corpus-christi",
+   "title": "Corpus Christi",
+   "season": "Ordinary Time",
+   "date": "Thursday after Trinity Sunday",
+   "lesson": "Jesus is truly present in the Eucharist.",
+   "tune": "London Bridge",
+   "take": "Jesus is truly with us in the Eucharist.",
+   "tryThis": "Whisper \"Thank you, Jesus\" when you see the tabernacle at church.",
+   "hook": "What looks like bread, but is really Jesus? Let's find out, and walk in a procession together!",
+   "duration": 170,
+   "feast": "White & gold · Solemnity",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "What looks like bread, but is really Jesus?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Let's find out, and walk in a procession together!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Who comes to us in the Holy Bread?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Jesus!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "Let's walk with him!",
+       "m": "",
+       "w": "Leader"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1 (walk slowly, like a procession)",
+     "rows": [
+      {
+       "t": "Jesus comes to us at Mass,",
+       "m": "walk slowly",
+       "w": ""
+      },
+      {
+       "t": "at the Mass, at the Mass,",
+       "m": "walk slowly",
+       "w": ""
+      },
+      {
+       "t": "Jesus comes to us at Mass,",
+       "m": "walk slowly",
+       "w": ""
+      },
+      {
+       "t": "truly present.",
+       "m": "stop and bow",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Thank you, Jesus, Bread of Life,",
+       "m": "hands together",
+       "w": ""
+      },
+      {
+       "t": "Bread of Life, Bread of Life,",
+       "m": "lift hands up",
+       "w": ""
+      },
+      {
+       "t": "thank you, Jesus, Bread of Life,",
+       "m": "hands together",
+       "w": ""
+      },
+      {
+       "t": "here among us!",
+       "m": "arms wide",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2 (sing quietly)",
+     "rows": [
+      {
+       "t": "Looks like bread, but it is him,",
+       "m": "hold hands like holding the Host, then point up",
+       "w": ""
+      },
+      {
+       "t": "it is him, it is him,",
+       "m": "point up",
+       "w": ""
+      },
+      {
+       "t": "looks like bread, but it is him,",
+       "m": "hands like holding the Host",
+       "w": ""
+      },
+      {
+       "t": "Jesus' Body.",
+       "m": "bow",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "We walk with him down the street,",
+       "m": "march",
+       "w": ""
+      },
+      {
+       "t": "down the street, down the street,",
+       "m": "march",
+       "w": ""
+      },
+      {
+       "t": "we walk with him down the street,",
+       "m": "march",
+       "w": ""
+      },
+      {
+       "t": "singing praises.",
+       "m": "hands around mouth",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Some children walk at the front of the procession tossing paper flower petals on the path, an old Corpus Christi custom. The rest echo the last line of each verse.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Everyone kneels or bows, and whispers together: \"Thank you, Jesus.\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that Jesus is truly with us in the Eucharist.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: whisper \"Thank you, Jesus\" when you see the tabernacle at church.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 27,
+   "slug": "sts-peter-and-paul",
+   "file": "27-sts-peter-and-paul",
+   "title": "Sts. Peter and Paul",
+   "season": "Ordinary Time",
+   "date": "June 29",
+   "lesson": "Second chances: Peter was forgiven and Paul changed his life.",
+   "tune": "Row, Row, Row Your Boat",
+   "take": "God always gives us another chance.",
+   "tryThis": "If you make a mistake, say sorry and try again.",
+   "hook": "Do you ever make mistakes? Saint Peter and Saint Paul did too, and God gave them second chances!",
+   "duration": 165,
+   "feast": "Red · Apostles",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Do you ever make mistakes?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Saint Peter and Saint Paul did too, and God gave them second chances!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Do you ever make mistakes?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Yes!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "Me too! Does God still love us?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "YES!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Peter said, \"Not me,\"",
+       "m": "shake head",
+       "w": ""
+      },
+      {
+       "t": "three times he said no,",
+       "m": "hold up three fingers",
+       "w": ""
+      },
+      {
+       "t": "Jesus, Jesus, Jesus, Jesus",
+       "m": "hug yourself and sway",
+       "w": ""
+      },
+      {
+       "t": "loved him even so.",
+       "m": "hand on heart",
+       "w": ""
+      },
+      {
+       "t": "Cock-a-doodle-doo!",
+       "m": "flap arms like a rooster",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Try, try, try again,",
+       "m": "fist pump three times",
+       "w": ""
+      },
+      {
+       "t": "God loves you and me,",
+       "m": "point to a friend, then yourself",
+       "w": ""
+      },
+      {
+       "t": "second chances, second chances,",
+       "m": "hold up two fingers and wave them",
+       "w": ""
+      },
+      {
+       "t": "grace is always free!",
+       "m": "arms wide",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "Paul was on the road,",
+       "m": "walk in place",
+       "w": ""
+      },
+      {
+       "t": "hurting Jesus' friends,",
+       "m": "frown, arms crossed",
+       "w": ""
+      },
+      {
+       "t": "changing, changing, changing, changing,",
+       "m": "cover eyes as if from a bright light, then open them",
+       "w": ""
+      },
+      {
+       "t": "Paul began again.",
+       "m": "jump to face a new direction",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "When I make mistakes,",
+       "m": "hands on cheeks: \"Oops!\"",
+       "w": ""
+      },
+      {
+       "t": "God says, \"Try once more,\"",
+       "m": "thumbs up",
+       "w": ""
+      },
+      {
+       "t": "trying, trying, trying, trying,",
+       "m": "fist pumps",
+       "w": ""
+      },
+      {
+       "t": "that's what grace is for.",
+       "m": "hug yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "After verse 1, the children crow like the rooster. In verse 2, the leader flicks the lights on for Paul's bright light, and the children cover their eyes, then open them.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Split into two groups and sing the chorus as a round. End frozen in a superhero pose.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that God always gives us another chance.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: if you make a mistake, say sorry and try again.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 28,
+   "slug": "assumption-of-mary",
+   "file": "28-assumption-of-mary",
+   "title": "Assumption of Mary",
+   "season": "Ordinary Time",
+   "date": "August 15",
+   "lesson": "God honors those who love him faithfully.",
+   "tune": "Ode to Joy",
+   "take": "God honors those who love him faithfully, like Mary.",
+   "tryThis": "Bring a flower to a picture or statue of Mary.",
+   "hook": "Where is Mary, Jesus' mother, now? She is in heaven with Jesus. Let's sing about her!",
+   "duration": 175,
+   "feast": "White & gold · Solemnity",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Where is Mary, Jesus' mother, now?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "She is in heaven with Jesus. Let's sing about her!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Who is Jesus' mother?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Mary!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "Where is she now?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "In heaven!",
+       "m": "point up",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Mary, Mother, full of kindness,",
+       "m": "hands on heart",
+       "w": ""
+      },
+      {
+       "t": "Jesus took you home above,",
+       "m": "point up",
+       "w": ""
+      },
+      {
+       "t": "body, soul, to live in heaven,",
+       "m": "touch your body, then your heart, then point up",
+       "w": ""
+      },
+      {
+       "t": "wrapped in God's eternal love.",
+       "m": "hug yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Mary, Mary, Queen of Heaven,",
+       "m": "make a crown with your hands",
+       "w": ""
+      },
+      {
+       "t": "pray for us and lead the way.",
+       "m": "fold hands, then point forward",
+       "w": ""
+      },
+      {
+       "t": "Help us walk with Jesus always,",
+       "m": "walk in place",
+       "w": ""
+      },
+      {
+       "t": "closer to him every day.",
+       "m": "step forward",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "We pick flowers for our Mother,",
+       "m": "pretend to pick flowers",
+       "w": ""
+      },
+      {
+       "t": "place them by her picture here.",
+       "m": "lay them down",
+       "w": ""
+      },
+      {
+       "t": "Mary, pray for all your children,",
+       "m": "fold hands",
+       "w": ""
+      },
+      {
+       "t": "help us keep our Jesus near.",
+       "m": "hug yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "God will honor those who love him,",
+       "m": "bow",
+       "w": ""
+      },
+      {
+       "t": "those who serve him faithfully.",
+       "m": "hold out helping hands",
+       "w": ""
+      },
+      {
+       "t": "Like our Mother, we will follow",
+       "m": "walk in place",
+       "w": ""
+      },
+      {
+       "t": "Jesus, now and endlessly.",
+       "m": "point up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Each child brings a real or paper flower and places it by a picture or statue of Mary during an instrumental verse, like a May crowning.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Start the last chorus softly and grow louder, ending with hands raised high.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that God honors those who love him faithfully, like Mary.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: bring a flower to a picture or statue of Mary.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 29,
+   "slug": "guardian-angels",
+   "file": "29-guardian-angels",
+   "title": "Guardian Angels",
+   "season": "Ordinary Time",
+   "date": "October 2",
+   "lesson": "You are never alone. God watches over you, and safe grown-ups can help.",
+   "tune": "Brahms' Lullaby",
+   "take": "You are never alone, and safe grown-ups are there to help.",
+   "tryThis": "Pray the Guardian Angel prayer at bedtime.",
+   "hook": "Did you know God gives each of us a guardian angel? Let's sing about it, and learn a special prayer.",
+   "duration": 170,
+   "feast": "White · Memorial",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Did you know God gives each of us a guardian angel?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Let's sing about it, and learn a special prayer.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Who watches over you?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "My guardian angel!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "And who else helps keep you safe?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "call out safe grown-ups",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1 (gently flap arms like wings)",
+     "rows": [
+      {
+       "t": "Guardian angel so near,",
+       "m": "flap arms gently",
+       "w": ""
+      },
+      {
+       "t": "you chase away fear,",
+       "m": "push hands outward",
+       "w": ""
+      },
+      {
+       "t": "by night and by day,",
+       "m": "hands under cheek, then stretch",
+       "w": ""
+      },
+      {
+       "t": "you're with me always.",
+       "m": "hug yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "I am never alone,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "God's love makes me his own,",
+       "m": "hands on heart",
+       "w": ""
+      },
+      {
+       "t": "I am never alone,",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "I am loved, I am known.",
+       "m": "point up, then to your heart",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "When I need some help too,",
+       "m": "raise your hand",
+       "w": ""
+      },
+      {
+       "t": "I'll know what to do,",
+       "m": "tap your head",
+       "w": ""
+      },
+      {
+       "t": "I'll tell someone kind,",
+       "m": "hands by mouth",
+       "w": ""
+      },
+      {
+       "t": "safe grown-ups I find.",
+       "m": "point around the room",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Teach the traditional Guardian Angel prayer as an echo.",
+       "m": "",
+       "w": ""
+      },
+      {
+       "t": "Angel of God,",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Angel of God,",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "my guardian dear,",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "my guardian dear,",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "to whom God's love commits me here,",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "to whom God's love commits me here,",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "ever this day be at my side,",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "ever this day be at my side,",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "to light and guard, to rule and guide.",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "to light and guard, to rule and guide.",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "Amen.",
+       "m": "",
+       "w": "All"
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Sing the chorus one last time in a whisper, and end with a soft \"Amen.\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that you are never alone, and safe grown-ups are there to help.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: pray the Guardian Angel prayer at bedtime.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 30,
+   "slug": "st-francis-of-assisi",
+   "file": "30-st-francis-of-assisi",
+   "title": "St. Francis of Assisi",
+   "season": "Ordinary Time",
+   "date": "October 4",
+   "lesson": "Caring for animals and creation.",
+   "tune": "Old MacDonald Had a Farm",
+   "take": "God made every creature, and we can help take care of them.",
+   "tryThis": "Care for an animal or a plant, or pick up litter outside.",
+   "hook": "What's your favorite animal? Saint Francis loved them all. Get your animal sounds ready!",
+   "duration": 174,
+   "feast": "White · Memorial",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "What's your favorite animal?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Saint Francis loved them all. Get your animal sounds ready!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Saint Francis loved animals! What's your favorite animal?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "call out animals",
+       "w": "Kids"
+      },
+      {
+       "t": "What sound does it make?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "make the sounds",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "How To Sing",
+     "rows": [
+      {
+       "t": "The leader sings each long line, and the children shout \"Alleluia-oh!\" every time. The first line comes back in every verse as the chorus.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "Saint Francis loved all creatures, alleluia-oh!",
+       "m": "arms wide",
+       "w": ""
+      },
+      {
+       "t": "And one of his friends was a little bird, alleluia-oh!",
+       "m": "flap arms",
+       "w": ""
+      },
+      {
+       "t": "With a tweet, tweet here, and a tweet, tweet there,",
+       "m": "flap left, flap right",
+       "w": ""
+      },
+      {
+       "t": "here a tweet, there a tweet, everywhere a tweet, tweet,",
+       "m": "flap all around",
+       "w": ""
+      },
+      {
+       "t": "Saint Francis loved all creatures, alleluia-oh!",
+       "m": "arms wide",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "Saint Francis loved all creatures, alleluia-oh!",
+       "m": "arms wide",
+       "w": ""
+      },
+      {
+       "t": "And one of his friends was a hungry wolf, alleluia-oh!",
+       "m": "make claws",
+       "w": ""
+      },
+      {
+       "t": "With a howl, howl here, and a howl, howl there,",
+       "m": "howl left, howl right",
+       "w": ""
+      },
+      {
+       "t": "here a howl, there a howl, everywhere a howl, howl,",
+       "m": "howl all around",
+       "w": ""
+      },
+      {
+       "t": "Saint Francis loved all creatures, alleluia-oh!",
+       "m": "arms wide",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "Saint Francis loved all creatures, alleluia-oh!",
+       "m": "arms wide",
+       "w": ""
+      },
+      {
+       "t": "And he called the sun his Brother Sun, alleluia-oh!",
+       "m": "make a sun with your arms",
+       "w": ""
+      },
+      {
+       "t": "With a shine, shine here, and a shine, shine there,",
+       "m": "jazz hands left, then right",
+       "w": ""
+      },
+      {
+       "t": "here a shine, there a shine, everywhere a shine, shine,",
+       "m": "jazz hands all around",
+       "w": ""
+      },
+      {
+       "t": "Saint Francis loved all creatures, alleluia-oh!",
+       "m": "arms wide",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "The children choose Belize animals for new verses: a toucan (\"squawk\"), a manatee (\"splash\"), an iguana (\"flick\") or a jaguar (\"roar\").",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 4",
+     "rows": [
+      {
+       "t": "So let's take care of all God made, alleluia-oh!",
+       "m": "hands make a globe",
+       "w": ""
+      },
+      {
+       "t": "We'll plant a tree and we'll feed the birds, alleluia-oh!",
+       "m": "dig, then scatter seed",
+       "w": ""
+      },
+      {
+       "t": "With a help, help here, and a help, help there,",
+       "m": "hands out left, then right",
+       "w": ""
+      },
+      {
+       "t": "here a help, there a help, everywhere a help, help,",
+       "m": "hands out all around",
+       "w": ""
+      },
+      {
+       "t": "let's take care of all God made, alleluia-oh!",
+       "m": "hug yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Sing each verse a little faster than the last. On the final line, everyone makes all the animal sounds at once, then freezes in silence.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that God made every creature, and we can help take care of them.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: care for an animal or a plant, or pick up litter outside.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 31,
+   "slug": "all-saints",
+   "file": "31-all-saints",
+   "title": "All Saints",
+   "season": "Ordinary Time",
+   "date": "November 1",
+   "lesson": "Ordinary people can become saints.",
+   "tune": "When the Saints Go Marching In",
+   "take": "Saints are ordinary people who loved God and others.",
+   "tryThis": "Learn about one saint and tell your family their story.",
+   "hook": "Do you know what a saint is? Here's a secret: you can become one too! Get ready to march!",
+   "duration": 158,
+   "feast": "White & gold · Solemnity",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Do you know what a saint is?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Here's a secret: you can become one too! Get ready to march!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Can you be a saint?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Yes!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "How?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "By loving God and loving others!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "How To Sing",
+     "rows": [
+      {
+       "t": "The leader sings each short line and the children echo it. Then everyone sings the long lines together.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL, marching in place)",
+     "rows": [
+      {
+       "t": "Oh, I can be",
+       "m": "point to yourself",
+       "w": "Leader"
+      },
+      {
+       "t": "Oh, I can be",
+       "m": "point to yourself",
+       "w": "Kids"
+      },
+      {
+       "t": "a saint someday!",
+       "m": "arms up",
+       "w": "Leader"
+      },
+      {
+       "t": "A saint someday!",
+       "m": "arms up",
+       "w": "Kids"
+      },
+      {
+       "t": "Oh, I can be a saint someday,",
+       "m": "march",
+       "w": "All"
+      },
+      {
+       "t": "by loving God and loving others,",
+       "m": "point up, then hug a neighbor",
+       "w": ""
+      },
+      {
+       "t": "I can be a saint someday!",
+       "m": "arms up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "They fed the poor,",
+       "m": "hands out",
+       "w": "Leader"
+      },
+      {
+       "t": "They fed the poor,",
+       "m": "hands out",
+       "w": "Kids"
+      },
+      {
+       "t": "they told the truth,",
+       "m": "hands by mouth",
+       "w": "Leader"
+      },
+      {
+       "t": "They told the truth,",
+       "m": "hands by mouth",
+       "w": "Kids"
+      },
+      {
+       "t": "They fed the poor and told the truth,",
+       "m": "march",
+       "w": "All"
+      },
+      {
+       "t": "they were just people like me and you",
+       "m": "point to yourself, then a friend",
+       "w": ""
+      },
+      {
+       "t": "who loved Jesus through and through.",
+       "m": "hands on heart",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "So dress up bright",
+       "m": "pretend to put on a cape",
+       "w": "Leader"
+      },
+      {
+       "t": "So dress up bright",
+       "m": "put on a cape",
+       "w": "Kids"
+      },
+      {
+       "t": "and march along,",
+       "m": "march",
+       "w": "Leader"
+      },
+      {
+       "t": "And march along,",
+       "m": "march",
+       "w": "Kids"
+      },
+      {
+       "t": "Let's dress up bright and march along,",
+       "m": "march",
+       "w": "All"
+      },
+      {
+       "t": "we'll tell their stories and sing their song",
+       "m": "hands around mouth",
+       "w": ""
+      },
+      {
+       "t": "as the saints go marching on!",
+       "m": "march in a big circle",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "The children dress as favorite saints. During the march the leader asks \"Who are you?\" and each child answers with their saint's name.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Start marching quietly and get louder with each chorus. End with a saints' parade around the room.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that saints are ordinary people who loved God and others.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: learn about one saint and tell your family their story.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 32,
+   "slug": "all-souls",
+   "file": "32-all-souls",
+   "title": "All Souls",
+   "season": "Ordinary Time",
+   "date": "November 2",
+   "lesson": "We remember and pray for loved ones who have died.",
+   "tune": "Amazing Grace (the melody \"New Britain\"), sung gently",
+   "take": "We remember our loved ones, and God holds them in his love.",
+   "tryThis": "Say a prayer for someone you miss.",
+   "hook": "Today we remember people we love who have died. Let's sing gently together, and know that God is close to us.",
+   "duration": 182,
+   "feast": "Violet · Remembrance",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "Today we remember people we love who have died.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Let's sing gently together, and know that God is close to us.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "How To Sing",
+     "rows": [
+      {
+       "t": "The leader sings each line and the children sing it back.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Today we remember people we love who have died. Let's hold our hands as if we're holding a candle.",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "",
+       "m": "Pause for a few seconds.",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 1",
+     "rows": [
+      {
+       "t": "We light a candle, soft and warm,",
+       "m": "cup hands around a pretend candle",
+       "w": ""
+      },
+      {
+       "t": "for those who've gone ahead.",
+       "m": "point forward gently",
+       "w": ""
+      },
+      {
+       "t": "We share a happy memory",
+       "m": "smile, hand on heart",
+       "w": ""
+      },
+      {
+       "t": "of all they did and said.",
+       "m": "hands by mouth, then open",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Refrain (ALL)",
+     "rows": [
+      {
+       "t": "We remember, we remember",
+       "m": "hands on heart, sway",
+       "w": ""
+      },
+      {
+       "t": "the ones we hold so dear.",
+       "m": "hug yourself",
+       "w": ""
+      },
+      {
+       "t": "God keeps them safe within his love,",
+       "m": "make a circle with your arms",
+       "w": ""
+      },
+      {
+       "t": "and God is always near.",
+       "m": "hand on a neighbor's shoulder",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "It's okay to feel some sadness,",
+       "m": "hand on cheek",
+       "w": ""
+      },
+      {
+       "t": "our feelings matter too.",
+       "m": "hand on heart",
+       "w": ""
+      },
+      {
+       "t": "God holds the ones we love so dear,",
+       "m": "arms in a circle",
+       "w": ""
+      },
+      {
+       "t": "and God is holding you.",
+       "m": "hug yourself",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Refrain (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "Eternal rest, O Lord, give them,",
+       "m": "fold hands",
+       "w": ""
+      },
+      {
+       "t": "and let your light shine through.",
+       "m": "hands open upward",
+       "w": ""
+      },
+      {
+       "t": "May they rest in peace forever,",
+       "m": "bow head",
+       "w": ""
+      },
+      {
+       "t": "together, Lord, with you.",
+       "m": "point up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Refrain (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "Children who want to can say the name of someone they remember. After each name, everyone answers \"We remember.\" Any child can pass, and no one has to share.",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Eternal rest grant unto them, O Lord.",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "And let perpetual light shine upon them.",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "Amen.",
+       "m": "",
+       "w": "All"
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that we remember our loved ones, and God holds them in his love.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: say a prayer for someone you miss.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 33,
+   "slug": "christ-the-king",
+   "file": "33-christ-the-king",
+   "title": "Christ the King",
+   "season": "Ordinary Time",
+   "date": "Last Sunday before Advent",
+   "lesson": "Jesus leads by serving.",
+   "tune": "The Farmer in the Dell",
+   "take": "Jesus leads by serving, and we can serve like him.",
+   "tryThis": "Do something kind for someone who can't pay you back.",
+   "hook": "What does a real king do? Jesus is a King who serves. Put on your crown and let's sing!",
+   "duration": 163,
+   "feast": "White & gold · Solemnity",
+   "sheet": [
+    {
+     "h": "Narrator Intro",
+     "rows": [
+      {
+       "t": "What does a real king do?",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Jesus is a King who serves. Put on your crown and let's sing!",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    },
+    {
+     "h": "Opener",
+     "rows": [
+      {
+       "t": "Who is our King?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "Jesus!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "What does our King do?",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "He serves!",
+       "m": "",
+       "w": "Kids"
+      },
+      {
+       "t": "¡Viva Cristo Rey!",
+       "m": "",
+       "w": "Leader"
+      },
+      {
+       "t": "¡Viva!",
+       "m": "",
+       "w": "Kids"
+      }
+     ]
+    },
+    {
+     "h": "Verse 1 (march slowly, like a royal parade)",
+     "rows": [
+      {
+       "t": "Our King is Jesus Christ,",
+       "m": "put on a pretend crown",
+       "w": ""
+      },
+      {
+       "t": "our King is Jesus Christ,",
+       "m": "march slowly",
+       "w": ""
+      },
+      {
+       "t": "he serves and loves us all,",
+       "m": "bow, then hands out",
+       "w": ""
+      },
+      {
+       "t": "our King is Jesus Christ.",
+       "m": "crown on head",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": [
+      {
+       "t": "Hooray for Christ the King!",
+       "m": "jump, arms up",
+       "w": ""
+      },
+      {
+       "t": "Hooray for Christ the King!",
+       "m": "jump, arms up",
+       "w": ""
+      },
+      {
+       "t": "He serves and loves us all,",
+       "m": "bow, then hands out",
+       "w": ""
+      },
+      {
+       "t": "hooray for Christ the King!",
+       "m": "jump, arms up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Verse 2",
+     "rows": [
+      {
+       "t": "His crown is made of love,",
+       "m": "make a crown with your hands, then a heart",
+       "w": ""
+      },
+      {
+       "t": "his crown is made of love,",
+       "m": "crown, then heart",
+       "w": ""
+      },
+      {
+       "t": "he helps the least of all,",
+       "m": "crouch low, hand out to someone small",
+       "w": ""
+      },
+      {
+       "t": "his crown is made of love.",
+       "m": "crown, then heart",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL)",
+     "rows": []
+    },
+    {
+     "h": "Verse 3",
+     "rows": [
+      {
+       "t": "I'll serve like Jesus does,",
+       "m": "point to yourself",
+       "w": ""
+      },
+      {
+       "t": "I'll serve like Jesus does,",
+       "m": "hold out a helping hand",
+       "w": ""
+      },
+      {
+       "t": "a helper big or small,",
+       "m": "stretch tall, then crouch small",
+       "w": ""
+      },
+      {
+       "t": "I'll serve like Jesus does.",
+       "m": "thumbs up",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Chorus (ALL, fast)",
+     "rows": []
+    },
+    {
+     "h": "Kid Moment",
+     "rows": [
+      {
+       "t": "The children wear paper crowns. The leader names a way to serve (hold the door, share a snack, help a friend up), a child acts it out, and everyone cheers: \"That's how our King serves!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Big Finish",
+     "rows": [
+      {
+       "t": "Everyone bows, then shouts: \"¡Viva Cristo Rey!\"",
+       "m": "",
+       "w": ""
+      }
+     ]
+    },
+    {
+     "h": "Narrator Close",
+     "rows": [
+      {
+       "t": "Today we learned that Jesus leads by serving, and we can serve like him.",
+       "m": "",
+       "w": "Narrator"
+      },
+      {
+       "t": "Try this today: do something kind for someone who can't pay you back.",
+       "m": "",
+       "w": "Narrator"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

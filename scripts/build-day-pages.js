@@ -83,6 +83,7 @@ const LOCALES = [
       { href: "/fears", label: "Start from a fear" },
       { href: "/prayers", label: "Prayer Book" },
       { href: "/prayers/rosary", label: "Rosary" },
+      { href: "/kids", label: "Kids" },
       { href: "/", label: "What Stand does" }
     ],
     legal: [
@@ -199,6 +200,7 @@ const LOCALES = [
       { href: "/es/fears", label: "Empezar por un miedo" },
       { href: "/es/oraciones", label: "Devocionario" },
       { href: "/es/oraciones/rosario", label: "Rosario" },
+      { href: "/kids", label: "Para niños (en inglés)" },
       { href: "/es", label: "Qué hace Stand" }
     ],
     legal: [
@@ -1307,11 +1309,14 @@ ${siteFooter(en, null)}
 
 // The landing pages are hand-written, not generated, but belong in the
 // sitemap. /app is the SPA shell with no crawlable content of its own; the
-// 404 page is deliberately absent.
+// 404 page is deliberately absent. The kids' area (/kids) has a generator of
+// its own, English only for now.
+const kidsPaths = require("./build-kids-pages.js").build({ SITE_URL });
 const urls = [`${SITE_URL}/`, `${SITE_URL}/es`, `${SITE_URL}/fears`, `${SITE_URL}/es/fears`,
   ...legalPaths.map(p => `${SITE_URL}${p}`),
   ...workbookPaths.map(p => `${SITE_URL}${p}`),
   ...bookPaths.map(p => `${SITE_URL}${p}`),
+  ...kidsPaths.map(p => `${SITE_URL}${p}`),
   ...allPaths.map(p => `${SITE_URL}${p}`)];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`;
 fs.writeFileSync(path.join(root, "sitemap.xml"), sitemap);

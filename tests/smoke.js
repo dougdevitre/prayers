@@ -23,6 +23,9 @@ const DAY_PAGE_COUNT = Object.values(tracks).reduce((n, t) => n + t.days.length,
 // Per language: one page per traditional prayer, the book, and the Roman Catholic page.
 // Plus the Rosary: its overview and one page per set of mysteries.
 const PRAYER_BOOK_PAGE_COUNT = (require("../prayers.js").prayerCorpus.traditional.length + 2 + 1 + require("../rosary.js").rosary.sets.length) * 2;
+// The kids' area: /kids, /kids/songs, a page per song, and the prayers, church
+// year and grown-ups pages (scripts/build-kids-pages.js).
+const KIDS_PAGE_COUNT = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "kids", "songs.json"), "utf8")).songs.length + 5;
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".xml": "application/xml", ".txt": "text/plain", ".webmanifest": "application/manifest+json", ".mp3": "audio/mpeg", ".pdf": "application/pdf", ".json": "application/json" };
 // The workbook kit (scripts/publish-workbook.js): its download pages are a
 // preview, out of the sitemap, until the pastoral review is done.
@@ -1569,7 +1572,7 @@ const server = http.createServer((req, res) => {
   // The two landing pages, the two fear indexes, and the privacy policy and
   // terms in both languages, plus every day page and the Prayer Book; and,
   // once the pastoral review is done, the workbook's two download pages.
-  check("sitemap lists every generated page", locs.length === DAY_PAGE_COUNT * 2 + 8 + PRAYER_BOOK_PAGE_COUNT + (kit.isPublic() ? 2 : 0));
+  check("sitemap lists every generated page", locs.length === DAY_PAGE_COUNT * 2 + 8 + PRAYER_BOOK_PAGE_COUNT + KIDS_PAGE_COUNT + (kit.isPublic() ? 2 : 0));
   check("sitemap is absolute", locs.every(u => u.startsWith(SITE + "/")));
   check("sitemap covers the landing page", locs.includes(`${SITE}/`));
   check("sitemap omits the redirected /about", !locs.includes(`${SITE}/about`));
@@ -2051,7 +2054,7 @@ const server = http.createServer((req, res) => {
   {
     const sitemapRes = await page.request.get("http://localhost:8123/sitemap.xml");
     const locs = [...(await sitemapRes.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-    check("sitemap carries both languages", locs.length === DAY_PAGE_COUNT * 2 + 8 + PRAYER_BOOK_PAGE_COUNT + (kit.isPublic() ? 2 : 0));
+    check("sitemap carries both languages", locs.length === DAY_PAGE_COUNT * 2 + 8 + PRAYER_BOOK_PAGE_COUNT + KIDS_PAGE_COUNT + (kit.isPublic() ? 2 : 0));
     check("sitemap covers the Spanish landing page", locs.includes(`${SITE}/es`));
     check("sitemap covers the Spanish fear index", locs.includes(`${SITE}/es/fears`));
     check("sitemap covers the privacy policy and terms in both languages",

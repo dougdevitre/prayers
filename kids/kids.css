@@ -71,10 +71,28 @@
 .kids-footer .footer-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
 .kids .eyebrow a{color:inherit;display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 
+.this-week[hidden]{display:none}
+.this-week-season{margin:-4px 0 14px;color:var(--muted);font-weight:700}
+.kid-card-next{border-color:var(--gold)}
+.sheet-link{margin:4px 0 10px}
+.sheet-link .complete-button{width:auto;display:inline-flex;padding:12px 20px;border-radius:999px;font-size:.95rem}
+.print-only{display:none}
 @media (max-width:600px){.kids .devotional{margin:10px 12px 40px}.lyrics-table td:first-child{width:55%}}
 @media (prefers-reduced-motion:reduce){.kid-tile,.kid-card{transition:none}.kid-tile:hover,.kid-card:hover{transform:none}}
 @media print{
   .kids .topbar,.kids .landing-footer,.kids .song-video,.kids .day-nav,.kids .hero-actions{display:none!important}
   .kids .devotional{margin:0;padding:0;border:0;box-shadow:none}
-  .lyrics-block{break-inside:avoid}
+  .lyrics-block{break-inside:auto}
+  .lyrics-block h3{break-after:avoid}
+  .lyrics-table tr{break-inside:avoid}
+  .kids .declaration-panel{padding:10px 14px;margin:10px 0}
+  .kids .sheet-link{display:none!important}
+  .kids .print-only{display:block;margin-top:24px;font-size:10pt;color:#444}
+  .kids .song-page h1{font-size:28pt;margin:4px 0 6px}
+  .kids .song-page .eyebrow{display:none}
+  .kids,.kids .app-shell,.kids .devotional{background:#fff!important;color:#000}
+  .lyrics-block h3{margin:14px 0 4px}
+  .lyrics-table td{padding:5px 10px 5px 0}
+  .lyrics-heading{margin:18px 0 0}
+  .lyrics-table{font-size:11pt}
 }

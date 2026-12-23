@@ -14,7 +14,6 @@
 
 const fs = require("fs");
 const path = require("path");
-const { chromium } = require("playwright");
 
 const ROOT = path.join(__dirname, "..");
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -109,31 +108,40 @@ function blocks(sheet) {
   return out.join("\n");
 }
 
-function html(g, icons) {
-  const c = SEASON[g.season] || SEASON["All seasons"];
+const colors = g => SEASON[g.season] || SEASON["All seasons"];
+
+/** One song's sheet without the page around it, so a season pack can print the same sheet. */
+function sheetBody(g, icons) {
   const kicker = [`Song ${g.n}`, g.season, g.date].filter(Boolean).map(esc).join("<span>·</span>");
   const mins = g.duration ? `${Math.floor(g.duration / 60)}:${String(Math.round(g.duration % 60)).padStart(2, "0")}` : "";
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head>
-<body style="--band:${c.band};--ink:${c.ink};--soft:${c.soft}">
-<header class="head"><div><p class="kicker">${kicker}</p><h1>${esc(g.title)}</h1><p class="lesson">${esc(g.lesson)}</p></div>
+  return `<header class="head"><div><p class="kicker">${kicker}</p><h1>${esc(g.title)}</h1><p class="lesson">${esc(g.lesson)}</p></div>
 <div class="icon" aria-hidden="true">${icons[g.icon] || ""}</div></header>
 <div class="learn"><div class="card take"><b>Today we learned</b><p>${esc(g.take)}</p></div>
 <div class="card"><b>Try this today</b><p>${esc(g.tryThis)}</p></div></div>
 <p class="meta">${g.tune ? `<span>Tune: <strong>${esc(g.tune)}</strong></span>` : ""}${mins ? `<span>Video: <strong>${mins}</strong></span>` : ""}<span>Sing along: <strong>${SITE}/kids/songs/${esc(g.slug)}</strong></span></p>
 <main class="cols">
 ${blocks(g.sheet)}
-</main></body></html>`;
+</main>`;
+}
+
+function html(g, icons) {
+  const c = colors(g);
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head>
+<body style="--band:${c.band};--ink:${c.ink};--soft:${c.soft}">
+${sheetBody(g, icons)}</body></html>`;
 }
 
 const FOOTER = `<div style="width:100%;font-family:Helvetica,Arial,sans-serif;font-size:7.5pt;color:#7a858c;padding:0 0.6in;display:flex;justify-content:space-between">
 <span>♪ Kids Songs · The Church Year</span><span>${SITE}/kids</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`;
 
-(async () => {
+module.exports = { CSS, SITE, esc, colors, sheetBody };
+
+if (require.main === module) (async () => {
   const { songs } = JSON.parse(fs.readFileSync(path.join(ROOT, "kids", "songs.json"), "utf8"));
   const icons = JSON.parse(fs.readFileSync(path.join(ROOT, "kids", "card-icons.json"), "utf8"));
   const out = path.join(ROOT, "kids", "sheets");
   fs.mkdirSync(out, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await require("playwright").chromium.launch();
   // 8.5in minus 0.6in side margins, at 96px per inch: the width the PDF lays out at.
   const page = await browser.newPage({ viewport: { width: Math.round((8.5 - 1.2) * 96), height: 1000 }, colorScheme: "light" });
   await page.route(/^https?:/, r => r.abort());

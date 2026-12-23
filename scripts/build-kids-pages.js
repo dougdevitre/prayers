@@ -23,6 +23,7 @@ const fs = require("fs");
 const path = require("path");
 const { prayerBook } = require("../prayerbook.js");
 const { audioManifest } = require("../audio-manifest.js");
+const pack = require("./kids-pack-lent.js");
 const { shareLinks, shareIcons: ICON } = require("../share.js");
 
 const KIDS_MEDIA = "https://prayers-kids-media.vercel.app";
@@ -159,6 +160,12 @@ ${shareBlock({ url, title, text: shareText, label: shareLabel, card, cardAlt: im
 </html>
 `;
 }
+
+// The printable season pack, on the Lent section of the church year page and on
+// the grown-ups page, once its text has been reviewed (scripts/kids-pack-lent.js).
+const packLink = p => p.reviewed
+  ? `<p class="sheet-link"><a class="pill-button" href="/kids/packs/${p.file}" download><span aria-hidden="true">⤓</span> Download the ${esc(p.title)} pack (PDF)</a></p>`
+  : "";
 
 const seasonPill = s => `<span class="season-pill season-${SEASONS[s].cls}">${esc(s)}</span>`;
 
@@ -356,7 +363,7 @@ ${SEASON_ORDER.map(s => {
   return `      <section class="landing-section season-block season-${SEASONS[s].cls}-edge">
         <h2>${seasonPill(s)} <span class="season-color">${esc(SEASONS[s].color)}</span></h2>
         <p>${esc(SEASONS[s].about)}</p>
-        <ul class="season-songs">${list.map(g => `<li><a href="/kids/songs/${g.slug}">${esc(g.title)}</a> <span>${esc(g.date)}</span></li>`).join("")}</ul>
+        <ul class="season-songs">${list.map(g => `<li><a href="/kids/songs/${g.slug}">${esc(g.title)}</a> <span>${esc(g.date)}</span></li>`).join("")}</ul>${s === "Lent" && pack.reviewed ? `\n        ${packLink(pack)}` : ""}
       </section>`;
 }).join("\n")}`
   }));
@@ -382,7 +389,11 @@ ${SEASON_ORDER.map(s => {
           <div class="feature-card"><h3>Nothing collected</h3><p>No sign-in, no ads, no tracking and no comments. The videos play from our own media host.</p></div>
         </div>
       </section>
-      <section class="landing-section">
+${pack.reviewed ? `      <section class="landing-section">
+        <h2 class="section-kicker">Ready to print</h2>
+        <p>${esc(pack.subtitle)}, with a note to send home in English and Spanish.</p>
+        ${packLink(pack)}
+      </section>\n` : ""}      <section class="landing-section">
         <h2 class="section-kicker">Prayer for you, too</h2>
         <p>Stand is a free prayer companion for grown-ups, for the days when worry is loud. <a href="/">Find out about Stand</a>.</p>
       </section>`
@@ -391,7 +402,7 @@ ${SEASON_ORDER.map(s => {
   return paths;
 }
 
-module.exports = { build, KIDS_MEDIA };
+module.exports = { build, KIDS_MEDIA, packLink };
 
 if (require.main === module) {
   const paths = build({ SITE_URL: (process.env.SITE_URL || "https://prayers.dougdevitre.org").replace(/\/+$/, "") });

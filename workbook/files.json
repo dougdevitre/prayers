@@ -6,8 +6,8 @@
       "journey": "core",
       "file": "Stand-30-Day-Workbook.pdf",
       "pages": 43,
-      "bytes": 645650,
-      "source": "d5bed375a38c5e49f73ce60ac10e4c77692ad87133d493a1c6dcd016d6caba5f"
+      "bytes": 645511,
+      "source": "ed82757285695531b8f96602e43d0d432c7d0ec5f7844b0c9fe5fac3652141b1"
     },
     {
       "lang": "en",
@@ -15,8 +15,8 @@
       "journey": "core",
       "file": "Stand-30-Day-Workbook-Fillable.pdf",
       "pages": 43,
-      "bytes": 1376742,
-      "source": "38648477fa660a1bede2a70d2682f8cbfa567c6bf7eb8cf0f8e32d577571ac9b"
+      "bytes": 1376609,
+      "source": "5678915815023e88100e21fdcb262abfda383d1ad351c7d43f2562b87fccabae"
     },
     {
       "lang": "en",
@@ -24,8 +24,8 @@
       "journey": "shelter",
       "file": "Shelter-30-Day-Workbook.pdf",
       "pages": 43,
-      "bytes": 664531,
-      "source": "fb5376e07ae20cfa0aea03f33972816dda1ebacfda0e584c0a2e0404b6662203"
+      "bytes": 664392,
+      "source": "f7a27cdb0b15aada8d0c91970bc18daaad16cec9e5d56e9a3e7d47303756fe91"
     },
     {
       "lang": "en",
@@ -33,24 +33,24 @@
       "journey": "shelter",
       "file": "Shelter-30-Day-Workbook-Fillable.pdf",
       "pages": 43,
-      "bytes": 1386203,
-      "source": "483eb4fa1e99bc0eaead11894f61c6a7faaedf8b967d9e82c4b77cfd58778a9d"
+      "bytes": 1386070,
+      "source": "54ad77b339e7e37a7859a7b1648608a19f05f7128c9a8f4f02aaa2f784eea5ce"
     },
     {
       "lang": "en",
       "kind": "flyer",
       "file": "Stand-Flyer.pdf",
       "pages": 1,
-      "bytes": 41033,
-      "source": "1478802178c29aa39924ac94bbcfc99ea7ebdbe02b2d40ba5118ac47dc2c0ef5"
+      "bytes": 40365,
+      "source": "6997ea97be16c1a6c45756fb04563a9adc07372159833f4c6a26bb47a5f084e7"
     },
     {
       "lang": "en",
       "kind": "insert",
       "file": "Stand-Bulletin-Insert.pdf",
       "pages": 1,
-      "bytes": 59204,
-      "source": "27acc9b6a25bdbd3ec79c7115d389bd5e22265fa90f099631c4c0add7673ebf2"
+      "bytes": 57886,
+      "source": "096932907ddd4862f39edeb8fc32c411314cfe1c7acb7e53feae34f871f6abba"
     },
     {
       "lang": "es",
@@ -58,8 +58,8 @@
       "journey": "core",
       "file": "Stand-Cuaderno-30-Dias.pdf",
       "pages": 43,
-      "bytes": 643916,
-      "source": "fcd82073623630defbbddbbf50b39cfe67919dbe9c81484f340a289bfbab8d48"
+      "bytes": 643754,
+      "source": "55292f75d5b2d4c59764e5cc39361dd8ee9f4ebf9b064e559ec6a4dfe3425910"
     },
     {
       "lang": "es",
@@ -67,8 +67,8 @@
       "journey": "core",
       "file": "Stand-Cuaderno-30-Dias-Rellenable.pdf",
       "pages": 43,
-      "bytes": 1383291,
-      "source": "760087c85883df9bbec75edffa2f8f5ec572c6039d16f0a94619b20d13a07694"
+      "bytes": 1383124,
+      "source": "25f62491a66ec6be1ed7ad855e10df1fc668c049accc0f75e467c011ddbdd102"
     },
     {
       "lang": "es",
@@ -76,8 +76,8 @@
       "journey": "shelter",
       "file": "Abrigo-Cuaderno-30-Dias.pdf",
       "pages": 43,
-      "bytes": 667642,
-      "source": "ae2248b7dd05179d58c104a224208b0b85b3f0d5a986748e3f06b96af7c5fce6"
+      "bytes": 667479,
+      "source": "62b3d5cce8d68ff64758283c3aefa9bf5fa8cb4693443b821cc01cf0b0b2a072"
     },
     {
       "lang": "es",
@@ -85,24 +85,24 @@
       "journey": "shelter",
       "file": "Abrigo-Cuaderno-30-Dias-Rellenable.pdf",
       "pages": 43,
-      "bytes": 1396871,
-      "source": "79687de883fda89e6f6f5e5128d3e4cedeb6ea4f695499f38b7bb89d0bb4723e"
+      "bytes": 1396704,
+      "source": "82a44e530f220f9676b2970056fcbf76ba926d682dfaeb8ad3f4e6118e08ccdc"
     },
     {
       "lang": "es",
       "kind": "flyer",
       "file": "Stand-Volante.pdf",
       "pages": 1,
-      "bytes": 41743,
-      "source": "86f5b0878ce9c082ebc891e8da0a2c36f53df92cb14a62ec19493dc2da1f48a2"
+      "bytes": 41078,
+      "source": "afdf3ecf4f54e9d2f4ae00b2e5f7d41cfaf70c2bc81e74e6b4b2c5acbf8fff2e"
     },
     {
       "lang": "es",
       "kind": "insert",
       "file": "Stand-Media-Hoja-Boletin.pdf",
       "pages": 1,
-      "bytes": 60835,
-      "source": "0f74b4f73ed62063f37cdfecf7f4b80b76d9185935697b07b6c511e96950f988"
+      "bytes": 59461,
+      "source": "2cd41b3f6b929b29f311e8dcd020c3f67c744c7436d980c2c1678995b36bc0d6"
     }
   ]
 }

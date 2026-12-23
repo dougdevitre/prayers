@@ -70,7 +70,7 @@ The list is now also a crawlable page at `/fears`, generated from the same `fear
 Next on this thread: surfacing the list on the welcome screen once there is evidence about where first-time users get stuck, and watching which situations actually draw traffic — that is the cheapest signal available about which fears to write for next.
 
 ### Prayer composer (shipped)
-Ported from REMAM (`dougdevitre/remam`), now in English and Spanish: a reviewed corpus of blocks (`prayers.js`) plus a seeded, deterministic composer (`compose.js`). A given mode + intention + seed always yields the same prayer, and "another prayer" is seed + 1 — no generation at runtime, so the whole space of possible prayers is reviewable in the data file. The optional personal intention is inserted into the corpus's own template and never stored or sent.
+Ported from REMAM (`dougdevitre/remam`), now in English and Spanish: a written corpus of blocks (`prayers.js`) plus a seeded, deterministic composer (`compose.js`). A given mode + intention + seed always yields the same prayer, and "another prayer" is seed + 1 — no generation at runtime, so the whole space of possible prayers is reviewable in the data file. The optional personal intention is inserted into the corpus's own template and never stored or sent.
 
 Carried over from REMAM's audio framework: per-prayer pacing metadata (`speed`/`stability`/`style` and ordered `{after, seconds}` break anchors). Device narration honours the anchors today by splitting the text and holding the silence; because the metadata stays inside the same limits REMAM's ElevenLabs generator enforces (validated in CI), recorded MP3s can be generated from it later without changing the data.
 
@@ -93,7 +93,7 @@ Next on this thread: if the composer proves useful, an SOS variant that composes
 ### Prayer Book and the Rosary (shipped)
 The traditional prayers have their own book, in the app and on the site: `/prayers` and the Devocionario at `/es/oraciones`, a page and a share card for each prayer, favorites kept offline, and each prayer read like a day with its recording. The Rosary heads the book (`rosary.js`): the four sets of mysteries on the days *Rosarium Virginis Mariae* §38 gives them, each mystery with one verse drawn exactly from the WEB or the Reina-Valera 1909 and checked in CI, and a guided Rosary in the app, one bead at a time, that keeps its place. Every other prayer in it is the Prayer Book's own. The site has an overview and a page per set in both languages, each with its share card, linked from every page's menu; the app shares a set as its page and card, and "Pray the Rosary" is an install shortcut.
 
-Next on this thread: recorded narration for the Fatima Prayer and the mysteries (about 5,500 characters to render, on approval), so the whole Rosary can be prayed along hands-free; and pastoral review of the Rosary's new text with the rest of the workbook.
+Next on this thread: recorded narration for the Fatima Prayer and the mysteries (about 5,500 characters to render, on approval), so the whole Rosary can be prayed along hands-free; and the wordings still open in `scripts/review-suggestions.json`, for the Rosary's new text and the rest, which the December 2026 release went out without.
 
 ### Landing page (shipped)
 `/` — a hand-written static page describing what Stand does, built from the same stylesheet and the same components as the app and the day pages, so the marketing surface and the product read as one thing. It is in the sitemap, and `/fears` carries the same nav and footer.

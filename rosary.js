@@ -7,7 +7,7 @@
 // a step names one by its id, so the Rosary and the Prayer Book can never
 // read differently.
 //
-// Draft devotional content, pending pastoral review like the rest of Stand
+// Released with the rest of Stand's devotional text in December 2026
 // (meta.review below). The mysteries and the days they are prayed on follow
 // St John Paul II, Rosarium Virginis Mariae (2002), §19 and §38:
 // https://www.vatican.va/content/john-paul-ii/en/apost_letters/2002/documents/hf_jp-ii_apl_20021016_rosarium-virginis-mariae.html
@@ -26,7 +26,7 @@
 (function (root) {
   const rosary = {
     "meta": {
-      "review": "draft-pending-review",
+      "review": "released-2026-12",
       "source": "Rosarium Virginis Mariae (2002), §19 and §38"
     },
     "name": { "en": "The Rosary", "es": "El Santo Rosario" },

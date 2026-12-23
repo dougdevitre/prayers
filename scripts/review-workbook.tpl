@@ -111,7 +111,7 @@ textarea{width:100%;min-height:40px;resize:vertical;padding:9px 11px;border:1px 
     <h1>Pastoral review of Stand’s prayers</h1>
     <div class="intro">
       <p>Stand is a free prayer companion for people living with fear, in English and Spanish. Every word it prays with a reader is below: the daily journeys, the “Steady me now” rescue, the blocks the prayer composer draws on, and the traditional prayers.</p>
-      <p>Until this review is complete, the app tells every reader: <em id="reviewNote"></em></p>
+      <p id="reviewNoteLine" hidden>Until this review is complete, the app tells every reader: <em id="reviewNote"></em></p>
       <p class="muted">Scripture is checked automatically against the World English Bible and the Reina-Valera 1909, so those lines are shown for context only. The traditional prayers are shared word for word with REMAM’s corpus; a change to one goes to both apps.</p>
     </div>
     <ul class="how">
@@ -162,7 +162,11 @@ textarea{width:100%;min-height:40px;resize:vertical;padding:9px 11px;border:1px 
     ["finder", "Fear finder", "The sentences a reader picks from to find where to start."]
   ];
   const $ = id => document.getElementById(id);
-  $("reviewNote").textContent = `“${meta.reviewNote.en}”`;
+  // The app's draft label, while prayers.js carries one (meta.reviewNote).
+  if (meta.reviewNote) {
+    $("reviewNote").textContent = `“${meta.reviewNote.en}”`;
+    $("reviewNoteLine").hidden = false;
+  }
   $("cTotal").textContent = items.length;
 
   let db = null, user = null, myId = null, canWrite = true, filter = "all";

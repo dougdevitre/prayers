@@ -65,6 +65,7 @@ const wanted = name => !process.argv.includes("--only") || ONLY.some(o => name.s
 // scrolled so the prayer, its beads filling and Back / Listen / Next are on
 // screen (the set's name and options are above).
 const openRosaryAt = page => page.evaluate(async () => {
+  await loadRosary(); // the app loads the Rosary's script on first use
   await openRosary("joyful");
   rosaryRun.index = rosaryRun.steps.findIndex(s => s.decade === 1 && s.prayer === "hail-mary");
   rosaryRun.bead = 2;

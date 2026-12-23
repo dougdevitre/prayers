@@ -75,7 +75,7 @@
 .this-week[hidden]{display:none}
 .this-week-season{margin:-4px 0 14px;color:var(--muted);font-weight:700}
 .kid-card-next{border-color:var(--gold)}
-.sheet-link{margin:4px 0 10px}
+.sheet-link{margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:10px}
 .print-only{display:none}
 .kids-share .share-card-image{width:min(560px,100%);border-radius:14px;overflow:hidden}
 .kids-share .share-label{background:transparent}

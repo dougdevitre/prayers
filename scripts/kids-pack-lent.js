@@ -1,9 +1,10 @@
 // The Lent and Holy Week pack's own words: what the songs (kids/songs.json)
 // don't already say. scripts/build-kids-pack.js lays it out.
 //
-// Until a pastoral advisor has read this text, `reviewed` stays false: the PDF
-// carries the draft note and no page on the site links to it. Set it to true,
-// rebuild the pack (npm run build:kids-pack) and the pages (npm run build:seo).
+// `reviewed` says whether the pack is released. While it is false the PDF
+// carries the draft note and no page on the site links to it; setting it to
+// true and rebuilding the pack (npm run build:kids-pack) and the pages
+// (npm run build:seo) publishes it. Released in December 2026.
 //
 // Bible passages are given by reference and told in our own words, never
 // quoted, so there is no translation to license or to check.
@@ -13,7 +14,7 @@ module.exports = {
   file: "Lent-and-Holy-Week-Pack.pdf",
   title: "Lent and Holy Week",
   subtitle: "Seven songs, lessons and coloring pages for the road to Easter",
-  reviewed: false,
+  reviewed: true,
   draft: "Preview: the lesson text is a draft awaiting review by a pastoral advisor.",
   years: [2027, 2028, 2029],
 

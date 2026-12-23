@@ -8,6 +8,9 @@
 //   /kids/church-year        the seasons and their colors
 //   /kids/for-grown-ups      how to use the songs at home, in class or at church
 //
+// Each song page links its two printed sheets and the grown-ups page links the
+// song planner: PDFs under kids/sheets/, made by scripts/build-kids-sheets.js.
+//
 // The kids' pages have their own menu and never link into the app, Steady me
 // now or the fear journeys: a child who wanders off a song page lands on
 // another song, not on a page written for an adult in a hard moment. They
@@ -24,6 +27,7 @@ const path = require("path");
 const { prayerBook } = require("../prayerbook.js");
 const { audioManifest } = require("../audio-manifest.js");
 const pack = require("./kids-pack-lent.js");
+const { PLANNER_FILE } = require("./build-kids-sheets.js");
 const { shareLinks, shareIcons: ICON } = require("../share.js");
 
 const KIDS_MEDIA = "https://prayers-kids-media.vercel.app";
@@ -314,7 +318,7 @@ ${r.songs.map(songCard).join("\n")}
         </figure>
         <section class="declaration-panel take-panel"><p class="section-kicker">Today we learned</p><p class="take-line">${esc(g.take)}</p><p class="try-this"><strong>Try this today:</strong> ${esc(g.tryThis)}</p></section>
         <h2 class="lyrics-heading">Words and motions</h2>
-        <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${g.slug}.pdf" download><span aria-hidden="true">⤓</span> Download the words and motions (PDF)</a></p>
+        <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${g.slug}.pdf" download><span aria-hidden="true">⤓</span> Download the words and motions (PDF)</a> <a class="pill-button" href="/kids/sheets/choir/${g.slug}.pdf" download="${g.slug}-choir-edition.pdf"><span aria-hidden="true">⤓</span> Download the choir edition, words only (PDF)</a></p>
 ${g.sheet.map(sheetBlock).filter(Boolean).join("\n")}
         <p class="print-only">Song ${g.n} of 33 · Watch and sing along at ${site.replace(/^https:\/\//, "")}/kids/songs/${g.slug}</p>
         <nav class="song-nav" aria-label="Song navigation">${prev ? navCard(prev, "prev") : ""}${next ? navCard(next, "next") : ""}</nav>
@@ -389,6 +393,12 @@ ${SEASON_ORDER.map(s => {
           <div class="feature-card"><h3>Nothing collected</h3><p>No sign-in, no ads, no tracking and no comments. The videos play from our own media host.</p></div>
         </div>
       </section>
+      <section class="landing-section">
+        <h2 class="section-kicker">For music directors and choirs</h2>
+        <p>Every song page has two sheets to print. The leader’s sheet has the words with a motion beside each line, the lesson and one thing to try. The choir edition is for singers: the words only, in large type, with who sings each line and every chorus written out in full each time it comes back.</p>
+        <p>The song planner lists all 33 songs in church-year order on two pages, with each song’s day, tune and length.</p>
+        <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${PLANNER_FILE}" download><span aria-hidden="true">⤓</span> Download the song planner (PDF)</a></p>
+      </section>
 ${pack.reviewed ? `      <section class="landing-section">
         <h2 class="section-kicker">Ready to print</h2>
         <p>${esc(pack.subtitle)}, with a note to send home in English and Spanish.</p>
@@ -402,7 +412,7 @@ ${pack.reviewed ? `      <section class="landing-section">
   return paths;
 }
 
-module.exports = { build, KIDS_MEDIA, packLink };
+module.exports = { build, KIDS_MEDIA, packLink, runs };
 
 if (require.main === module) {
   const paths = build({ SITE_URL: (process.env.SITE_URL || "https://prayers.dougdevitre.org").replace(/\/+$/, "") });

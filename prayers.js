@@ -352,11 +352,11 @@ const prayerCorpus = {
           },
           {
             "en": "I look at my heart truthfully: I see the wound, I see my own part in it, and I do not want to carry this alone.",
-            "es": "Miro mi corazón con verdad: veo la herida, veo también mi parte, y no quiero cargar esto solo."
+            "es": "Miro mi corazón con verdad: veo la herida, veo también mi parte, y no quiero cargar esto a solas."
           },
           {
             "en": "You know what I myself cannot even name; bring it into Your light.",
-            "es": "Tú conoces lo que ni yo mismo sé nombrar; ponlo Tú en tu luz."
+            "es": "Tú conoces lo que ni yo sé nombrar; ponlo Tú en tu luz."
           },
           {
             "en": "Give me the honesty not to excuse myself and the meekness not to condemn.",
@@ -364,7 +364,7 @@ const prayerCorpus = {
           },
           {
             "en": "Remind me how often I have been forgiven, so that I too may know how to forgive.",
-            "es": "Recuérdame cuántas veces he sido perdonado, para que yo también sepa perdonar."
+            "es": "Recuérdame cuántas veces he recibido perdón, para que yo también sepa perdonar."
           }
         ],
         "body": {
@@ -417,7 +417,7 @@ const prayerCorpus = {
             },
             {
               "en": "Keep me from feeding resentment with my words, and make me a builder of bridges where others raise walls.",
-              "es": "Líbrame de alimentar el rencor con mis palabras, y hazme constructor de puentes donde otros levantan muros."
+              "es": "Líbrame de alimentar el rencor con mis palabras, y haz que construya puentes donde otros levantan muros."
             },
             {
               "en": "May those of us who have been hurt not answer with the same harm, but with the serene firmness of the children of God.",
@@ -436,15 +436,15 @@ const prayerCorpus = {
           },
           {
             "en": "Wash me, Lord, and I shall be whiter than snow; create in me a pure heart.",
-            "es": "Lávame, Señor, y quedaré más blanco que la nieve; crea en mí un corazón puro."
+            "es": "Lávame, Señor, y mi alma quedará más blanca que la nieve; crea en mí un corazón puro."
           },
           {
             "en": "Like the tax collector, I dare not raise my eyes, and I only say: have mercy on me, a sinner.",
-            "es": "Como el publicano, no me atrevo a levantar los ojos, y solo digo: ten compasión de mí, que soy pecador."
+            "es": "Como el publicano, no me atrevo a levantar los ojos, y solo digo: ten compasión de mí, que he pecado."
           },
           {
             "en": "Grant me the grace to forgive as I wish to be forgiven — seventy times seven.",
-            "es": "Concédeme la gracia de perdonar como quiero ser perdonado, setenta veces siete."
+            "es": "Concédeme la gracia de perdonar como quiero que me perdonen, setenta veces siete."
           }
         ],
         "closing": [

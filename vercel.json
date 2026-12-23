@@ -1,5 +1,12 @@
 {
   "cleanUrls": false,
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://prayers.dougdevitre.org/kids",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)\\.(mp4|mp3)",

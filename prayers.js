@@ -37,11 +37,7 @@ const prayerCorpus = {
       "en": "We entrust to You especially this intention: {petition}.",
       "es": "Te encomendamos especialmente esta intención: {petition}."
     },
-    "reviewNote": {
-      "en": "Draft devotional content, pending review by a pastoral advisor. Composed only from this reviewable corpus — no AI at the moment of use.",
-      "es": "Contenido devocional en borrador, pendiente de revisión por un asesor pastoral. Compuesto únicamente a partir de este corpus revisable — sin inteligencia artificial en el momento de uso."
-    },
-    "review": "imported-pending-review",
+    "review": "released-2026-12",
     "source": "dougdevitre/remam — packages/data/content/prayers.json",
     "traditionNotes": {
       "universal": {

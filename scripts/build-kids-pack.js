@@ -50,34 +50,34 @@ const DATES = [
   ["Holy Saturday", y => plus(easter(y), -1)], ["Easter Sunday", easter]
 ];
 
-// ---- Styles. The song sheets' own CSS sizes everything in rem and by bare
-// element, so it is nested under .sheet and its rem made relative to --fs.
-const sheetFonts = sheets.CSS.match(/@font-face\{[^}]*\}/g).join("\n").replace(/font-family:(Sans|Serif)/g, 'font-family:"Pack $1"');
-const sheetRules = sheets.CSS.replace(/@font-face\{[^}]*\}/g, "").replace(/^(\*|html|body)\{[^}]*\}$/gm, "")
-  .replace(/([\d.]+)rem/g, "calc(var(--fs) * $1)").replace(/font-family:(Sans|Serif)/g, 'font-family:"Pack $1"');
+// ---- Styles. The footer is drawn in the page's margin boxes, as on the
+// single sheets, so it is in the same embedded type. The pack is set in the song sheets' own embedded type
+// ("Sheet Sans", "Sheet Serif"). The sheets' CSS sizes everything in rem and
+// by bare element, so it is nested under .sheet and its rem made relative to --fs.
+const sheetRules = sheets.CSS.replace(/^(\*|html|body)\{[^}]*\}$/gm, "").replace(/([\d.]+)rem/g, "calc(var(--fs) * $1)");
 
-const CSS = `${sheetFonts}
-@page{size:Letter;margin:.45in .6in .7in}
+const CSS = `${sheets.FONTS}
+${sheets.pageCss(`Stand Kids · ${pack.title}${pack.reviewed ? "" : " · Preview, awaiting pastoral review"}`.replace(/["\\]/g, ""))}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Pack Sans",sans-serif;font-size:11.5pt;color:#1d2a33;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Sheet Sans",sans-serif;font-size:11.5pt;color:#1d2a33;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page{height:9.8in;break-after:page;display:flex;flex-direction:column;overflow:hidden}
 .page:last-child{break-after:auto}
 .page>*{flex:none}
 .sheet{display:block;font-size:var(--fs);line-height:1.3;${sheetRules}}
-h1,h2.big{font-family:"Pack Serif",serif;font-weight:600;color:#132a3a;line-height:1.08;letter-spacing:-.01em}
+h1,h2.big{font-family:"Sheet Serif",serif;font-weight:600;color:#132a3a;line-height:1.08;letter-spacing:-.01em}
 .top{border-left:10px solid var(--band);background:var(--soft);border-radius:14px;padding:13px 20px;margin-bottom:12px}
 .top h2.big{font-size:25pt;margin-top:3px}
 .kick{font-size:8.5pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
 .lab{font-size:9pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border-bottom:2px solid var(--band);padding-bottom:2px;margin-bottom:6px}
 .sec{margin-bottom:13px}
-.tell{font-family:"Pack Serif",serif;font-size:13pt;line-height:1.42}
+.tell{font-family:"Sheet Serif",serif;font-size:13pt;line-height:1.42}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 ul,ol{padding-left:1.25em}li{margin-bottom:4px}
 li::marker{color:var(--ink);font-weight:700}
 .need{color:#4c5962;margin:2px 0 6px}
 .box{border-radius:12px;background:var(--soft);padding:11px 15px;margin-bottom:13px}
 .box .lab{border:0;margin-bottom:2px;padding:0}
-.box p.pray{font-family:"Pack Serif",serif;font-size:13pt;line-height:1.42}
+.box p.pray{font-family:"Sheet Serif",serif;font-size:13pt;line-height:1.42}
 .know{border:1.5px solid #ddd5c5;border-radius:12px;padding:11px 15px}
 .know .lab{border:0;margin-bottom:2px;padding:0}
 table{border-collapse:collapse;width:100%}
@@ -86,7 +86,7 @@ thead th{font-size:9pt;color:var(--ink);border-bottom:2px solid var(--band)}
 tbody th{font-weight:700;white-space:nowrap}
 .cover{border-radius:18px;background:var(--soft);border-top:14px solid var(--band);padding:.62in .6in .4in;height:100%;display:flex;flex-direction:column}
 .cover h1{font-size:42pt;white-space:nowrap;margin:10px 0 12px}
-.cover .sub{font-family:"Pack Serif",serif;font-style:italic;font-size:16pt;color:#3c4a54;line-height:1.3}
+.cover .sub{font-family:"Sheet Serif",serif;font-style:italic;font-size:16pt;color:#3c4a54;line-height:1.3}
 .icons{display:flex;gap:16px;margin:.42in 0}
 .icons{justify-content:space-between}
 .icons svg{width:72px;height:72px}
@@ -96,8 +96,8 @@ tbody th{font-weight:700;white-space:nowrap}
 .cover .foot{margin-top:auto;font-size:10pt;color:#3c4a54}
 .draft{font-weight:700;color:#8a2c1c;margin-top:6px}
 .color{align-items:stretch}
-.color h2{font-family:"Pack Sans";font-size:36pt;font-weight:700;text-align:center;color:#fff;-webkit-text-stroke:1.6pt #222;letter-spacing:.05em;line-height:1.1}
-.color .cap{text-align:center;font-family:"Pack Serif",serif;font-size:15pt;margin:8px 0 6px}
+.color h2{font-family:"Sheet Sans";font-size:36pt;font-weight:700;text-align:center;color:#fff;-webkit-text-stroke:1.6pt #222;letter-spacing:.05em;line-height:1.1}
+.color .cap{text-align:center;font-family:"Sheet Serif",serif;font-size:15pt;margin:8px 0 6px}
 .color .name{font-size:11pt;color:#4c5962}
 .line{display:block;margin:4px auto 0;width:100%;fill:#fff;stroke:#222;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
 .color .line{height:7.95in;margin-top:10px}
@@ -106,13 +106,13 @@ tbody th{font-weight:700;white-space:nowrap}
 .lesson .tell{font-size:15.5pt}
 .lesson .box p.pray{font-size:15pt}
 .lesson .sec,.lesson .box{margin-bottom:17px}
-.line text{fill:#fff;stroke-width:1.6;font-family:"Pack Sans";font-weight:700;font-size:38px;text-anchor:middle;letter-spacing:1px}
+.line text{fill:#fff;stroke-width:1.6;font-family:"Sheet Sans";font-weight:700;font-size:38px;text-anchor:middle;letter-spacing:1px}
 .line text.num{fill:#222;stroke:none;font-size:22px;letter-spacing:0}
 .key{display:flex;justify-content:center;gap:34px;margin:8px 0 2px;font-size:12pt}
 .key span:before{content:"";display:inline-block;width:17px;height:17px;border:2px solid #222;border-radius:50%;margin-right:7px;vertical-align:-3px}
 .letter{font-size:13.5pt;line-height:1.45}
 .letter p{margin-bottom:10px}
-.letter .hello{font-family:"Pack Serif",serif;font-size:19pt;font-weight:600;color:#132a3a}
+.letter .hello{font-family:"Sheet Serif",serif;font-size:19pt;font-weight:600;color:#132a3a}
 .letter dl{margin:14px 0 6px}
 .letter .f{display:flex;align-items:flex-end;gap:10px;height:35px}
 .letter .f b{white-space:nowrap}.letter .f i{flex:1;border-bottom:1.3px solid #7a858c}
@@ -179,9 +179,6 @@ ${t.fields.map(f => `<div class="f"><b>${esc(f)}</b><i></i></div>`).join("")}
 const fingerprint = () => crypto.createHash("sha256").update(buildHtml().html).digest("hex");
 const readFiles = () => fs.existsSync(FILES_JSON) ? JSON.parse(fs.readFileSync(FILES_JSON, "utf8")).files : [];
 
-const FOOTER = `<div style="width:100%;font-family:Helvetica,Arial,sans-serif;font-size:7.5pt;color:#66727a;padding:0 0.6in;display:flex;justify-content:space-between">
-<span>Stand Kids · ${esc(pack.title)}${pack.reviewed ? "" : " · Preview, awaiting pastoral review"}</span><span>${SITE}/kids</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`;
-
 async function build() {
   const { PDFDocument } = require("pdf-lib");
   const browser = await require("playwright").chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
@@ -205,8 +202,7 @@ async function build() {
     if (bad.length) throw new Error(`runs off the page: ${bad.map(([p, by]) => `page ${p} by ${by}px`).join(", ")}`);
     fs.mkdirSync(DIR, { recursive: true });
     const out = path.join(DIR, pack.file);
-    const bytes = await page.pdf({ format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true, outline: true,
-      displayHeaderFooter: true, headerTemplate: "<span></span>", footerTemplate: FOOTER });
+    const bytes = await page.pdf({ format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true, outline: true });
     const count = (await PDFDocument.load(bytes)).getPageCount();
     if (count !== pages) throw new Error(`expected ${pages} pages, got ${count}`);
     fs.writeFileSync(out, bytes);

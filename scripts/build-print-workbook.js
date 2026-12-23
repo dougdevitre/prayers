@@ -58,7 +58,7 @@ const OUT_DIR = path.join(ROOT, ".workbook");
 // Devocionario, el Rosario; and it addresses the reader without gender.
 const COPY = {
   en: {
-    edition: "First printed edition, October 2026.", // update with each printed edition
+    edition: "First printed edition, December 2026.", // update with each printed edition
     draft: "The devotional text is a draft awaiting review by a pastoral advisor; later editions will follow that review.",
     coverKicker: "A prayer workbook",
     coverLead: "Thirty days of Scripture, prayer and one small practice, with room to write down what you notice along the way.",
@@ -119,7 +119,7 @@ const COPY = {
     breath: (n, total) => `Breath ${n} of ${total}`, // tooltips (fillable edition)
     // The fillable edition: only what differs from the print one.
     fill: {
-      edition: "First fillable edition, October 2026.", // update with each fillable edition
+      edition: "First fillable edition, December 2026.", // update with each fillable edition
       coverKicker: "A prayer workbook to fill in on screen",
       howLead: "Each day takes about ten minutes. Open this file in a PDF app that can fill in forms; type in the boxes, tap or click the circles and squares, and save after each day. There is no wrong way to do it.",
       steps: [["Read", "the verse and the reflection, slowly."], ["Pray", "the day’s prayer, aloud if you can."], ["Declare", "speak the declaration, then tick the box."],
@@ -134,7 +134,7 @@ const COPY = {
     }
   },
   es: {
-    edition: "Primera edición impresa, octubre de 2026.", // actualizar en cada edición impresa
+    edition: "Primera edición impresa, diciembre de 2026.", // actualizar en cada edición impresa
     draft: "El texto devocional es un borrador pendiente de revisión por un asesor pastoral; las próximas ediciones seguirán esa revisión.",
     coverKicker: "Un cuaderno de oración",
     coverLead: "Treinta días de Escritura, oración y una pequeña práctica, con espacio para escribir lo que vas notando en el camino.",
@@ -195,7 +195,7 @@ const COPY = {
     breath: (n, total) => `Respiración ${n} de ${total}`, // descripciones de los campos (edición rellenable)
     // La edición rellenable: solo lo que cambia respecto de la impresa.
     fill: {
-      edition: "Primera edición rellenable, octubre de 2026.", // actualizar en cada edición rellenable
+      edition: "Primera edición rellenable, diciembre de 2026.", // actualizar en cada edición rellenable
       coverKicker: "Un cuaderno de oración para rellenar en pantalla",
       howLead: "Cada día toma unos diez minutos. En una app de PDF que permita rellenar formularios, escribe en los recuadros, marca los círculos y las casillas, y guarda después de cada día. No hay una manera equivocada de hacerlo.",
       scan: n => `Toca o escanea para escuchar el día ${n}`,

@@ -6,8 +6,8 @@
       "journey": "core",
       "file": "Stand-30-Day-Workbook.pdf",
       "pages": 43,
-      "bytes": 645539,
-      "source": "0ce5553e214c474aa5b3c171ef760efdc2a6e814b637d79126fe56ec5dee69f1"
+      "bytes": 645511,
+      "source": "ed82757285695531b8f96602e43d0d432c7d0ec5f7844b0c9fe5fac3652141b1"
     },
     {
       "lang": "en",
@@ -15,8 +15,8 @@
       "journey": "core",
       "file": "Stand-30-Day-Workbook-Fillable.pdf",
       "pages": 43,
-      "bytes": 1376639,
-      "source": "b8c242642436cf65c571a9ff014630d4138b5489fb6e8914ea185c71577c9a90"
+      "bytes": 1376609,
+      "source": "5678915815023e88100e21fdcb262abfda383d1ad351c7d43f2562b87fccabae"
     },
     {
       "lang": "en",
@@ -76,8 +76,8 @@
       "journey": "core",
       "file": "Stand-Cuaderno-30-Dias.pdf",
       "pages": 43,
-      "bytes": 643882,
-      "source": "69505244b1b9bc44a3507e007d59998cbd167573c560d8814e137be35ebf1d0e"
+      "bytes": 643754,
+      "source": "55292f75d5b2d4c59764e5cc39361dd8ee9f4ebf9b064e559ec6a4dfe3425910"
     },
     {
       "lang": "es",
@@ -85,8 +85,8 @@
       "journey": "core",
       "file": "Stand-Cuaderno-30-Dias-Rellenable.pdf",
       "pages": 43,
-      "bytes": 1383259,
-      "source": "c02fb987a69539b0a3649dea78e0334aa10b11d117e618eb85c6e2b0babaa8dd"
+      "bytes": 1383124,
+      "source": "25f62491a66ec6be1ed7ad855e10df1fc668c049accc0f75e467c011ddbdd102"
     },
     {
       "lang": "es",
@@ -128,8 +128,8 @@
       "file": "Stand-Tarjetas-Momentos-Dificiles.pdf",
       "reviewed": false,
       "pages": 9,
-      "bytes": 126060,
-      "source": "e21fff16f734ff0206ad4b37ff63c91f1ed061161f1e870bdaa7210fb6f90293"
+      "bytes": 126143,
+      "source": "33668230aa48a1639c8f1eda1835a034d23659adbf4da78b13e34b1f855b8c19"
     }
   ]
 }

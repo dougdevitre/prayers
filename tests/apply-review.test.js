@@ -58,7 +58,7 @@ test("a Spanish and an English wording are applied to exactly their fields, and 
 test("two wordings in the same field both apply", () => {
   const dir = sandbox();
   const text = field("day.core.01", "Prayer").es;
-  const [a, b] = ["Donde hay confusión en mí, dame claridad.", "Donde me faltan las fuerzas, renuévalas."];
+  const [a, b] = ["Donde estoy confundido, dame claridad.", "Donde estoy agotado, renueva mis fuerzas."];
   assert.ok(text.includes(a) && text.includes(b), "fixture sentences moved; update the test");
   const p = plan(dir, { "day.core.01": change("day.core.01", [`Change “${a}” → “Uno.”`, `Change “${b}” → “Dos.”`]) });
   apply(dir, p.edits);
@@ -99,7 +99,7 @@ test("text shared between items, and traditional prayers, go to a person instead
 test("planning writes nothing", () => {
   const dir = sandbox();
   const before = fs.readFileSync(path.join(dir, "content.es.js"), "utf8");
-  plan(dir, { "day.core.01": change("day.core.01", ["Change “Donde hay confusión en mí, dame claridad.” → “Uno.”"]) });
+  plan(dir, { "day.core.01": change("day.core.01", ["Change “Donde estoy confundido, dame claridad.” → “Uno.”"]) });
   assert.strictEqual(fs.readFileSync(path.join(dir, "content.es.js"), "utf8"), before);
 });
 

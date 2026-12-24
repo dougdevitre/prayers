@@ -51,6 +51,40 @@ const siteHeaders = Object.fromEntries(vercel.headers.find(h => h.source === "/(
     assert.ok(vercel.headers.indexOf(rule) < vercel.headers.findIndex(h => h.source === "/(.*)"));
   });
 
+  // The kids' printed sheets download the same way: the song sheets, the
+  // planner and the choir book in kids/sheets/, and the choir editions one
+  // folder down. A ":file" stands for one part of a path, so the folder
+  // needs a rule of its own. Each rule names PDFs only, which leaves
+  // kids/sheets/files.json (the build's own record) served as it was.
+  await test("the kids' song sheets download rather than open, and are not indexed", () => {
+    // What a source matches, for the forms used here: a literal path, or one ending in ":name" or ":name(pattern)".
+    const matcher = source => {
+      const m = /^((?:\/[\w.-]+)+?)(\/:\w+(?:\((.+)\))?)?$/.exec(source);
+      assert.ok(m, `${source}: not a form this test can read`);
+      return new RegExp(`^${m[1].replace(/\./g, "\\.")}${m[2] ? `/(${m[3] || "[^/]+"})` : ""}$`);
+    };
+    const rulesFor = p => vercel.headers.filter(h => h.source !== "/(.*)" && matcher(h.source).test(p));
+    const site = vercel.headers.findIndex(h => h.source === "/(.*)");
+    for (const source of ["/kids/sheets/:file([^/]+\\.pdf)", "/kids/sheets/choir/:file([^/]+\\.pdf)"]) {
+      const rule = vercel.headers.find(h => h.source === source);
+      assert.ok(rule, `no header rule for ${source}`);
+      assert.deepStrictEqual(Object.fromEntries(rule.headers.map(h => [h.key, h.value])), { "Content-Disposition": "attachment", "X-Robots-Tag": "noindex" });
+      assert.ok(vercel.headers.indexOf(rule) < site, `${source}: after the site's own headers`);
+    }
+    // Every PDF the kids' area publishes gets exactly one download rule, the nested ones too.
+    const dir = path.join(ROOT, "kids", "sheets");
+    const pdfs = [...fs.readdirSync(dir).map(f => `/kids/sheets/${f}`), ...fs.readdirSync(path.join(dir, "choir")).map(f => `/kids/sheets/choir/${f}`)].filter(f => f.endsWith(".pdf"));
+    assert.strictEqual(pdfs.length, 68);
+    for (const p of [...pdfs, "/kids/packs/Lent-and-Holy-Week-Pack.pdf", "/kids/packs/Easter-Season-Pack.pdf"]) {
+      const rules = rulesFor(p);
+      assert.strictEqual(rules.length, 1, `${p}: ${rules.length} download rules`);
+      assert.ok(rules[0].headers.some(h => h.key === "Content-Disposition" && h.value === "attachment"), p);
+    }
+    assert.ok(pdfs.includes("/kids/sheets/Choir-Book.pdf") && pdfs.includes("/kids/sheets/Song-Planner.pdf") && pdfs.includes("/kids/sheets/choir/christmas.pdf"));
+    // Pages and the build's record are not downloads.
+    for (const p of ["/kids/sheets/files.json", "/kids/songs/christmas", "/kids/for-grown-ups", "/kids/sheets/choir"]) assert.deepStrictEqual(rulesFor(p), [], p);
+  });
+
   await test("security.txt names a contact and has not expired, with a month's warning", () => {
     // RFC 9116: Contact and Expires are required, and Expires should be under
     // a year away. This fails a month before it lapses, so it gets renewed.

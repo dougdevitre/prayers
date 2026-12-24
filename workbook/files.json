@@ -53,6 +53,24 @@
       "source": "096932907ddd4862f39edeb8fc32c411314cfe1c7acb7e53feae34f871f6abba"
     },
     {
+      "lang": "en",
+      "kind": "guide",
+      "file": "Stand-Leader-Guide.pdf",
+      "reviewed": false,
+      "pages": 14,
+      "bytes": 279513,
+      "source": "4fe826f886f04c6078d30cb31e01ca0663bf7aca21403677e3d3054d19b482b4"
+    },
+    {
+      "lang": "en",
+      "kind": "cards",
+      "file": "Stand-Moment-Cards.pdf",
+      "reviewed": false,
+      "pages": 9,
+      "bytes": 122405,
+      "source": "9cff089c062cdbe89d93bccd4ae5a986d2dd3a276712b7294e2ab0dd6b715c4b"
+    },
+    {
       "lang": "es",
       "kind": "print",
       "journey": "core",
@@ -103,6 +121,15 @@
       "pages": 1,
       "bytes": 59461,
       "source": "2cd41b3f6b929b29f311e8dcd020c3f67c744c7436d980c2c1678995b36bc0d6"
+    },
+    {
+      "lang": "es",
+      "kind": "cards",
+      "file": "Stand-Tarjetas-Momentos-Dificiles.pdf",
+      "reviewed": false,
+      "pages": 9,
+      "bytes": 126143,
+      "source": "33668230aa48a1639c8f1eda1835a034d23659adbf4da78b13e34b1f855b8c19"
     }
   ]
 }

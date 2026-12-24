@@ -1,6 +1,6 @@
-// Line art for the Lent and Holy Week pack: one coloring picture per song,
-// drawn here as SVG (black outlines, white shapes, wide areas for crayons),
-// and the forty-step path. viewBox 700 × 760 for every picture.
+// Line art for the season packs (scripts/kids-packs.js): one coloring picture
+// per song, drawn here as SVG (black outlines, white shapes, wide areas for
+// crayons), and the path of steps to color. viewBox 700 × 760 for every picture.
 
 const n = v => Math.round(v * 10) / 10;
 const rays = (cx, cy, r1, r2, count, from = 0, to = 360) => Array.from({ length: count }, (_, i) => {
@@ -29,6 +29,21 @@ const palm = (leaves = 8) => {
   const tip = -50 - leaves * 30;
   return `${out}<path d="M0 ${tip + 30}C-16 ${tip} -10 ${tip - 24} 0 ${tip - 44}C10 ${tip - 24} 16 ${tip} 0 ${tip + 30}Z"/><path d="M-4 10L-3 ${tip + 30}H3L4 10Z"/>`;
 };
+
+// A beam of light to color (draw it before the shape it shines from, which then hides its start): a wedge along the ray at `deg` from (cx, cy), from r1 to r2, half as wide as w1 and w2 at its ends.
+const beam = (cx, cy, deg, r1, r2, w1, w2) => {
+  const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  const p = (r, w) => `${n(cx + r * c - w * s)} ${n(cy + r * s + w * c)}`;
+  return `<path d="M${p(r1, w1)}L${p(r2, w2)}L${p(r2, -w2)}L${p(r1, -w1)}Z"/>`;
+};
+// A cloud about 460 wide, centered on the origin, flat along the bottom.
+const CLOUD = `<path d="M-175 80C-225 80 -235 20 -185 5C-195 -50 -125 -80 -85 -50C-65 -100 25 -110 55 -60C105 -90 175 -60 165 -5C225 0 235 80 175 80Z"/>`;
+// A flame with a smaller flame inside, its round base centered on the origin.
+const FLAME = `<path d="M0 -86C35 -42 45 -24 45 0A45 45 0 0 1 -45 0C-45 -24 -35 -42 0 -86Z"/><path d="M0 -24C15 -2 19 6 19 14A19 19 0 0 1 -19 14C-19 6 -15 -2 0 -24Z"/>`;
+// An open hand, palm toward us and fingers up, its wrist at the origin and its cuff 90 below; the thumb is on the left.
+const HAND = `<rect x="-42" y="-10" width="84" height="100"/>${[[-42, -200, 80], [-14, -216, 96], [14, -210, 90], [42, -186, 66]].map(([x, y, h]) => `<rect x="${x - 14}" y="${y}" width="28" height="${h + 30}" rx="14"/>`).join("")}<rect x="-15" y="-74" width="30" height="88" rx="15" transform="translate(-54 -44) rotate(-30)"/><rect x="-60" y="-126" width="120" height="122" rx="34"/><path d="M-42 24H42"/>`;
+// A dove flying down toward us, wings lifted, centered on the origin.
+const DOVE = `<path d="M-30 -66C-70 -110 -70 -150 -44 -160C-30 -166 -18 -150 -14 -136C-12 -160 12 -160 14 -136C18 -150 30 -166 44 -160C70 -150 70 -110 30 -66Z"/>${[-1, 1].map(s => `<path d="M${s * 20} -50C${s * 60} -150 ${s * 150} -220 ${s * 250} -230C${s * 262} -190 ${s * 240} -160 ${s * 215} -150C${s * 228} -118 ${s * 205} -90 ${s * 178} -84C${s * 186} -54 ${s * 160} -30 ${s * 132} -28C${s * 100} 0 ${s * 60} 30 ${s * 30} 40Z"/>`).join("")}<path d="M0 112C-52 72 -56 -20 -40 -70C-20 -90 20 -90 40 -70C56 -20 52 72 0 112Z"/><circle cx="0" cy="96" r="36"/><path d="M-11 126L0 152L11 126Z"/><circle cx="-13" cy="92" r="2.5"/><circle cx="13" cy="92" r="2.5"/>`;
 
 const ART = {
   "ash-wednesday": { caption: "Draw yourself on the path.", svg: `
@@ -98,26 +113,56 @@ const ART = {
     <path d="M505 350H625V690H505Z"/><path d="M565 332V350"/><path d="M505 350C520 380 536 340 552 372C566 400 580 346 596 368C608 384 618 366 625 350Z"/>
     ${cross(565, 420, 170, 26, 40)}
     <path d="M470 690H660C660 722 636 736 610 736H520C494 736 470 722 470 690Z"/>
-    ${flower(60, 670, 0.9)}${flower(380, 670, 0.9)}` }
+    ${flower(60, 670, 0.9)}${flower(380, 670, 0.9)}` },
+
+  // ---- The Easter season pack.
+  "easter-sunday": { caption: "He is risen! Alleluia!", svg: `
+    <circle cx="545" cy="270" r="112"/>${rays(545, 270, 134, 154, 13, 172, 368)}
+    <path d="M0 520C40 330 170 240 320 250C480 260 600 380 640 560V760H0Z"/>
+    <path d="M150 640V470C150 350 350 350 350 470V640Z"/>
+    <circle cx="472" cy="548" r="92"/><path d="M420 512C440 486 474 478 500 488M436 592C466 612 504 604 522 580"/>
+    <path d="M0 640H700V760H0Z"/>
+    ${at(215, 132, 1.7, -4, `<text x="0" y="0">ALLELUIA!</text>`)}
+    ${flower(60, 672, 0.9)}${flower(250, 676, 0.9)}${flower(610, 672, 0.9)}` },
+
+  "divine-mercy-sunday": { caption: "Jesus, I trust in you.", svg: `
+    ${rays(350, 245, 165, 225, 13, 150, 390)}${beam(350, 245, 68, 70, 230, 9, 26)}${beam(350, 245, 112, 70, 230, 9, 26)}
+    ${at(350, 370, 1.9, 0, HEART)}${cross(350, 178, 120, 20, 38)}
+    ${at(272, 668, 0.9, -8, HAND)}${at(428, 668, 0.9, 8, `<g transform="scale(-1 1)">${HAND}</g>`)}` },
+
+  "ascension": { caption: "Where will you go and tell? Draw it on the hill.", svg: `
+    <circle cx="350" cy="300" r="150"/>${rays(350, 300, 176, 262, 15, 184, 356)}
+    ${at(350, 330, 1, 0, CLOUD)}
+    ${at(122, 500, 0.5, 0, CLOUD)}${at(566, 470, 0.56, 0, CLOUD)}
+    <path d="M78 150q22 -24 44 0q22 -24 44 0M560 120q20 -22 40 0q20 -22 40 0"/>
+    <path d="M0 640C150 560 250 540 350 540S560 560 700 640V760H0Z"/>
+    ${flower(60, 668, 0.95)}${flower(640, 668, 0.95)}${flower(140, 640, 0.8)}${flower(565, 640, 0.8)}` },
+
+  "pentecost": { caption: "Come, Holy Spirit, fill us up!", svg: `
+    ${rays(350, 290, 196, 250, 9, 20, 160)}
+    ${at(350, 290, 1, 0, DOVE)}
+    ${[[90, 610], [220, 660], [350, 682], [480, 660], [610, 610]].map(([x, y]) => at(x, y, 1.2, 0, FLAME)).join("")}` }
 };
 
-// The forty-step path: a road that winds down the page, eight steps to a row.
-function pathSvg() {
+// The path to color: a road that winds down the page, a step a day. The Lent
+// pack's has forty steps, eight to a row; `marks` are steps drawn with a
+// second ring, and `end` is the word in the star the road leads to.
+function pathSvg({ steps = 40, perRow = 8, gap = 82.9, r = 27, end = "Easter!", starR = 80, starInner = 0.62, marks = [] } = {}) {
   const pts = [];
-  for (let i = 0; i < 40; i++) {
-    const row = Math.floor(i / 8), k = i % 8;
-    pts.push([row % 2 ? 640 - k * 82.9 : 60 + k * 82.9, 60 + row * 108]);
+  for (let i = 0; i < steps; i++) {
+    const row = Math.floor(i / perRow), k = i % perRow;
+    pts.push([row % 2 ? 640 - k * gap : 60 + k * gap, 60 + row * 108]);
   }
   let d = `M${pts[0]}`;
-  for (let i = 1; i < 40; i++) {
+  for (let i = 1; i < steps; i++) {
     const [x, y] = pts[i], [px, py] = pts[i - 1];
     d += y === py ? `L${n(x)} ${y}` : `C${n(px + (px > 350 ? 70 : -70))} ${py} ${n(x + (x > 350 ? 70 : -70))} ${y} ${n(x)} ${y}`;
   }
-  const end = pts[39];
-  d += `C${n(end[0] + 70)} ${end[1]} ${n(end[0] + 70)} ${end[1] + 112} 560 ${end[1] + 112}H400`;
+  const last = pts[steps - 1];
+  d += `C${n(last[0] + 70)} ${last[1]} ${n(last[0] + 70)} ${last[1] + 112} 560 ${last[1] + 112}H400`;
   return `<svg viewBox="-45 0 790 700" aria-hidden="true" class="line"><path d="${d}" fill="none" stroke="#e3ddd0" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
-${pts.map(([x, y], i) => `<circle cx="${n(x)}" cy="${y}" r="27"/><text x="${n(x)}" y="${y + 8}" class="num">${i + 1}</text>`).join("")}
-${star(350, 612, 80, 0.62)}<text x="350" y="620" class="num">Easter!</text></svg>`;
+${pts.map(([x, y], i) => `${marks.includes(i + 1) ? `<circle cx="${n(x)}" cy="${y}" r="${r + 7}"/>` : ""}<circle cx="${n(x)}" cy="${y}" r="${r}"/><text x="${n(x)}" y="${y + 8}" class="num">${i + 1}</text>`).join("")}
+${star(350, 612, starR, starInner)}<text x="350" y="620" class="num">${end}</text></svg>`;
 }
 
 const picture = slug => `<svg viewBox="-4 -4 708 768" class="line" aria-hidden="true">${ART[slug].svg}</svg>`;

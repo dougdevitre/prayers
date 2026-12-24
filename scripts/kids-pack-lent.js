@@ -1,5 +1,6 @@
 // The Lent and Holy Week pack's own words: what the songs (kids/songs.json)
-// don't already say. scripts/build-kids-pack.js lays it out.
+// don't already say. scripts/build-kids-pack.js lays it out, and
+// scripts/kids-packs.js lists it with the other season packs.
 //
 // `reviewed` says whether the pack is released. While it is false the PDF
 // carries the draft note and no page on the site links to it; setting it to
@@ -17,6 +18,23 @@ module.exports = {
   reviewed: true,
   draft: "Preview: the lesson text is a draft awaiting review by a pastoral advisor.",
   years: [2027, 2028, 2029],
+  // The seasons of kids/songs.json the pack covers, in order: one lesson a song.
+  seasons: ["Lent", "Holy Week"],
+  // The season whose colors the pack wears, and whose section of
+  // /kids/church-year offers the download.
+  season: "Lent",
+  // The days in the table on the page for the person leading. A number is
+  // days from Easter Sunday, "MM-DD" a fixed day, and "st-joseph" the one
+  // day with a rule of its own (stJoseph in scripts/build-kids-pack.js).
+  dates: [["Ash Wednesday", -46], ["St. Patrick", "03-17"], ["St. Joseph", "st-joseph"], ["Palm Sunday", -7],
+    ["Holy Thursday", -3], ["Good Friday", -2], ["Holy Saturday", -1], ["Easter Sunday", 0]],
+  // The page to color at the back: a step a day.
+  path: {
+    title: "My path to Easter",
+    text: "Lent has forty days, not counting Sundays. Start on Ash Wednesday. Each day but Sunday, do one small thing and color a step: one color for each kind. Missed a day? Just start again.",
+    key: ["Pray", "Fast", "Give"],
+    steps: 40, perRow: 8, end: "Easter!"
+  },
 
   lessons: [
     {
@@ -150,6 +168,7 @@ module.exports = {
     },
     {
       lang: "es",
+      title: "Cuaresma y Semana Santa",
       kicker: "Una nota para la casa",
       hello: "Queridas familias:",
       body: [

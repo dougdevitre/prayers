@@ -17,6 +17,7 @@ const { prayerCorpus } = require("../prayers.js");
 const kit = require("../scripts/publish-workbook.js");
 const workbook = require("../scripts/build-print-workbook.js");
 const flyer = require("../scripts/build-flyer.js");
+const companions = require("../scripts/build-companions.js");
 
 const ROOT = path.join(__dirname, "..");
 let failures = 0;
@@ -28,7 +29,13 @@ async function test(name, fn) {
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const unesc = s => s.replace(/&quot;/g, "\"").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const read = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
-const files = kit.readFiles();
+// Everything files.json lists, and the workbooks and flyers among them. The
+// companions (the leader guide and the hard-moment cards) are listed too, and
+// have tests of their own: tests/companions.test.js.
+const listed = kit.readFiles();
+const files = listed.filter(f => !kit.isCompanion(f.kind));
+// The companions a language's download page offers: those released so far.
+const offered = lang => companions.offered(lang).map(c => listed.find(f => f.file === c.file));
 const PAGES = { en: "workbook/index.html", es: "es/cuaderno/index.html" };
 const PAGE_PATHS = { en: "/workbook", es: "/es/cuaderno" };
 const SITE = workbook.SITE;
@@ -62,16 +69,19 @@ function actionsIn(pdf) {
 }
 
 (async () => {
-  await test("files.json lists the twelve files, each language's workbooks for both journeys and its flyers, in order", () => {
-    assert.deepStrictEqual(files.map(f => [f.lang, f.kind, f.journey, f.file]), kit.publications().map(p => [p.lang, p.kind, p.journey, p.file]));
-    assert.deepStrictEqual(files.map(f => f.file), [
+  await test("files.json lists the fifteen files, each language's workbooks for both journeys, its flyers and its companions, in order", () => {
+    assert.deepStrictEqual(listed.map(f => [f.lang, f.kind, f.journey, f.file, f.reviewed]), kit.publications().map(p => [p.lang, p.kind, p.journey, p.file, p.reviewed]));
+    assert.deepStrictEqual(listed.map(f => f.file), [
       "Stand-30-Day-Workbook.pdf", "Stand-30-Day-Workbook-Fillable.pdf", "Shelter-30-Day-Workbook.pdf", "Shelter-30-Day-Workbook-Fillable.pdf",
-      "Stand-Flyer.pdf", "Stand-Bulletin-Insert.pdf",
+      "Stand-Flyer.pdf", "Stand-Bulletin-Insert.pdf", "Stand-Leader-Guide.pdf", "Stand-Moment-Cards.pdf",
       "Stand-Cuaderno-30-Dias.pdf", "Stand-Cuaderno-30-Dias-Rellenable.pdf", "Abrigo-Cuaderno-30-Dias.pdf", "Abrigo-Cuaderno-30-Dias-Rellenable.pdf",
-      "Stand-Volante.pdf", "Stand-Media-Hoja-Boletin.pdf"
+      "Stand-Volante.pdf", "Stand-Media-Hoja-Boletin.pdf", "Stand-Tarjetas-Momentos-Dificiles.pdf"
     ]);
+    // The twelve workbooks and flyers, as before the companions joined them.
+    assert.deepStrictEqual(files.map(f => f.file), listed.map(f => f.file).filter(f => !companions.FILES.some(c => c.file === f)));
+    assert.strictEqual(files.length, 12);
     // Nothing in workbook/ that the kit does not list (but the page and files.json).
-    const extra = fs.readdirSync(kit.KIT_DIR).filter(f => !["index.html", "files.json"].includes(f) && !files.some(x => x.file === f));
+    const extra = fs.readdirSync(kit.KIT_DIR).filter(f => !["index.html", "files.json"].includes(f) && !listed.some(x => x.file === f));
     assert.deepStrictEqual(extra, []);
   });
 
@@ -207,12 +217,14 @@ function actionsIn(pdf) {
   await test("each download page offers its language's workbooks and both languages' flyers, every file a download", () => {
     for (const lang of workbook.LANGS) {
       const links = downloads(pages[lang]);
-      const want = files.filter(f => f.lang === lang || f.kind === "flyer" || f.kind === "insert").map(f => f.file);
+      // And the companions released so far (none, while each is a preview).
+      const want = [...files.filter(f => f.lang === lang || f.kind === "flyer" || f.kind === "insert"), ...offered(lang)].map(f => f.file);
       assert.deepStrictEqual(links.map(l => l.file).sort(), want.sort(), lang);
       for (const l of links) assert.ok(/\sdownload[\s>]/.test(l.tag), `${lang}: ${l.file} is a download`);
     }
-    // Between them, the two pages offer every file.
-    assert.deepStrictEqual([...new Set(workbook.LANGS.flatMap(lang => downloads(pages[lang]).map(l => l.file)))].sort(), files.map(f => f.file).sort());
+    // Between them, the two pages offer every workbook and flyer, and every companion that is released.
+    const released = companions.FILES.filter(c => c.reviewed).map(c => c.file);
+    assert.deepStrictEqual([...new Set(workbook.LANGS.flatMap(lang => downloads(pages[lang]).map(l => l.file)))].sort(), [...files.map(f => f.file), ...released].sort());
   });
 
   await test("each download page states each file's pages and size, as published", () => {

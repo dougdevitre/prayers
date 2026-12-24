@@ -1,25 +1,26 @@
 #!/usr/bin/env node
-// The Lent and Holy Week pack: kids/packs/<file>.pdf, one US Letter PDF for a
+// The season packs: kids/packs/<file>.pdf, each one US Letter PDF for a
 // parent, teacher or catechist. A cover, a page on leading, then three pages
-// for each Lent and Holy Week song (lesson, song sheet, coloring page), a
-// forty-step path to color, and a note for home in English and in Spanish.
+// for each of the season's songs (lesson, song sheet, coloring page), a path
+// of steps to color, and a note for home in English and in Spanish.
 //
 //   npm run build:kids-pack
 //   CHROMIUM_PATH=/path/to/chrome npm run build:kids-pack
 //
-// The words are in scripts/kids-pack-lent.js, the pictures in
-// scripts/kids-pack-art.js, and the song sheets come from kids/songs.json
+// scripts/kids-packs.js lists the packs. Each pack's words are in its own
+// file (scripts/kids-pack-lent.js, scripts/kids-pack-easter.js), the pictures
+// in scripts/kids-pack-art.js, and the song sheets come from kids/songs.json
 // through scripts/build-kids-sheets.js, so a song reads the same in both.
-// kids/packs/files.json records the page count, the size and a fingerprint of
-// the HTML, so tests/kids-pack.test.js can tell when the PDF is out of date.
-// Until the pack's text is reviewed (`reviewed` in its content file), the PDF
-// carries a draft note and no page on the site links to it.
+// kids/packs/files.json records each pack's page count, size and a
+// fingerprint of its HTML, so tests/kids-pack.test.js can tell when a PDF is
+// out of date. Until a pack's text is reviewed (`reviewed` in its content
+// file), its PDF carries a draft note and no page on the site links to it.
 
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const sheets = require("./build-kids-sheets.js");
-const pack = require("./kids-pack-lent.js");
+const packs = require("./kids-packs.js");
 const { ART, picture, pathSvg } = require("./kids-pack-art.js");
 
 const ROOT = path.join(__dirname, "..");
@@ -44,11 +45,15 @@ function stJoseph(y) {
   if (day >= palm) return plus(palm, -1);
   return day.getUTCDay() === 0 ? plus(day, 1) : day;
 }
-const DATES = [
-  ["Ash Wednesday", y => plus(easter(y), -46)], ["St. Patrick", y => new Date(Date.UTC(y, 2, 17))], ["St. Joseph", stJoseph],
-  ["Palm Sunday", y => plus(easter(y), -7)], ["Holy Thursday", y => plus(easter(y), -3)], ["Good Friday", y => plus(easter(y), -2)],
-  ["Holy Saturday", y => plus(easter(y), -1)], ["Easter Sunday", easter]
-];
+/** The day a pack's date rule names in year `y`: a number is days from Easter Sunday, "MM-DD" a fixed day, "st-joseph" stJoseph(y). */
+function dateOf(rule, y) {
+  if (typeof rule === "number") return plus(easter(y), rule);
+  if (rule === "st-joseph") return stJoseph(y);
+  const m = /^(\d\d)-(\d\d)$/.exec(rule);
+  if (!m) throw new Error(`kids pack: no date rule ${rule}`);
+  return new Date(Date.UTC(y, m[1] - 1, +m[2]));
+}
+const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 // ---- Styles. The footer is drawn in the page's margin boxes, as on the
 // single sheets, so it is in the same embedded type. The pack is set in the song sheets' own embedded type
@@ -56,7 +61,23 @@ const DATES = [
 // by bare element, so it is nested under .sheet and its rem made relative to --fs.
 const sheetRules = sheets.CSS.replace(/^(\*|html|body)\{[^}]*\}$/gm, "").replace(/([\d.]+)rem/g, "calc(var(--fs) * $1)");
 
-const CSS = `${sheets.FONTS}
+// ---- A day with a color of its own. A pack wears its season's colors, and a
+// lesson may name the color of its day where that differs (`color` in the
+// pack's file): Pentecost is red, at the end of a white and gold season. The
+// three pages of that song then take that color, and the title of its coloring
+// page is outlined in it. The red is the one the Holy Week songs wear. A pack
+// with no such lesson is laid out exactly as before.
+const DAY_COLOR = { red: sheets.colors({ season: "Holy Week" }) };
+const DAY_CSS = `.color.day h2{-webkit-text-stroke-color:var(--ink)}
+`;
+/** The colors a lesson's pages wear: its day's own where the pack names one, else its song's season's. */
+function lessonColors(l, g) {
+  if (!l.color) return sheets.colors(g);
+  if (!DAY_COLOR[l.color]) throw new Error(`kids pack: no color "${l.color}" for ${l.slug}`);
+  return DAY_COLOR[l.color];
+}
+
+const css = pack => `${sheets.FONTS}
 ${sheets.pageCss(`Stand Kids · ${pack.title}${pack.reviewed ? "" : " · Preview, awaiting pastoral review"}`.replace(/["\\]/g, ""))}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Sheet Sans",sans-serif;font-size:11.5pt;color:#1d2a33;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -116,22 +137,23 @@ tbody th{font-weight:700;white-space:nowrap}
 .letter dl{margin:14px 0 6px}
 .letter .f{display:flex;align-items:flex-end;gap:10px;height:35px}
 .letter .f b{white-space:nowrap}.letter .f i{flex:1;border-bottom:1.3px solid #7a858c}
-`;
+${pack.lessons.some(l => l.color) ? DAY_CSS : ""}${pack.css || ""}`;
 
 const VARS = c => `--band:${c.band};--ink:${c.ink};--soft:${c.soft}`;
-const LENT = sheets.colors({ season: "Lent" });
 
-function buildHtml() {
+function buildHtml(pack) {
   const { songs } = readJson("songs.json");
   const icons = readJson("card-icons.json");
   const list = pack.lessons.map(l => {
     const g = songs.find(s => s.slug === l.slug);
     if (!g) throw new Error(`kids pack: no song ${l.slug} in kids/songs.json`);
+    if (!ART[l.slug]) throw new Error(`kids pack: no picture for ${l.slug} in scripts/kids-pack-art.js`);
     return { l, g };
   });
+  const SEASON = sheets.colors({ season: pack.season });
   const firstLesson = 3; // cover, leading, then three pages a song
   const pages = [];
-  const add = (inner, { cls = "", c = LENT, lang = "", style = "" } = {}) =>
+  const add = (inner, { cls = "", c = SEASON, lang = "", style = "" } = {}) =>
     pages.push(`<section class="page ${cls}"${lang ? ` lang="${lang}"` : ""} style="${VARS(c)};${style}">${inner}</section>`);
   const after = firstLesson + list.length * 3;
 
@@ -140,18 +162,18 @@ function buildHtml() {
 <div class="icons" aria-hidden="true">${list.map(({ g }) => icons[g.icon] || "").join("")}</div>
 <table><tbody><tr><th scope="row">Leading a session</th><td>page 2</td></tr>
 ${list.map(({ g }, i) => `<tr><th scope="row">${esc(g.title)}</th><td>pages ${firstLesson + i * 3}–${firstLesson + i * 3 + 2}</td></tr>`).join("\n")}
-<tr><th scope="row">My path to Easter</th><td>page ${after}</td></tr><tr><th scope="row">A note for home, English and Spanish</th><td>pages ${after + 1}–${after + 2}</td></tr></tbody></table>
+<tr><th scope="row">${esc(pack.path.title)}</th><td>page ${after}</td></tr><tr><th scope="row">A note for home, English and Spanish</th><td>pages ${after + 1}–${after + 2}</td></tr></tbody></table>
 <div class="foot"><p>Free to print and copy for your family, class or parish. Print at actual size on US Letter paper. Every song is free to watch at <strong>${SITE}/kids/songs</strong></p>
 ${pack.reviewed ? "" : `<p class="draft">${esc(pack.draft)}</p>`}</div></div>`);
 
   add(`<header class="top"><p class="kick">For the person leading</p><h2 class="big">Leading a session</h2></header>
-<div class="sec"><p>Each song has three pages: a <strong>lesson</strong> for you, the <strong>words and motions</strong>, and a <strong>coloring page</strong> to copy. Use one song or all seven. The times add up to half an hour; skip whatever doesn’t fit.</p></div>
+<div class="sec"><p>Each song has three pages: a <strong>lesson</strong> for you, the <strong>words and motions</strong>, and a <strong>coloring page</strong> to copy. Use one song or all ${COUNT[list.length] || list.length}. The times add up to half an hour; skip whatever doesn’t fit.</p></div>
 <div class="sec"><p class="lab">One session, 30 minutes</p><table><tbody>${pack.session.map(([t, h, d]) => `<tr><td style="white-space:nowrap">${t}</td><th scope="row">${esc(h)}</th><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>
-<div class="sec"><p class="lab">When to use each song</p><table><thead><tr><th scope="col">Day</th>${pack.years.map(y => `<th scope="col">${y}</th>`).join("")}</tr></thead><tbody>${DATES.map(([name, on]) => `<tr><th scope="row">${name}</th>${pack.years.map(y => `<td>${short(on(y))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+<div class="sec"><p class="lab">When to use each song</p><table><thead><tr><th scope="col">Day</th>${pack.years.map(y => `<th scope="col">${y}</th>`).join("")}</tr></thead><tbody>${pack.dates.map(([name, rule]) => `<tr><th scope="row">${esc(name)}</th>${pack.years.map(y => `<td>${short(dateOf(rule, y))}</td>`).join("")}</tr>`).join("")}</tbody></table>${pack.datesNote ? `<p class="need">${esc(pack.datesNote)}</p>` : ""}</div>
 <div class="know"><p class="lab">Taking care of the children</p><ul>${pack.care.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`);
 
   for (const { l, g } of list) {
-    const c = sheets.colors(g);
+    const c = lessonColors(l, g);
     add(`<header class="top"><p class="kick">Lesson · ${esc(g.date)}</p><h2 class="big">${esc(g.title)}</h2></header>
 <div class="sec"><p class="lab">Tell the story · ${esc(l.ref)}</p><p class="tell">${esc(l.tell)}</p></div>
 <div class="two"><div class="sec"><p class="lab">Talk about it</p><ul>${l.talk.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
@@ -159,34 +181,32 @@ ${pack.reviewed ? "" : `<p class="draft">${esc(pack.draft)}</p>`}</div></div>`);
 <div class="box"><p class="lab">Pray together</p><p class="pray">${esc(l.pray)}</p></div>
 <div class="know"><p class="lab">Good to know</p><p>${esc(l.know)}</p></div>`, { cls: "lesson", c });
     add(sheets.sheetBody(g, icons), { cls: "sheet", c, style: "--fs:12.5pt" });
-    add(`<h2>${esc(g.title)}</h2>${picture(g.slug)}<p class="cap">${esc(ART[g.slug].caption)}</p><p class="name">Name:</p>`, { cls: "color", c });
+    add(`<h2>${esc(g.title)}</h2>${picture(g.slug)}<p class="cap">${esc(ART[g.slug].caption)}</p><p class="name">Name:</p>`, { cls: l.color ? "color day" : "color", c });
   }
 
-  add(`<header class="top"><p class="kick">For the children</p><h2 class="big">My path to Easter</h2></header>
-<p>Lent has forty days, not counting Sundays. Start on Ash Wednesday. Each day but Sunday, do one small thing and color a step: one color for each kind. Missed a day? Just start again.</p>
-<div class="key"><span>Pray</span><span>Fast</span><span>Give</span></div>${pathSvg()}<p class="name" style="margin-top:auto">Name:</p>`);
+  add(`<header class="top"><p class="kick">For the children</p><h2 class="big">${esc(pack.path.title)}</h2></header>
+<p>${esc(pack.path.text)}</p>
+<div class="key">${pack.path.key.map(k => `<span>${esc(k)}</span>`).join("")}</div>${pathSvg(pack.path)}<p class="name" style="margin-top:auto">Name:</p>`);
 
-  for (const t of pack.letters) add(`<header class="top"><p class="kick">${esc(t.kicker)}</p><h2 class="big">${t.lang === "es" ? "Cuaresma y Semana Santa" : esc(pack.title)}</h2></header>
+  for (const t of pack.letters) add(`<header class="top"><p class="kick">${esc(t.kicker)}</p><h2 class="big">${esc(t.title || pack.title)}</h2></header>
 <div class="letter"><p class="hello">${esc(t.hello)}</p>${t.body.map(p => `<p>${esc(p)}</p>`).join("")}
 <div class="box"><p class="lab">${esc(t.listTitle)}</p><ul>${t.list.map(([b, x]) => `<li><strong>${esc(b)}</strong> ${esc(x)}</li>`).join("")}</ul></div>
 <p><strong>${esc(t.sing)}.</strong> ${esc(t.singText)} <strong>${SITE}/kids</strong></p>
 ${t.fields.map(f => `<div class="f"><b>${esc(f)}</b><i></i></div>`).join("")}
 <p style="margin-top:20px">${esc(t.bye)}</p><div class="f"><i></i></div></div>`, { lang: t.lang });
 
-  return { pages: pages.length, html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(pack.title)}: ${esc(pack.subtitle)}</title><style>${CSS}</style></head><body>${pages.join("\n")}</body></html>` };
+  return { pages: pages.length, html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(pack.title)}: ${esc(pack.subtitle)}</title><style>${css(pack)}</style></head><body>${pages.join("\n")}</body></html>` };
 }
 
-const fingerprint = () => crypto.createHash("sha256").update(buildHtml().html).digest("hex");
+const fingerprint = pack => crypto.createHash("sha256").update(buildHtml(pack).html).digest("hex");
 const readFiles = () => fs.existsSync(FILES_JSON) ? JSON.parse(fs.readFileSync(FILES_JSON, "utf8")).files : [];
 
-async function build() {
-  const { PDFDocument } = require("pdf-lib");
-  const browser = await require("playwright").chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+async function print(browser, pack) {
+  const page = await browser.newPage({ viewport: { width: Math.round(7.3 * 96), height: 1000 }, colorScheme: "light" });
   try {
-    const page = await browser.newPage({ viewport: { width: Math.round(7.3 * 96), height: 1000 }, colorScheme: "light" });
     await page.route(/^https?:/, r => r.abort());
     await page.emulateMedia({ media: "print" });
-    const { html, pages } = buildHtml();
+    const { html, pages } = buildHtml(pack);
     await page.setContent(html, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     // Each song sheet steps its type down until it fits its page, as the
@@ -199,18 +219,27 @@ async function build() {
       return [...document.querySelectorAll(".page")].map((el, i) => [i + 1, spill(el), el.style.getPropertyValue("--fs")]);
     });
     const bad = over.filter(([, by]) => by > 0);
-    if (bad.length) throw new Error(`runs off the page: ${bad.map(([p, by]) => `page ${p} by ${by}px`).join(", ")}`);
-    fs.mkdirSync(DIR, { recursive: true });
+    if (bad.length) throw new Error(`${pack.file} runs off the page: ${bad.map(([p, by]) => `page ${p} by ${by}px`).join(", ")}`);
     const out = path.join(DIR, pack.file);
     const bytes = await page.pdf({ format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true, outline: true });
-    const count = (await PDFDocument.load(bytes)).getPageCount();
-    if (count !== pages) throw new Error(`expected ${pages} pages, got ${count}`);
+    const count = (await require("pdf-lib").PDFDocument.load(bytes)).getPageCount();
+    if (count !== pages) throw new Error(`${pack.file}: expected ${pages} pages, got ${count}`);
     fs.writeFileSync(out, bytes);
-    fs.writeFileSync(FILES_JSON, JSON.stringify({ files: [{ slug: pack.slug, file: pack.file, pages, bytes: bytes.length, source: fingerprint() }] }, null, 2) + "\n");
-    console.log(`Wrote ${path.relative(ROOT, out)}: ${pages} pages, ${Math.round(bytes.length / 1024)} KB (song sheets at ${over.filter(o => o[2]).map(o => o[2]).join(", ")})`);
+    console.log(`Wrote ${path.relative(ROOT, out)}: ${pages} pages, ${Math.round(bytes.length / 1024)} KB${pack.reviewed ? "" : ", preview"} (song sheets at ${over.filter(o => o[2]).map(o => o[2]).join(", ")})`);
+    return { slug: pack.slug, file: pack.file, pages, bytes: bytes.length, source: crypto.createHash("sha256").update(html).digest("hex") };
+  } finally { await page.close(); }
+}
+
+async function build() {
+  const browser = await require("playwright").chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  try {
+    fs.mkdirSync(DIR, { recursive: true });
+    const files = [];
+    for (const pack of packs) files.push(await print(browser, pack));
+    fs.writeFileSync(FILES_JSON, JSON.stringify({ files }, null, 2) + "\n");
   } finally { await browser.close(); }
 }
 
-module.exports = { pack, buildHtml, fingerprint, readFiles, easter, stJoseph, DIR };
+module.exports = { packs, buildHtml, lessonColors, DAY_COLOR, fingerprint, readFiles, easter, stJoseph, dateOf, DIR };
 
 if (require.main === module) build().catch(e => { console.error(e); process.exit(1); });

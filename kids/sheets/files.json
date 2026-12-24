@@ -303,8 +303,8 @@
       "slug": "the-church-year-song",
       "pages": 1,
       "type": 13,
-      "bytes": 36900,
-      "source": "644141a894088d438dfd836ad581b09346420a6fb0ef32db62f59084036c638a"
+      "bytes": 38831,
+      "source": "bc05fa97285855e9136f6188d93c450883528253e61ef43f675660b4a880d541"
     },
     {
       "file": "choir/st-nicholas.pdf",
@@ -312,8 +312,8 @@
       "slug": "st-nicholas",
       "pages": 1,
       "type": 14.5,
-      "bytes": 36348,
-      "source": "5107f7ea59166c165842f2f044773177ffa31ef402926375eac0e31be634c1a5"
+      "bytes": 38263,
+      "source": "2dea82a02f51cc7f27aaf409494780da41b759fa1bf62ef55088d0e98b1ba05d"
     },
     {
       "file": "choir/immaculate-conception.pdf",
@@ -321,8 +321,8 @@
       "slug": "immaculate-conception",
       "pages": 2,
       "type": 16,
-      "bytes": 34686,
-      "source": "181b6197b6bbee7d2ebad1762aca58650d6fa4706491d0031991bc10f8c99d56"
+      "bytes": 36595,
+      "source": "5fd60c99b7ce3c32b63262bd14fd22266a85a3666a76610330f46aca2e78d877"
     },
     {
       "file": "choir/our-lady-of-guadalupe.pdf",
@@ -330,8 +330,8 @@
       "slug": "our-lady-of-guadalupe",
       "pages": 1,
       "type": 14.5,
-      "bytes": 37805,
-      "source": "0c68e86fdf4e3eea36b0cfe22a879642bea8710df26ec7f5afd6b03c7538dd54"
+      "bytes": 39696,
+      "source": "b602a848b267836ba4f2ee0b41956c20f5dbb48dc5fd9b67ce7e0d7598e9e29c"
     },
     {
       "file": "choir/christmas.pdf",
@@ -339,8 +339,8 @@
       "slug": "christmas",
       "pages": 1,
       "type": 15,
-      "bytes": 36776,
-      "source": "e661fc1f6381e18c99adcbcac39015a3c578c4b5f2750b4110e021946d72d14c"
+      "bytes": 38675,
+      "source": "cf53e4bb10d125db5b20fa8c5f228d8354b1718b6805e266895045bd3f661ed4"
     },
     {
       "file": "choir/st-stephen.pdf",
@@ -348,8 +348,8 @@
       "slug": "st-stephen",
       "pages": 1,
       "type": 15,
-      "bytes": 34300,
-      "source": "03d07f2eb07476f42b7375085f4bc80c6aa29a2e0520622eca63acc5d36002c8"
+      "bytes": 36217,
+      "source": "ba8ae3001513a3c4600e161bf814ce1f5f3e84ae0d1f13fb63431a4245da63e7"
     },
     {
       "file": "choir/holy-family.pdf",
@@ -357,8 +357,8 @@
       "slug": "holy-family",
       "pages": 1,
       "type": 12.5,
-      "bytes": 37902,
-      "source": "31feeb0d6c880cd721a90e7dfc81c493990f7391e81c327247da49f6179859a3"
+      "bytes": 39828,
+      "source": "25e7e389756a59c90d37761742747ac001194e1d41c307997bc10ec92ee5a779"
     },
     {
       "file": "choir/holy-innocents.pdf",
@@ -366,8 +366,8 @@
       "slug": "holy-innocents",
       "pages": 1,
       "type": 13.5,
-      "bytes": 36329,
-      "source": "d47c43369ae125d2f008619f4f2c778669974bd759792639c043d353ffdb3c4d"
+      "bytes": 38248,
+      "source": "ec7ce0ae11a48f9d42b610df78cba3af8f7439b0efaec93f9aaf34fab1aa561c"
     },
     {
       "file": "choir/mary-mother-of-god.pdf",
@@ -375,8 +375,8 @@
       "slug": "mary-mother-of-god",
       "pages": 1,
       "type": 15,
-      "bytes": 37171,
-      "source": "61b516c03a5db57b3445297e6e67af0a48b89149405156527af32b494a4bb130"
+      "bytes": 39095,
+      "source": "f9947546c41e8ffe4f38964b13412bbf4f7921244419c184a2a00ddda2de52e0"
     },
     {
       "file": "choir/epiphany.pdf",
@@ -384,8 +384,8 @@
       "slug": "epiphany",
       "pages": 1,
       "type": 14.5,
-      "bytes": 35731,
-      "source": "9b7396a1b736c14d09354642a5996a5ba9426005ac9a4d9a22eced6054ca45be"
+      "bytes": 37668,
+      "source": "180955cf3be14864b914bae50fe4f1ec25fc4afb399dad488671d509c5800eb9"
     },
     {
       "file": "choir/baptism-of-the-lord.pdf",
@@ -393,8 +393,8 @@
       "slug": "baptism-of-the-lord",
       "pages": 2,
       "type": 16,
-      "bytes": 35387,
-      "source": "8908cfc9216d7b0a32ed7b064026f2bcf1e2d5f312309b822149d41502504385"
+      "bytes": 37308,
+      "source": "fe15c74aa32176e7cc651bb724a312211eb686d95e343bef4543b3fd6596227e"
     },
     {
       "file": "choir/st-john-bosco.pdf",
@@ -402,8 +402,8 @@
       "slug": "st-john-bosco",
       "pages": 1,
       "type": 13,
-      "bytes": 42815,
-      "source": "aa6ffc0be586fd31ec13ddd538914d5b07226ef5dcbf78c073752eb6c8018cad"
+      "bytes": 44719,
+      "source": "908fe9c88560cd23abf8957cc06f3f05b1b8b608e013a57b1acb1eb9e8a3de72"
     },
     {
       "file": "choir/candlemas.pdf",
@@ -411,8 +411,8 @@
       "slug": "candlemas",
       "pages": 1,
       "type": 15,
-      "bytes": 33444,
-      "source": "07fc90b2dc5131f0a116f1565bced1db0090d2f22fd5c790b9102e602fb17d3c"
+      "bytes": 35376,
+      "source": "fa8d8230224793ecda6c3087be9375c1d371a9330d1748921a605b51376dd182"
     },
     {
       "file": "choir/ash-wednesday.pdf",
@@ -420,8 +420,8 @@
       "slug": "ash-wednesday",
       "pages": 1,
       "type": 14,
-      "bytes": 35945,
-      "source": "926881d231957fda292c877cdd7ee47a38f798254445ae063624cad4c158c1ea"
+      "bytes": 37864,
+      "source": "bf39bd57f3b69c5360b38e311d9d4cb03ccfcfe80b3b85530bf64921bb72d2c7"
     },
     {
       "file": "choir/st-patrick.pdf",
@@ -429,8 +429,8 @@
       "slug": "st-patrick",
       "pages": 1,
       "type": 15,
-      "bytes": 35057,
-      "source": "498c87d57446005aa0273792ad7aedf94728e6e465662b78f409a766c884871d"
+      "bytes": 36977,
+      "source": "420dc919d2a84fc3e3b4965e60d7967a142b352003d861b790268a0e1452975c"
     },
     {
       "file": "choir/st-joseph.pdf",
@@ -438,8 +438,8 @@
       "slug": "st-joseph",
       "pages": 1,
       "type": 13.5,
-      "bytes": 36732,
-      "source": "2631e484721ac284c7bec8ab260913f428299078d0793ed257710d539beebed7"
+      "bytes": 38665,
+      "source": "c62486e3fb0555ed570acef772c374de6bb3bd8825a072b173b20e0cb1a86828"
     },
     {
       "file": "choir/palm-sunday.pdf",
@@ -447,8 +447,8 @@
       "slug": "palm-sunday",
       "pages": 1,
       "type": 13,
-      "bytes": 35562,
-      "source": "0564517aa01c552851440f5b94a66c44547f8cf802eabedfcb2cd686c78c578b"
+      "bytes": 37468,
+      "source": "cd2dd07361bb9bf7037bcdaef6070662386c75ec496b975584c8dd8c86e7a040"
     },
     {
       "file": "choir/holy-thursday.pdf",
@@ -456,8 +456,8 @@
       "slug": "holy-thursday",
       "pages": 1,
       "type": 14.5,
-      "bytes": 36213,
-      "source": "3e9bce1aa1ad2468f761be1512e94aa08ee745f78a9fb12fea030f85a43b38bd"
+      "bytes": 38127,
+      "source": "59c88083c5c15972d0eb295acd82ac400ffd83a4217a49bde1749499d5250036"
     },
     {
       "file": "choir/good-friday.pdf",
@@ -465,8 +465,8 @@
       "slug": "good-friday",
       "pages": 1,
       "type": 14,
-      "bytes": 39002,
-      "source": "074792bf6a311c537873fdfa4911d1e502dbe11f4bce3cc870849f133444396e"
+      "bytes": 40925,
+      "source": "df030c95112228c959b0594c8669a6b05c94c729656390ea0bf99f4000b95c01"
     },
     {
       "file": "choir/holy-saturday.pdf",
@@ -474,8 +474,8 @@
       "slug": "holy-saturday",
       "pages": 1,
       "type": 14,
-      "bytes": 38904,
-      "source": "1cfffc060d8d12c4fc0bf225e1112666bbcb821514aa198852fbf69ee5d6d91f"
+      "bytes": 40823,
+      "source": "f026641ca25b6b7734b704f6f7bed2d1673b9e0e70357e57b5ffd716f8e6b2b6"
     },
     {
       "file": "choir/easter-sunday.pdf",
@@ -483,8 +483,8 @@
       "slug": "easter-sunday",
       "pages": 1,
       "type": 15,
-      "bytes": 33633,
-      "source": "a987484f721f36e756b3dae54fd1e549ba3b1415e5a8f8015f7523e2d8e2949a"
+      "bytes": 35556,
+      "source": "d8c0c431fdb3a61e4582ad4f9674c70e90116ea80ceb15189c7cf6ea1ff7d6aa"
     },
     {
       "file": "choir/divine-mercy-sunday.pdf",
@@ -492,8 +492,8 @@
       "slug": "divine-mercy-sunday",
       "pages": 2,
       "type": 16,
-      "bytes": 35319,
-      "source": "28c80313fb155d9dfdb2d963452cf269ead25bdf0270c085607ccfe6daaa9a96"
+      "bytes": 37248,
+      "source": "83aaaeb9e6171a1b6d57687da227c87d92ba56b2eb827869f786b51d3961802c"
     },
     {
       "file": "choir/ascension.pdf",
@@ -501,8 +501,8 @@
       "slug": "ascension",
       "pages": 1,
       "type": 15,
-      "bytes": 35768,
-      "source": "3da5685142f0c9de8c7db9b38f39798307d222269c4cef1fff252e66d238c775"
+      "bytes": 37679,
+      "source": "7e0e2c5099f1b0cd84fd4a5629cb18b66c1017a61eaaa53dd111b8852bbdd3fa"
     },
     {
       "file": "choir/pentecost.pdf",
@@ -510,8 +510,8 @@
       "slug": "pentecost",
       "pages": 1,
       "type": 14,
-      "bytes": 36093,
-      "source": "d8bd0cfb81ebd3bc4a8d6a2729474641b94f2375318492b0f941e2a48d479444"
+      "bytes": 38008,
+      "source": "284e8f3b16024e17e72384ed9d594fd26defb5e14e5328f239622f4a6709631f"
     },
     {
       "file": "choir/trinity-sunday.pdf",
@@ -519,8 +519,8 @@
       "slug": "trinity-sunday",
       "pages": 1,
       "type": 13.5,
-      "bytes": 33500,
-      "source": "38a85e5edf79f1e2befaac5af12993b9d420f3acc57fa89e184033e7f94a9078"
+      "bytes": 35420,
+      "source": "3ba18750efa6a37b7886b11eebfa648821317e3e788113587df4d6519a40c9c7"
     },
     {
       "file": "choir/corpus-christi.pdf",
@@ -528,8 +528,8 @@
       "slug": "corpus-christi",
       "pages": 1,
       "type": 15,
-      "bytes": 35268,
-      "source": "8832f5383a28690443bcb734fb794c852536801adc421b9463cebea36ddb9780"
+      "bytes": 37175,
+      "source": "e915075bd7fb0a5002d85a39f4df8584fcc1c12a5c53dee5835e396b39d4b3b2"
     },
     {
       "file": "choir/sts-peter-and-paul.pdf",
@@ -537,8 +537,8 @@
       "slug": "sts-peter-and-paul",
       "pages": 1,
       "type": 14.5,
-      "bytes": 33706,
-      "source": "129dba0aef8c27a0c91d09d653df5d8d175c29ab6d374e2aae1fac33a55c30cc"
+      "bytes": 35628,
+      "source": "e0bcb55badb3de36094dbca616b6affadb403202d899b09b45c70a252470dad9"
     },
     {
       "file": "choir/assumption-of-mary.pdf",
@@ -546,8 +546,8 @@
       "slug": "assumption-of-mary",
       "pages": 1,
       "type": 15,
-      "bytes": 32884,
-      "source": "8c26fcf698232109a9b9135e541af4d36ffaa0f37c7a9363528002b31ad7481a"
+      "bytes": 34814,
+      "source": "4c36d14be366673edda0c0053aa7f906ba92822552dc51713552298646a132fb"
     },
     {
       "file": "choir/guardian-angels.pdf",
@@ -555,8 +555,8 @@
       "slug": "guardian-angels",
       "pages": 1,
       "type": 14.5,
-      "bytes": 36401,
-      "source": "f9d6c346669daf1accdd9bb2052fc3555fdae0aa408043bdb21f98c33f4e4a9b"
+      "bytes": 38304,
+      "source": "5e9410b781595bc7c23db40dc2298e646780c6dcd6388bb23e8e709955ad4576"
     },
     {
       "file": "choir/st-francis-of-assisi.pdf",
@@ -564,8 +564,8 @@
       "slug": "st-francis-of-assisi",
       "pages": 1,
       "type": 13.5,
-      "bytes": 37145,
-      "source": "9a0908fe7610134594af325f02e9f2a5df6029de852cf1a8c5de828198a4ac95"
+      "bytes": 39080,
+      "source": "2bf3854b62bdd68b04ccf79e8fb80b80bfdd7403370becac2005937ea9bc6594"
     },
     {
       "file": "choir/all-saints.pdf",
@@ -573,8 +573,8 @@
       "slug": "all-saints",
       "pages": 2,
       "type": 14,
-      "bytes": 35895,
-      "source": "cdcdc0b1d7974340135748ab018bd6cc45e7c2a37c41322d7800e93c7d26834f"
+      "bytes": 37822,
+      "source": "bdf1b27a02a7815d53a52ad113ac2e85339ba1c1b2058e59bf1027a0a771c6e9"
     },
     {
       "file": "choir/all-souls.pdf",
@@ -582,8 +582,8 @@
       "slug": "all-souls",
       "pages": 1,
       "type": 13.5,
-      "bytes": 38934,
-      "source": "7cc4ee8d9a512092af892c6e16183d61746d9d0b9e6b91a289b40c540fcfbbff"
+      "bytes": 40869,
+      "source": "77d240ac7fd75978e0c310e80402a94edc7fa2eb64ea65ff5fb9d9683cf30ed6"
     },
     {
       "file": "choir/christ-the-king.pdf",
@@ -591,8 +591,8 @@
       "slug": "christ-the-king",
       "pages": 1,
       "type": 15,
-      "bytes": 35149,
-      "source": "001df3463a75a7c123c60eaee6b96d64e2e11eb3871b90877869170219814de0"
+      "bytes": 37063,
+      "source": "9e98361a89f1d34b00dd89c254f969abc0fac537aaf7d6e3fae1cbe00dc00481"
     },
     {
       "file": "Song-Planner.pdf",
@@ -602,6 +602,15 @@
       "type": 9.5,
       "bytes": 47877,
       "source": "6bcdc77ae178413b7c8af4cec7125061665dd8e31013df9af53443382b2f44b7"
+    },
+    {
+      "file": "Choir-Book.pdf",
+      "kind": "book",
+      "slug": "choir-book",
+      "pages": 39,
+      "type": 10.25,
+      "bytes": 1235807,
+      "source": "943d828973885dacf034affe35a80df3c3413b5ac13e630c68185cf45b335380"
     }
   ]
 }

@@ -9,7 +9,8 @@
 //   /kids/for-grown-ups      how to use the songs at home, in class or at church
 //
 // Each song page links its two printed sheets and the grown-ups page links the
-// song planner: PDFs under kids/sheets/, made by scripts/build-kids-sheets.js.
+// song planner and the choir book: PDFs under kids/sheets/, made by
+// scripts/build-kids-sheets.js.
 //
 // The kids' pages have their own menu and never link into the app, Steady me
 // now or the fear journeys: a child who wanders off a song page lands on
@@ -26,8 +27,8 @@ const fs = require("fs");
 const path = require("path");
 const { prayerBook } = require("../prayerbook.js");
 const { audioManifest } = require("../audio-manifest.js");
-const pack = require("./kids-pack-lent.js");
-const { PLANNER_FILE } = require("./build-kids-sheets.js");
+const packs = require("./kids-packs.js");
+const { PLANNER_FILE, BOOK_FILE } = require("./build-kids-sheets.js");
 const { shareLinks, shareIcons: ICON } = require("../share.js");
 
 const KIDS_MEDIA = "https://prayers-kids-media.vercel.app";
@@ -165,8 +166,9 @@ ${shareBlock({ url, title, text: shareText, label: shareLabel, card, cardAlt: im
 `;
 }
 
-// The printable season pack, on the Lent section of the church year page and on
-// the grown-ups page, once its text has been reviewed (scripts/kids-pack-lent.js).
+// A printable season pack (scripts/kids-packs.js), on its season's section of
+// the church year page and on the grown-ups page, once its text has been
+// reviewed (`reviewed` in the pack's own file). Until then no page links it.
 const packLink = p => p.reviewed
   ? `<p class="sheet-link"><a class="pill-button" href="/kids/packs/${p.file}" download><span aria-hidden="true">⤓</span> Download the ${esc(p.title)} pack (PDF)</a></p>`
   : "";
@@ -367,7 +369,7 @@ ${SEASON_ORDER.map(s => {
   return `      <section class="landing-section season-block season-${SEASONS[s].cls}-edge">
         <h2>${seasonPill(s)} <span class="season-color">${esc(SEASONS[s].color)}</span></h2>
         <p>${esc(SEASONS[s].about)}</p>
-        <ul class="season-songs">${list.map(g => `<li><a href="/kids/songs/${g.slug}">${esc(g.title)}</a> <span>${esc(g.date)}</span></li>`).join("")}</ul>${s === "Lent" && pack.reviewed ? `\n        ${packLink(pack)}` : ""}
+        <ul class="season-songs">${list.map(g => `<li><a href="/kids/songs/${g.slug}">${esc(g.title)}</a> <span>${esc(g.date)}</span></li>`).join("")}</ul>${packs.filter(p => p.season === s && p.reviewed).map(p => `\n        ${packLink(p)}`).join("")}
       </section>`;
 }).join("\n")}`
   }));
@@ -398,11 +400,13 @@ ${SEASON_ORDER.map(s => {
         <p>Every song page has two sheets to print. The leader’s sheet has the words with a motion beside each line, the lesson and one thing to try. The choir edition is for singers: the words only, in large type, with who sings each line and every chorus written out in full each time it comes back.</p>
         <p>The song planner lists all 33 songs in church-year order on two pages, with each song’s day, tune and length.</p>
         <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${PLANNER_FILE}" download><span aria-hidden="true">⤓</span> Download the song planner (PDF)</a></p>
+        <p>The choir book has every choir edition in one file, in church-year order, for a choir folder. It opens with a contents page, each song starts on a new page and the page numbers run through the whole book.</p>
+        <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${BOOK_FILE}" download><span aria-hidden="true">⤓</span> Download the choir book (PDF)</a></p>
       </section>
-${pack.reviewed ? `      <section class="landing-section">
+${packs.some(p => p.reviewed) ? `      <section class="landing-section">
         <h2 class="section-kicker">Ready to print</h2>
-        <p>${esc(pack.subtitle)}, with a note to send home in English and Spanish.</p>
-        ${packLink(pack)}
+        ${packs.filter(p => p.reviewed).map(p => `<p>${esc(p.subtitle)}, with a note to send home in English and Spanish.</p>
+        ${packLink(p)}`).join("\n        ")}
       </section>\n` : ""}      <section class="landing-section">
         <h2 class="section-kicker">Prayer for you, too</h2>
         <p>Stand is a free prayer companion for grown-ups, for the days when worry is loud. <a href="/">Find out about Stand</a>.</p>

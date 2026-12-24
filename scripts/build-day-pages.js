@@ -40,6 +40,7 @@ const { rosary, rosarySteps, mysteryRef, daysLabel, rosaryPagePath } = require("
 const { prayerBook } = require("../prayerbook.js");
 const kit = require("./publish-workbook.js");
 const { copyFor: workbookCopy, journeyFor: workbookJourney, WORKBOOK_JOURNEYS } = require("./build-print-workbook.js");
+const companions = require("./build-companions.js");
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // Meta descriptions are cut to 155 characters; at a word, with an ellipsis,
 // rather than mid-word ("…it is to stand. Standing means refu").
@@ -1177,8 +1178,9 @@ ${siteFooter(L, relPath)}
 
 // The workbook kit's download page, /workbook and /es/cuaderno: the files
 // scripts/publish-workbook.js built into workbook/, as files.json lists them,
-// each language's workbook first and both languages' flyers. A preview until
-// the pastoral review is done: it asks not to be indexed, and says why.
+// each language's workbook first and both languages' flyers, then the
+// companions that have been released (scripts/build-companions.js). A preview
+// until the pastoral review is done: it asks not to be indexed, and says why.
 const workbookPaths = [];
 {
   const files = kit.readFiles();
@@ -1215,6 +1217,9 @@ const workbookPaths = [];
             <p class="landing-fineprint">${esc(W.details({ pages: both[0].pages, paper: W.paper[kind], size: sizes }))}</p>
           </div>`;
     };
+    // The companions this page offers, as its own section: nothing at all
+    // until one is released (`reviewed` in scripts/build-companions.js).
+    const more = companions.pageSection(L.code, files, { details: W.details, size: W.size, paper: W.paper.print });
     const main = `      <section class="landing-hero">
         <p class="eyebrow">${esc(W.eyebrow)}</p>
         <h1>${esc(W.heading)}</h1>
@@ -1238,7 +1243,7 @@ ${share("flyer")}
 ${share("insert")}
         </div>
         <p class="landing-fineprint">${esc(W.groupsNote)}</p>
-      </section>
+      </section>${more}
       <section class="landing-section">
         <p class="section-kicker">${esc(W.aboutKicker)}</p>
         <h2>${esc(W.aboutHeading)}</h2>

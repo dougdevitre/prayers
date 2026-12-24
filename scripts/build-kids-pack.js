@@ -8,9 +8,10 @@
 //   CHROMIUM_PATH=/path/to/chrome npm run build:kids-pack
 //
 // scripts/kids-packs.js lists the packs. Each pack's words are in its own
-// file (scripts/kids-pack-lent.js, scripts/kids-pack-easter.js), the pictures
-// in scripts/kids-pack-art.js, and the song sheets come from kids/songs.json
-// through scripts/build-kids-sheets.js, so a song reads the same in both.
+// file (scripts/kids-pack-christmas.js, scripts/kids-pack-lent.js,
+// scripts/kids-pack-easter.js), the pictures in scripts/kids-pack-art.js, and
+// the song sheets come from kids/songs.json through
+// scripts/build-kids-sheets.js, so a song reads the same in both.
 // kids/packs/files.json records each pack's page count, size and a
 // fingerprint of its HTML, so tests/kids-pack.test.js can tell when a PDF is
 // out of date. Until a pack's text is reviewed (`reviewed` in its content
@@ -45,14 +46,51 @@ function stJoseph(y) {
   if (day >= palm) return plus(palm, -1);
   return day.getUTCDay() === 0 ? plus(day, 1) : day;
 }
-/** The day a pack's date rule names in year `y`: a number is days from Easter Sunday, "MM-DD" a fixed day, "st-joseph" stJoseph(y). */
+
+// ---- The days of the Christmas season, which begins in one year and ends in
+// the next. Each rule takes the year of the season's Christmas Day: the
+// season of 2026 runs into January 2027.
+const utc = (y, month, day) => new Date(Date.UTC(y, month - 1, day));
+/** The first Sunday on or after a day. */
+const sundayFrom = date => plus(date, (7 - date.getUTCDay()) % 7);
+/** The Holy Family: the Sunday from December 26 to 31, or December 30 when there is none because Christmas Day is itself a Sunday. */
+function holyFamily(y) {
+  const sunday = sundayFrom(utc(y, 12, 26));
+  return sunday.getUTCFullYear() === y ? sunday : utc(y, 12, 30);
+}
+/** The Epiphany where it is kept on a Sunday, as in the United States: the Sunday from January 2 to 8. Elsewhere it is January 6. */
+const epiphanySunday = y => sundayFrom(utc(y + 1, 1, 2));
+/** The Baptism of the Lord: the Sunday after January 6. Where the Epiphany is kept on a Sunday (`sundayEpiphany`) and that Sunday is January 7 or 8, it moves to the Monday after. */
+function baptism(y, sundayEpiphany = false) {
+  const epiphany = epiphanySunday(y);
+  return sundayEpiphany && epiphany.getUTCDate() > 6 ? plus(epiphany, 1) : sundayFrom(utc(y + 1, 1, 7));
+}
+
+// The days with a rule of their own, by the name a pack gives the rule.
+const RULES = {
+  "st-joseph": stJoseph,
+  "holy-family": holyFamily,
+  "epiphany-sunday": epiphanySunday,
+  "baptism": y => baptism(y),
+  "baptism-sunday-epiphany": y => baptism(y, true)
+};
+/** The day a pack's date rule names in year `y`: a number is days from Easter Sunday, "MM-DD" a fixed day, "MM-DD+1" that day in the year after `y`, and a name one of RULES. */
 function dateOf(rule, y) {
   if (typeof rule === "number") return plus(easter(y), rule);
-  if (rule === "st-joseph") return stJoseph(y);
-  const m = /^(\d\d)-(\d\d)$/.exec(rule);
+  if (Object.hasOwn(RULES, rule)) return RULES[rule](y);
+  const m = /^(\d\d)-(\d\d)(\+1)?$/.exec(rule);
   if (!m) throw new Error(`kids pack: no date rule ${rule}`);
-  return new Date(Date.UTC(y, m[1] - 1, +m[2]));
+  const date = utc(y + (m[3] ? 1 : 0), +m[1], +m[2]);
+  if (date.getUTCMonth() !== m[1] - 1 || date.getUTCDate() !== +m[2]) throw new Error(`kids pack: no such day ${rule}`);
+  return date;
 }
+// With the day of the week, for a pack of fixed dates (`weekdays` in its file): "Fri, Dec 25".
+const weekday = date => date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+/** The heading of a year's column in a pack's table of days: the year, or "2026–27" where the pack's days run on into the next year. */
+const yearHead = (pack, y) => pack.dates.some(([, rule]) => dateOf(rule, y).getUTCFullYear() > y) ? `${y}–${String(y + 1).slice(-2)}` : String(y);
+/** A pack's path as scripts/kids-pack-art.js draws it. Where the pack names the day of the first step (`firstDay`, a date rule), every step is labeled with its date. */
+const pathOf = pack => !pack.path.firstDay ? pack.path
+  : { ...pack.path, labels: Array.from({ length: pack.path.steps }, (_, i) => short(plus(dateOf(pack.path.firstDay, pack.years[0]), i))) };
 const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 // ---- Styles. The footer is drawn in the page's margin boxes, as on the
@@ -63,7 +101,8 @@ const sheetRules = sheets.CSS.replace(/^(\*|html|body)\{[^}]*\}$/gm, "").replace
 
 // ---- A day with a color of its own. A pack wears its season's colors, and a
 // lesson may name the color of its day where that differs (`color` in the
-// pack's file): Pentecost is red, at the end of a white and gold season. The
+// pack's file): Pentecost is red, at the end of a white and gold season, and
+// so are St. Stephen and the Holy Innocents in the middle of another. The
 // three pages of that song then take that color, and the title of its coloring
 // page is outlined in it. The red is the one the Holy Week songs wear. A pack
 // with no such lesson is laid out exactly as before.
@@ -169,7 +208,7 @@ ${pack.reviewed ? "" : `<p class="draft">${esc(pack.draft)}</p>`}</div></div>`);
   add(`<header class="top"><p class="kick">For the person leading</p><h2 class="big">Leading a session</h2></header>
 <div class="sec"><p>Each song has three pages: a <strong>lesson</strong> for you, the <strong>words and motions</strong>, and a <strong>coloring page</strong> to copy. Use one song or all ${COUNT[list.length] || list.length}. The times add up to half an hour; skip whatever doesn’t fit.</p></div>
 <div class="sec"><p class="lab">One session, 30 minutes</p><table><tbody>${pack.session.map(([t, h, d]) => `<tr><td style="white-space:nowrap">${t}</td><th scope="row">${esc(h)}</th><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>
-<div class="sec"><p class="lab">When to use each song</p><table><thead><tr><th scope="col">Day</th>${pack.years.map(y => `<th scope="col">${y}</th>`).join("")}</tr></thead><tbody>${pack.dates.map(([name, rule]) => `<tr><th scope="row">${esc(name)}</th>${pack.years.map(y => `<td>${short(dateOf(rule, y))}</td>`).join("")}</tr>`).join("")}</tbody></table>${pack.datesNote ? `<p class="need">${esc(pack.datesNote)}</p>` : ""}</div>
+<div class="sec"><p class="lab">When to use each song</p><table><thead><tr><th scope="col">Day</th>${pack.years.map(y => `<th scope="col">${yearHead(pack, y)}</th>`).join("")}</tr></thead><tbody>${pack.dates.map(([name, rule]) => `<tr><th scope="row">${esc(name)}</th>${pack.years.map(y => `<td>${(pack.weekdays ? weekday : short)(dateOf(rule, y))}</td>`).join("")}</tr>`).join("")}</tbody></table>${pack.datesNote ? `<p class="need">${esc(pack.datesNote)}</p>` : ""}</div>
 <div class="know"><p class="lab">Taking care of the children</p><ul>${pack.care.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`);
 
   for (const { l, g } of list) {
@@ -186,7 +225,7 @@ ${pack.reviewed ? "" : `<p class="draft">${esc(pack.draft)}</p>`}</div></div>`);
 
   add(`<header class="top"><p class="kick">For the children</p><h2 class="big">${esc(pack.path.title)}</h2></header>
 <p>${esc(pack.path.text)}</p>
-<div class="key">${pack.path.key.map(k => `<span>${esc(k)}</span>`).join("")}</div>${pathSvg(pack.path)}<p class="name" style="margin-top:auto">Name:</p>`);
+<div class="key">${pack.path.key.map(k => `<span>${esc(k)}</span>`).join("")}</div>${pathSvg(pathOf(pack))}<p class="name" style="margin-top:auto">Name:</p>`);
 
   for (const t of pack.letters) add(`<header class="top"><p class="kick">${esc(t.kicker)}</p><h2 class="big">${esc(t.title || pack.title)}</h2></header>
 <div class="letter"><p class="hello">${esc(t.hello)}</p>${t.body.map(p => `<p>${esc(p)}</p>`).join("")}
@@ -240,6 +279,6 @@ async function build() {
   } finally { await browser.close(); }
 }
 
-module.exports = { packs, buildHtml, lessonColors, DAY_COLOR, fingerprint, readFiles, easter, stJoseph, dateOf, DIR };
+module.exports = { packs, buildHtml, lessonColors, DAY_COLOR, fingerprint, readFiles, easter, stJoseph, holyFamily, epiphanySunday, baptism, dateOf, yearHead, pathOf, DIR };
 
 if (require.main === module) build().catch(e => { console.error(e); process.exit(1); });

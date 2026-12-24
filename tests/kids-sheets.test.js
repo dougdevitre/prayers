@@ -98,7 +98,8 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
   });
   await test("every PDF, the season packs too, draws with the embedded type alone", async () => {
     const all = [...files.map(f => path.join(kit.DIR, f.file)), ...pack.readFiles().map(f => path.join(pack.DIR, f.file))];
-    assert.strictEqual(all.length, 70);
+    // 68 sheets and the three season packs.
+    assert.strictEqual(all.length, 71);
     for (const file of all) {
       const fonts = await fontsIn(file);
       assert.ok(fonts.length > 0, file);
@@ -203,6 +204,28 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
       // The disc is far darker than the header's tint, in color and in gray alike.
       assert.ok(contrast(kit.ICON_DISC, kit.colors(g).soft) >= 7, g.slug);
     }
+  });
+  await test("the leader's sheet shows each song's icon on the same dark disc, by a rule of its own page", () => {
+    const icons = JSON.parse(read("kids/card-icons.json"));
+    const disc = `.icon svg{background:${kit.ICON_DISC};border-radius:50%}`;
+    const leaders = of("sheet");
+    assert.strictEqual(leaders.length, 33);
+    // The disc fills the icon's own box, which keeps its size, so nothing else on the sheet moves.
+    assert.ok(kit.CSS.includes(".icon{width:92px;height:92px;flex:none}") && kit.CSS.includes(".icon svg{width:100%;height:100%;display:block}"));
+    for (const g of songs) {
+      const html = leaders.find(s => s.slug === g.slug).html;
+      const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
+      assert.ok(icons[g.icon], `${g.slug}: no icon`);
+      assert.ok(style.includes(disc), `${g.slug}: the icon has no disc`);
+      // The disc is the one rule the page adds after the CSS it shares with the season packs, so no later rule undoes it.
+      assert.ok(style.includes(kit.CSS), `${g.slug}: the shared CSS is not in the page`);
+      assert.strictEqual(style.slice(style.indexOf(kit.CSS) + kit.CSS.length).trim(), disc, `${g.slug}: what the page adds to the shared CSS`);
+      assert.ok(html.includes(`<div class="icon" aria-hidden="true">${icons[g.icon]}</div>`), `${g.slug}: the icon is not in the header`);
+      // The disc is far darker than the header's tint, in color and in gray alike.
+      assert.ok(contrast(kit.ICON_DISC, kit.colors(g).soft) >= 7, g.slug);
+    }
+    // A season pack nests the shared CSS under its own page and gives the song sheets it prints the same disc there.
+    for (const p of pack.packs) assert.ok(pack.buildHtml(p).html.includes(`.sheet .icon svg{background:${kit.ICON_DISC};border-radius:50%}`), `${p.file}: its song sheets have no disc`);
   });
   await test("the planner lists all 33 songs in church-year order, with what the data holds and no more", () => {
     const html = of("planner")[0].html;

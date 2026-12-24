@@ -169,14 +169,21 @@ const doc = (title, css, body, style = "") => `<!doctype html><html lang="en"><h
 <body${style ? ` style="${style}"` : ""}>
 ${body}</body></html>`;
 
-function html(g, icons) {
-  return doc(`${g.title}: words and motions`, pageCss("Kids Songs · The Church Year") + CSS, sheetBody(g, icons), VARS(colors(g)));
-}
-
 // The song's icon is drawn in pale colors for a dark card, so in print it
-// sits on a dark disc: the same one as on the choir book's cover and in the
-// season packs. On the pale tint alone it all but disappears.
+// sits on a dark disc: the same one on the leader's sheet, the choir edition,
+// the choir book's cover and in the season packs. On the pale tint alone it
+// all but disappears.
 const ICON_DISC = "#132a3a";
+// The leader's sheet takes the disc as a rule of its own page, not in CSS. A
+// season pack nests CSS under its page and gives the song sheets it prints
+// the disc there (scripts/build-kids-pack.js), so a rule here leaves the
+// packs as they are. The icon's box keeps its size: nothing else moves.
+const SHEET_ICON_CSS = `.icon svg{background:${ICON_DISC};border-radius:50%}
+`;
+
+function html(g, icons) {
+  return doc(`${g.title}: words and motions`, pageCss("Kids Songs · The Church Year") + CSS + SHEET_ICON_CSS, sheetBody(g, icons), VARS(colors(g)));
+}
 
 // ---- The choir edition: the words a singer needs, large, and nothing else.
 // No motions, no lesson cards and no narrator (the video's own voice). What

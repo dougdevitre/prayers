@@ -1,5 +1,6 @@
 // The printed song sheets as published in kids/sheets/ (scripts/build-kids-sheets.js):
-// a leader's sheet and a choir edition for each song, and the song planner.
+// a leader's sheet and a choir edition for each song, the song planner, and
+// the choir book that gathers every choir edition into one file.
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -54,11 +55,13 @@ const FINISH_NAMES_ONLY = ["holy-saturday", "all-saints"];
     assert.deepStrictEqual(of("sheet").map(s => s.file), songs.map(g => `${g.slug}.pdf`));
     assert.deepStrictEqual(of("choir").map(s => s.file), songs.map(g => `choir/${g.slug}.pdf`));
     assert.deepStrictEqual(of("planner").map(s => s.file), [kit.PLANNER_FILE]);
-    assert.deepStrictEqual(files.map(f => f.file), sources.map(s => s.file), REBUILD);
+    assert.deepStrictEqual(files.map(f => f.file), [...sources.map(s => s.file), kit.BOOK_FILE], REBUILD);
   });
   await test("every PDF is current with the words, the layout and the type it was printed from", () => {
     const stale = sources.filter(s => (entry(s.file) || {}).source !== kit.fingerprint(s.html)).map(s => s.file);
     assert.deepStrictEqual(stale, [], REBUILD);
+    // The choir book is printed from the choir sheets as they were fitted: their words, type sizes and pages.
+    assert.strictEqual(entry(kit.BOOK_FILE).source, kit.bookSource(files).source, `${kit.BOOK_FILE}: ${REBUILD}`);
   });
   await test("every PDF has the recorded size and page count, and no other PDF sits beside them", async () => {
     for (const f of files) {
@@ -70,14 +73,17 @@ const FINISH_NAMES_ONLY = ["holy-saturday", "all-saints"];
     assert.deepStrictEqual(onDisk, files.map(f => f.file).sort());
   });
   await test("the type is never smaller than each kind allows, and nothing runs past two pages", () => {
-    for (const f of files) {
+    const choirPages = files.filter(f => f.kind === "choir").reduce((n, f) => n + f.pages, 0);
+    assert.strictEqual(entry(kit.BOOK_FILE).pages, kit.BOOK_FRONT + choirPages, "the choir book is its cover, its contents and the choir sheets");
+    for (const f of files.filter(x => x.kind !== "book")) {
       assert.ok(f.pages >= 1 && f.pages <= 2, `${f.file}: ${f.pages} pages`);
       if (f.kind === "sheet") assert.ok(f.type >= 9.5, `${f.file}: ${f.type}pt`);
       if (f.kind === "choir") assert.ok(f.type >= 12, `${f.file}: ${f.type}pt`);
     }
   });
   await test("every sheet is set in the embedded type under its own names, never a bare Sans or Serif", () => {
-    for (const s of [...sources, { file: "the season pack", html: pack.buildHtml().html }]) {
+    const book = kit.bookSource(files);
+    for (const s of [...sources, { file: `${kit.BOOK_FILE}, cover and contents`, html: book.front }, { file: `${kit.BOOK_FILE}, a song`, html: book.songs[0].html }, ...pack.packs.map(p => ({ file: `the season pack ${p.file}`, html: pack.buildHtml(p).html }))]) {
       const families = [...s.html.matchAll(/font-family:\s*([^;}]+)/g)].map(m => m[1].trim());
       assert.ok(families.length > 5, s.file);
       for (const f of families) assert.ok(/^"Sheet (Sans|Serif)"(,(sans-serif|serif))?$/.test(f), `${s.file}: font-family:${f}`);
@@ -85,9 +91,9 @@ const FINISH_NAMES_ONLY = ["holy-saturday", "all-saints"];
       assert.ok(!/font:[^;}]*\b(Helvetica|Arial)\b/.test(s.html), `${s.file}: a system font`);
     }
   });
-  await test("every PDF, the season pack too, draws with the embedded type alone", async () => {
+  await test("every PDF, the season packs too, draws with the embedded type alone", async () => {
     const all = [...files.map(f => path.join(kit.DIR, f.file)), ...pack.readFiles().map(f => path.join(pack.DIR, f.file))];
-    assert.strictEqual(all.length, 68);
+    assert.strictEqual(all.length, 70);
     for (const file of all) {
       const fonts = await fontsIn(file);
       assert.ok(fonts.length > 0, file);
@@ -201,7 +207,56 @@ const FINISH_NAMES_ONLY = ["holy-saturday", "all-saints"];
     assert.strictEqual((html.match(/<small>2027: /g) || []).length, 11);
     assert.ok(html.includes("<small>2027: February 10</small>") && html.includes("Dates marked 2027"));
   });
-  await test("each song page links both editions, and the grown-ups page links the planner", () => {
+  await test("the choir book has all 33 songs in church-year order, each as its own choir sheet prints it", () => {
+    const book = kit.bookSource(files);
+    assert.deepStrictEqual(book.songs.map(s => s.slug), songs.map(g => g.slug));
+    assert.strictEqual(book.songs.length, 33);
+    const body = html => html.slice(html.indexOf("<body"));
+    for (const s of book.songs) {
+      const sheet = entry(`choir/${s.slug}.pdf`);
+      // The same words and layout as the single sheet, at the size that sheet was fitted to.
+      assert.strictEqual(body(s.html), body(of("choir").find(c => c.slug === s.slug).html), s.slug);
+      assert.deepStrictEqual([s.type, s.pages], [sheet.type, sheet.pages], s.slug);
+      assert.ok(s.html.includes(`:root{--fs:${sheet.type}pt}`) && sheet.type >= 12, s.slug);
+      // One run of page numbers: the footer counts on from the page the song starts on.
+      assert.ok(s.html.includes(`html{counter-reset:page ${s.start - 1}}`) && s.html.includes(`"Page " counter(page) " of ${book.total}"`), s.slug);
+    }
+    // The cover, the contents, then song after song with no page between.
+    assert.strictEqual(book.songs[0].start, kit.BOOK_FRONT + 1);
+    book.songs.forEach((s, i) => assert.strictEqual(s.start + s.pages, i + 1 < book.songs.length ? book.songs[i + 1].start : book.total + 1, s.slug));
+    // The contents page: number, title, day and page for every song, in order.
+    const rows = [...book.front.matchAll(/<tr data-song="([^"]+)" data-page="(\d+)">(.*?)<\/tr>/g)];
+    assert.deepStrictEqual(rows.map(r => r[1]), songs.map(g => g.slug));
+    rows.forEach((r, i) => {
+      const g = songs[i];
+      assert.strictEqual(r[3], `<td class="n">${g.n}</td><td class="title">${esc(g.title)}</td><td class="when">${esc(g.date)}</td><td class="pg">${book.songs[i].start}</td>`, g.slug);
+      assert.strictEqual(Number(r[2]), book.songs[i].start, g.slug);
+    });
+    assert.ok(!/\b(key of|tempo|bpm|vocal range)\b/i.test(body(book.front)) && !body(book.front).includes("—"));
+  });
+  await test("in the choir book as printed, every song starts on the page its contents page gives, and has a bookmark there", async () => {
+    const book = kit.bookSource(files);
+    const pdf = await PDFDocument.load(fs.readFileSync(path.join(kit.DIR, kit.BOOK_FILE)));
+    assert.strictEqual(pdf.getPageCount(), book.total);
+    // Read from the pages themselves: the contents page's own numbers, each song's heading and each footer.
+    const texts = kit.pageTexts(pdf);
+    assert.deepStrictEqual(kit.bookFaults(texts, book), [], REBUILD);
+    const flat = t => t.replace(/[\s·]+/g, "").toLowerCase();
+    assert.ok(flat(texts[0]).includes("choirbook") && !/page\d+of\d+/.test(flat(texts[0])), "the cover is page 1, and carries no page number");
+    assert.ok(flat(texts[kit.BOOK_FRONT - 1]).includes(flat(`Page ${kit.BOOK_FRONT} of ${book.total}`)));
+    for (const s of book.songs) {
+      const g = songs.find(x => x.slug === s.slug);
+      assert.ok(flat(texts[s.start - 1]).includes(flat(`Choir edition Song ${g.n} ${g.season} ${g.date} ${g.title}`)), `${s.slug}: page ${s.start}`);
+      // A song's second page carries on its words, and no other song's heading.
+      for (let p = s.start + 1; p < s.start + s.pages; p++) assert.ok(!flat(texts[p - 1]).includes("choiredition"), `${s.slug}: page ${p}`);
+    }
+    // The check itself notices a book whose pages have moved.
+    const moved = [...texts.slice(0, kit.BOOK_FRONT), texts[kit.BOOK_FRONT + 1], texts[kit.BOOK_FRONT], ...texts.slice(kit.BOOK_FRONT + 2)];
+    assert.ok(kit.bookFaults(moved, book).length > 0 && kit.bookFaults(texts.slice(0, -1), book).length > 0);
+    // Bookmarks: the contents page, then one for each song, on its first page.
+    assert.deepStrictEqual(kit.outlineOf(pdf), [{ title: "Contents", page: kit.BOOK_FRONT }, ...book.songs.map((s, i) => ({ title: `${songs[i].n}. ${songs[i].title}`, page: s.start }))]);
+  });
+  await test("each song page links both editions, and the grown-ups page links the planner and the choir book", () => {
     for (const g of songs) {
       const page = read(`kids/songs/${g.slug}.html`);
       // The two files share a name, so the choir edition is saved under one of its own.
@@ -209,7 +264,9 @@ const FINISH_NAMES_ONLY = ["holy-saturday", "all-saints"];
     }
     const grown = read("kids/for-grown-ups.html");
     assert.ok(grown.includes(`href="/kids/sheets/${kit.PLANNER_FILE}" download`), "run npm run build:seo");
-    assert.ok(grown.includes("For music directors and choirs"));
+    assert.ok(grown.includes(`href="/kids/sheets/${kit.BOOK_FILE}" download`), "run npm run build:seo");
+    const section = grown.slice(grown.indexOf("For music directors and choirs")).split("</section>")[0];
+    assert.ok(section.includes(kit.PLANNER_FILE) && section.includes(kit.BOOK_FILE), "both are offered under For music directors and choirs");
   });
   if (failed) { console.error(`${failed} failed`); process.exit(1); }
 })();

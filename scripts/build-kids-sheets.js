@@ -1,4 +1,4 @@
-// Printed song sheets for the kids' area, three kinds, all under kids/sheets/:
+// Printed song sheets for the kids' area, four kinds, all under kids/sheets/:
 //
 //   <slug>.pdf          the leader's sheet: words with each motion beside its
 //                       line, the lesson and "try this". One Letter page where
@@ -12,6 +12,10 @@
 //                       time it comes back.
 //   Song-Planner.pdf    all 33 songs on two landscape pages for whoever plans
 //                       the music: number, title, day, tune, length, lesson.
+//   Choir-Book.pdf      every choir sheet in one file, in church-year order: a
+//                       cover, a contents page, then each song on a new page
+//                       at the type size of its own sheet, with one run of
+//                       page numbers and a bookmark for every song.
 //
 // Drawn in Stand's type (Source Serif 4, Source Sans 3), which is embedded
 // under the names "Sheet Sans" and "Sheet Serif": a family called plain
@@ -359,12 +363,265 @@ ${r.songs.map(row).join("\n")}</tbody>`).join("\n")}</table>
   return doc("Kids Songs: song planner", pageCss("Kids Songs · Song planner", { size: "11in 8.5in", margin: ".5in .55in .65in" }) + PLANNER_CSS, body);
 }
 
-// ---- What is built, and from what.
+// ---- Shared by everything below.
 const DIR = path.join(ROOT, "kids", "sheets");
 const FILES_JSON = path.join(DIR, "files.json");
 const readJson = f => JSON.parse(fs.readFileSync(path.join(ROOT, "kids", f), "utf8"));
+const fingerprint = html => crypto.createHash("sha256").update(html).digest("hex");
+const down = (from, to, step) => Array.from({ length: Math.round((from - to) / step) + 1 }, (_, i) => Math.round((from - i * step) * 100) / 100);
 
-/** Every PDF this script writes, with the HTML it is printed from. */
+// ---- The choir book: every choir sheet in one file, for a choir folder.
+// Each song is printed again from the same words and layout as its own sheet,
+// at the type size that sheet was fitted to, so a song reads the same in the
+// book as on its single sheet. Only the footer differs: the book's pages are
+// numbered in one run. The cover and contents are printed as one document, the
+// songs one by one, and the pages are then joined and given bookmarks.
+const BOOK_FILE = "Choir-Book.pdf";
+const BOOK_FRONT = 2; // the cover and the contents page
+const bookPageCss = (first, total) => `@page{size:Letter;margin:.45in .6in .7in;
+@bottom-left{content:"Kids Songs · Choir book";${FOOT}}@bottom-center{content:"${SITE}/kids";${FOOT}}
+@bottom-right{content:"Page " counter(page) " of ${total}";${FOOT}}}
+html{counter-reset:page ${first - 1}}`;
+
+const BOOK_CSS = `
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:var(--fs,11pt)}
+body{font-family:"Sheet Sans",sans-serif;color:#111;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page:first{@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}
+.cover{height:9.6in;display:flex;flex-direction:column;break-after:page;--band:#24506a;--ink:#24506a;--soft:#e6eef3}
+.cover .head{border-radius:18pt;background:var(--soft);border-left:12pt solid var(--band);padding:30pt 30pt 32pt 32pt}
+.kicker{font-weight:700;font-size:10pt;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.cover h1{font-family:"Sheet Serif",serif;font-weight:600;font-size:60pt;line-height:1;letter-spacing:-.015em;margin:10pt 0 14pt;color:#132a3a}
+.cover .lead{font-family:"Sheet Serif",serif;font-style:italic;font-size:17pt;line-height:1.3;color:#333;max-width:26em}
+.tiles{display:grid;grid-template-columns:repeat(11,1fr);gap:9pt;margin:auto 0}
+.tile{aspect-ratio:1;border-radius:50%;background:#132a3a;padding:5pt}
+.tile svg{width:100%;height:100%;display:block}
+.inside{display:grid;grid-template-columns:repeat(3,1fr);gap:12pt}
+.inside div{border:1.5px solid #c9c2b3;border-radius:12pt;padding:12pt 14pt}
+.inside b{display:block;font-size:8.5pt;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:4pt}
+.inside p{font-family:"Sheet Serif",serif;font-size:13pt;line-height:1.36}
+.cover .more{margin-top:auto;border-top:3px solid #111;padding-top:9pt;font-size:11.5pt;line-height:1.35}
+.top{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:end;border-bottom:3px solid #111;padding-bottom:7px;margin-bottom:2px}
+.top h1{font-family:"Sheet Serif",serif;font-weight:600;font-size:2.4rem;line-height:1.05;letter-spacing:-.01em}
+.how{font-size:.98rem;line-height:1.3}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:baseline;line-height:1.2;padding:.11rem .7rem .11rem 0;border-bottom:1px solid #8a8a8a}
+thead th{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid #111;padding-top:.5rem}
+tr.season th{background:var(--soft);border-left:9px solid var(--band);border-top:1.5px solid #111;border-bottom:1.5px solid #111;
+  padding:.1rem .6rem;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+td.n{font-weight:700;text-align:right;padding-right:.8rem;width:2.4em}
+td.title{font-family:"Sheet Serif",serif;font-weight:600;font-size:1.08rem}
+td.when{width:42%}
+td.pg,th.pg{text-align:right;padding-right:.3rem;width:3.4em;font-weight:700;font-variant-numeric:tabular-nums}
+`;
+
+/**
+ * Where each song starts in the book: the cover is page 1, the contents page
+ * 2, and each song takes as many pages as its own choir sheet does (`files`
+ * is the list files.json holds, or the one a build has just made).
+ */
+function bookPlan(files) {
+  const { songs } = readJson("songs.json");
+  let page = BOOK_FRONT + 1;
+  const plan = songs.map(g => {
+    const f = files.find(x => x.kind === "choir" && x.slug === g.slug);
+    if (!f) throw new Error(`choir book: no choir sheet is recorded for ${g.slug}`);
+    const at = { slug: g.slug, start: page, pages: f.pages, type: f.type };
+    page += f.pages;
+    return at;
+  });
+  return { songs: plan, total: page - 1 };
+}
+
+function bookFrontHtml(plan) {
+  const { songs } = readJson("songs.json");
+  const icons = readJson("card-icons.json");
+  const { runs } = require("./build-kids-pages.js");
+  const start = Object.fromEntries(plan.songs.map(s => [s.slug, s.start]));
+  const row = g => `<tr data-song="${esc(g.slug)}" data-page="${start[g.slug]}"><td class="n">${g.n}</td><td class="title">${esc(g.title)}</td><td class="when">${esc(g.date)}</td><td class="pg">${start[g.slug]}</td></tr>`;
+  const body = `<section class="cover"><header class="head"><p class="kicker">Kids Songs · The Church Year</p><h1>Choir book</h1>
+<p class="lead">All ${songs.length} songs of the church year in one book: the words only, in large type, for singers.</p></header>
+<div class="tiles" aria-hidden="true">${songs.map(g => `<div class="tile" style="${VARS(colors(g))}">${icons[g.icon] || ""}</div>`).join("")}</div>
+<div class="inside"><div><b>In order</b><p>The songs follow the church year: one song for any time of year, then Advent onward. Each song starts on a new page.</p></div>
+<div><b>For singers</b><p>Each page shows who sings each line. Every chorus is written out in full each time it comes back.</p></div>
+<div><b>Find a song</b><p>The contents page lists each song with its day and its page. The page numbers run through the whole book.</p></div></div>
+<p class="more">To watch a song, or to print its leader’s sheet with a motion beside each line, open <strong>${SITE}/kids/songs</strong>.</p></section>
+<header class="top"><div><p class="kicker">Kids Songs · Choir book</p><h1>Contents</h1></div>
+<p class="how">The songs are in church-year order. Each one starts on the page shown here.</p></header>
+<table><thead><tr><th scope="col"></th><th scope="col">Song</th><th scope="col">Day</th><th scope="col" class="pg">Page</th></tr></thead>
+${runs(songs).map(r => `<tbody style="${VARS(colors(r))}"><tr class="season"><th scope="rowgroup" colspan="4">${esc(r.label)}</th></tr>
+${r.songs.map(row).join("\n")}</tbody>`).join("\n")}</table>`;
+  return doc("Kids Songs: choir book", bookPageCss(1, plan.total) + BOOK_CSS, body);
+}
+
+/** One song as the book prints it: its choir sheet, at that sheet's type size, under the book's footer. */
+function bookSongHtml(g, icons, at, total) {
+  return doc(`${g.title}: choir book`, bookPageCss(at.start, total) + CHOIR_CSS + `:root{--fs:${at.type}pt}`, choirBody(g, icons), VARS(colors(g)));
+}
+
+/**
+ * The choir book as it is built from `files`: the HTML of its front pages and
+ * of each song, where each song starts, and one fingerprint of all of it.
+ */
+function bookSource(files) {
+  const { songs } = readJson("songs.json");
+  const icons = readJson("card-icons.json");
+  const plan = bookPlan(files);
+  const front = bookFrontHtml(plan);
+  const parts = plan.songs.map((at, i) => ({ ...at, n: songs[i].n, title: songs[i].title, html: bookSongHtml(songs[i], icons, at, plan.total) }));
+  return { kind: "book", slug: "choir-book", file: BOOK_FILE, front, songs: parts, total: plan.total, source: fingerprint([front, ...parts.map(p => p.html)].join("\n")) };
+}
+
+// ---- Reading a printed page back, to check the book against its contents.
+// The text of each page of a PDF made here, in the order it was drawn and
+// with the spaces taken out (words are placed, not spaced). Enough for these
+// files: each font's own table from glyph to letter, and the text operators.
+function pageTexts(pdf) {
+  const { PDFName, PDFDict, PDFArray, PDFRawStream, PDFContentStream, decodePDFRawStream } = require("pdf-lib");
+  const bytesOf = s => s instanceof PDFRawStream ? decodePDFRawStream(s).decode() : s instanceof PDFContentStream ? s.getUnencodedContents() : new Uint8Array();
+  const latin = b => Buffer.from(b).toString("latin1");
+  const utf16 = hex => { let out = ""; for (let i = 0; i + 4 <= hex.length; i += 4) out += String.fromCharCode(parseInt(hex.slice(i, i + 4), 16)); return out; };
+  const maps = new Map();
+  const mapOf = fontDict => {
+    if (maps.has(fontDict)) return maps.get(fontDict);
+    const map = new Map();
+    const cmap = fontDict.lookup(PDFName.of("ToUnicode"));
+    const text = cmap ? latin(bytesOf(cmap)) : "";
+    for (const [, block] of text.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) for (const [, from, to] of block.matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>/gi)) map.set(parseInt(from, 16), utf16(to));
+    for (const [, block] of text.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) {
+      for (const [, lo, hi, to] of block.matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*<([0-9a-f]+)>/gi)) {
+        for (let c = parseInt(lo, 16); c <= parseInt(hi, 16); c++) map.set(c, String.fromCharCode(parseInt(to, 16) + c - parseInt(lo, 16)));
+      }
+      for (const [, lo, list] of block.matchAll(/<([0-9a-f]+)>\s*<[0-9a-f]+>\s*\[([^\]]*)\]/gi)) [...list.matchAll(/<([0-9a-f]+)>/gi)].forEach((m, i) => map.set(parseInt(lo, 16) + i, utf16(m[1])));
+    }
+    maps.set(fontDict, map);
+    return map;
+  };
+  // Text drawn by a page, and by the forms it draws (a page here is one form or a few).
+  const read = (content, resources, depth = 0) => {
+    const fonts = resources && resources.lookup(PDFName.of("Font"));
+    const forms = resources && resources.lookup(PDFName.of("XObject"));
+    let map = new Map(), out = "";
+    for (const m of content.matchAll(/\/(\S+)\s+[\d.]+\s+Tf|<([0-9a-f\s]*)>\s*Tj|\[((?:[^\]\\]|\\.)*)\]\s*TJ|\/(\S+)\s+Do/gi)) {
+      if (m[1] !== undefined) map = fonts instanceof PDFDict && fonts.lookup(PDFName.of(m[1])) instanceof PDFDict ? mapOf(fonts.lookup(PDFName.of(m[1]))) : new Map();
+      else if (m[4] !== undefined) {
+        const form = forms instanceof PDFDict ? forms.lookup(PDFName.of(m[4])) : null;
+        if (form && form.dict && form.dict.lookup(PDFName.of("Subtype")) === PDFName.of("Form") && depth < 6) out += read(latin(bytesOf(form)), form.dict.lookup(PDFName.of("Resources")) || resources, depth + 1);
+      } else {
+        const hex = m[2] !== undefined ? m[2] : [...m[3].matchAll(/<([0-9a-f\s]*)>/gi)].map(x => x[1]).join("");
+        const clean = hex.replace(/\s/g, "");
+        for (let i = 0; i + 4 <= clean.length; i += 4) out += map.get(parseInt(clean.slice(i, i + 4), 16)) || "";
+      }
+    }
+    return out;
+  };
+  return pdf.getPages().map(page => {
+    const contents = page.node.Contents();
+    const streams = contents instanceof PDFArray ? contents.asArray().map(r => pdf.context.lookup(r)) : contents ? [contents] : [];
+    return read(streams.map(s => latin(bytesOf(s))).join("\n"), page.node.Resources()).replace(/\s+/g, "");
+  });
+}
+// Letters only as far as spacing and case go, and without the kicker's dots, which are drawn apart from its words.
+const squash = s => String(s).replace(/[\s·]+/g, "").toLowerCase();
+
+/**
+ * What is wrong with a choir book, [] when nothing is: every song must start
+ * on the page the contents page gives it, read from the pages themselves.
+ */
+function bookFaults(texts, book) {
+  const faults = [];
+  const { songs } = readJson("songs.json");
+  const low = texts.map(squash);
+  if (low.length !== book.total) faults.push(`${low.length} pages, not ${book.total}`);
+  const contents = low[BOOK_FRONT - 1] || "";
+  if (!contents.includes("contents")) faults.push(`page ${BOOK_FRONT} is not the contents page`);
+  book.songs.forEach((at, i) => {
+    const g = songs[i];
+    const head = squash(`Choir edition Song ${g.n} ${g.season}`), title = squash(g.title);
+    if (!contents.includes(squash(`${g.n}${g.title}${g.date}${at.start}`))) faults.push(`the contents page does not give ${g.slug} page ${at.start}`);
+    const found = low.findIndex((t, p) => p >= BOOK_FRONT && t.includes(head) && t.includes(title)) + 1;
+    if (found !== at.start) faults.push(`${g.slug} starts on page ${found || "none"}, and the contents page says ${at.start}`);
+    for (let p = at.start; p < at.start + at.pages; p++) if (!(low[p - 1] || "").includes(squash(`Page ${p} of ${book.total}`))) faults.push(`page ${p} is not numbered "Page ${p} of ${book.total}"`);
+  });
+  return faults;
+}
+
+/** Bookmarks, one a line: `items` are { title, page } with page counted from 1. */
+function addOutline(pdf, items) {
+  const { PDFName, PDFHexString } = require("pdf-lib");
+  const ctx = pdf.context;
+  const pages = pdf.getPages();
+  const root = ctx.nextRef();
+  const refs = items.map(() => ctx.nextRef());
+  items.forEach((it, i) => {
+    const d = ctx.obj({ Parent: root, Dest: [pages[it.page - 1].ref, "Fit"] });
+    d.set(PDFName.of("Title"), PDFHexString.fromText(it.title));
+    if (i > 0) d.set(PDFName.of("Prev"), refs[i - 1]);
+    if (i < items.length - 1) d.set(PDFName.of("Next"), refs[i + 1]);
+    ctx.assign(refs[i], d);
+  });
+  ctx.assign(root, ctx.obj({ Type: "Outlines", First: refs[0], Last: refs[refs.length - 1], Count: items.length }));
+  pdf.catalog.set(PDFName.of("Outlines"), root);
+  pdf.catalog.set(PDFName.of("PageMode"), PDFName.of("UseOutlines"));
+}
+
+/** The bookmarks of a PDF as [{ title, page }], page counted from 1. */
+function outlineOf(pdf) {
+  const { PDFName, PDFDict } = require("pdf-lib");
+  const refs = pdf.getPages().map(p => p.ref);
+  const out = [];
+  const root = pdf.catalog.lookup(PDFName.of("Outlines"));
+  for (let item = root instanceof PDFDict ? root.lookup(PDFName.of("First")) : null; item instanceof PDFDict; item = item.lookup(PDFName.of("Next"))) {
+    out.push({ title: item.lookup(PDFName.of("Title")).decodeText(), page: refs.indexOf(item.lookup(PDFName.of("Dest")).get(0)) + 1 });
+  }
+  return out;
+}
+const bookmarks = book => [{ title: "Contents", page: BOOK_FRONT }, ...book.songs.map(s => ({ title: `${s.n}. ${s.title}`, page: s.start }))];
+
+/** Prints the choir book from the choir sheets a build has just fitted. */
+async function buildBook(page, files) {
+  const { PDFDocument } = require("pdf-lib");
+  const book = bookSource(files);
+  const out = await PDFDocument.create();
+  const add = async bytes => {
+    const src = await PDFDocument.load(bytes);
+    for (const p of await out.copyPages(src, src.getPageIndices())) out.addPage(p);
+    return src.getPageCount();
+  };
+  const print = async html => {
+    await page.setContent(html, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+  };
+  // The contents page steps its type down until the cover and it make two pages.
+  await print(book.front);
+  let type = null;
+  for (const size of down(12.5, 9, 0.25)) {
+    await page.evaluate(v => document.documentElement.style.setProperty("--fs", `${v}pt`), size);
+    const bytes = await page.pdf({ printBackground: true, preferCSSPageSize: true });
+    if ((await PDFDocument.load(bytes)).getPageCount() !== BOOK_FRONT) continue;
+    await add(bytes);
+    type = size;
+    break;
+  }
+  if (type === null) throw new Error(`${BOOK_FILE}: the cover and contents do not fit ${BOOK_FRONT} pages at any type size`);
+  for (const s of book.songs) {
+    await print(s.html);
+    const count = await add(await page.pdf({ printBackground: true, preferCSSPageSize: true }));
+    if (count !== s.pages) throw new Error(`${BOOK_FILE}: ${s.slug} takes ${count} pages in the book and ${s.pages} as its own sheet`);
+  }
+  out.setTitle("Kids Songs: choir book");
+  out.setLanguage("en");
+  addOutline(out, bookmarks(book));
+  const bytes = await out.save();
+  const faults = bookFaults(pageTexts(await PDFDocument.load(bytes)), book);
+  if (faults.length) throw new Error(`${BOOK_FILE}: ${faults.join("; ")}`);
+  fs.writeFileSync(path.join(DIR, BOOK_FILE), bytes);
+  return { file: BOOK_FILE, kind: "book", slug: book.slug, pages: book.total, type, bytes: bytes.length, source: book.source };
+}
+
+// ---- What is built, and from what.
+
+/** Every PDF printed straight from one HTML document, with that HTML. The choir book is made from these: see bookSource. */
 function sources() {
   const { songs } = readJson("songs.json");
   const icons = readJson("card-icons.json");
@@ -374,7 +631,6 @@ function sources() {
     { kind: "planner", slug: "song-planner", file: PLANNER_FILE, html: plannerHtml(songs) }
   ];
 }
-const fingerprint = html => crypto.createHash("sha256").update(html).digest("hex");
 const readFiles = () => fs.existsSync(FILES_JSON) ? JSON.parse(fs.readFileSync(FILES_JSON, "utf8")).files : [];
 
 // The type sizes each kind may use, largest first, and the pages it may take.
@@ -383,7 +639,6 @@ const readFiles = () => fs.existsSync(FILES_JSON) ? JSON.parse(fs.readFileSync(F
 // the one that breaks the fewest sung lines in two (`fewestWraps`), the
 // largest of those. Failing that it steps down as far as 12pt to stay on one
 // page, and a song too long even for that takes two pages, never below 12pt.
-const down = (from, to, step) => Array.from({ length: Math.round((from - to) / step) + 1 }, (_, i) => Math.round((from - i * step) * 100) / 100);
 const FIT = {
   sheet: [{ pages: 1, sizes: down(12.5, 9.5, 0.25) }, { pages: 2, sizes: [11] }],
   choir: [{ pages: 1, sizes: down(16, 14, 0.5), fewestWraps: true }, { pages: 1, sizes: down(13.5, 12, 0.5) },
@@ -425,14 +680,15 @@ async function build() {
       fs.writeFileSync(out, done.bytes);
       files.push({ file: s.file, kind: s.kind, slug: s.slug, pages: done.pages, type: done.type, bytes: done.bytes.length, source: fingerprint(s.html) });
     }
+    files.push(await buildBook(page, files));
   } finally { await browser.close(); }
   fs.writeFileSync(FILES_JSON, JSON.stringify({ files }, null, 2) + "\n");
-  for (const kind of ["sheet", "choir", "planner"]) {
+  for (const kind of ["sheet", "choir", "planner", "book"]) {
     const list = files.filter(f => f.kind === kind);
     console.log(`${kind}: ${list.length} PDF${list.length === 1 ? "" : "s"} (${list.map(f => `${f.slug}:${f.type}pt${f.pages > 1 ? `/${f.pages}pp` : ""}`).join(" ")})`);
   }
 }
 
-module.exports = { CSS, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, pageCss, PLANNER_FILE, PLANNER_YEAR, esc, colors, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles };
+module.exports = { CSS, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, pageCss, PLANNER_FILE, PLANNER_YEAR, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, outlineOf, pageTexts, esc, colors, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles };
 
 if (require.main === module) build().catch(e => { console.error(e); process.exit(1); });

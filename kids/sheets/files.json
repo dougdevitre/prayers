@@ -602,6 +602,15 @@
       "type": 9.5,
       "bytes": 47877,
       "source": "6bcdc77ae178413b7c8af4cec7125061665dd8e31013df9af53443382b2f44b7"
+    },
+    {
+      "file": "Choir-Book.pdf",
+      "kind": "book",
+      "slug": "choir-book",
+      "pages": 39,
+      "type": 10.25,
+      "bytes": 1172506,
+      "source": "0ea75a200c5a5f9250f6defeced5148eab019d270c8e50f73e7ee5e57177b073"
     }
   ]
 }

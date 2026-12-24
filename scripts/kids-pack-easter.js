@@ -78,6 +78,10 @@ module.exports = {
     },
     {
       slug: "pentecost",
+      // The color of the day, where it is not the season's white and gold:
+      // these three pages are printed in it. It has to agree with the color
+      // the song's own "feast" names in kids/songs.json.
+      color: "red",
       ref: "Acts 2:1–11",
       tell: "On the day of Pentecost, Jesus’ friends were all together in one house. Suddenly there was a sound like a strong wind, and it filled the whole house. Something like small flames came to rest on each of them, and they were all filled with the Holy Spirit. The Spirit made them brave. They told everyone about God, and people from many countries each heard it in their own language.",
       talk: ["What can the wind do, even though we cannot see it?", "When do you need courage?", "What is one gift you could use to help someone?"],

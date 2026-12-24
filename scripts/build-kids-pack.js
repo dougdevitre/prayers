@@ -61,6 +61,22 @@ const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eig
 // by bare element, so it is nested under .sheet and its rem made relative to --fs.
 const sheetRules = sheets.CSS.replace(/^(\*|html|body)\{[^}]*\}$/gm, "").replace(/([\d.]+)rem/g, "calc(var(--fs) * $1)");
 
+// ---- A day with a color of its own. A pack wears its season's colors, and a
+// lesson may name the color of its day where that differs (`color` in the
+// pack's file): Pentecost is red, at the end of a white and gold season. The
+// three pages of that song then take that color, and the title of its coloring
+// page is outlined in it. The red is the one the Holy Week songs wear. A pack
+// with no such lesson is laid out exactly as before.
+const DAY_COLOR = { red: sheets.colors({ season: "Holy Week" }) };
+const DAY_CSS = `.color.day h2{-webkit-text-stroke-color:var(--ink)}
+`;
+/** The colors a lesson's pages wear: its day's own where the pack names one, else its song's season's. */
+function lessonColors(l, g) {
+  if (!l.color) return sheets.colors(g);
+  if (!DAY_COLOR[l.color]) throw new Error(`kids pack: no color "${l.color}" for ${l.slug}`);
+  return DAY_COLOR[l.color];
+}
+
 const css = pack => `${sheets.FONTS}
 ${sheets.pageCss(`Stand Kids · ${pack.title}${pack.reviewed ? "" : " · Preview, awaiting pastoral review"}`.replace(/["\\]/g, ""))}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -121,7 +137,7 @@ tbody th{font-weight:700;white-space:nowrap}
 .letter dl{margin:14px 0 6px}
 .letter .f{display:flex;align-items:flex-end;gap:10px;height:35px}
 .letter .f b{white-space:nowrap}.letter .f i{flex:1;border-bottom:1.3px solid #7a858c}
-${pack.css || ""}`;
+${pack.lessons.some(l => l.color) ? DAY_CSS : ""}${pack.css || ""}`;
 
 const VARS = c => `--band:${c.band};--ink:${c.ink};--soft:${c.soft}`;
 
@@ -157,7 +173,7 @@ ${pack.reviewed ? "" : `<p class="draft">${esc(pack.draft)}</p>`}</div></div>`);
 <div class="know"><p class="lab">Taking care of the children</p><ul>${pack.care.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`);
 
   for (const { l, g } of list) {
-    const c = sheets.colors(g);
+    const c = lessonColors(l, g);
     add(`<header class="top"><p class="kick">Lesson · ${esc(g.date)}</p><h2 class="big">${esc(g.title)}</h2></header>
 <div class="sec"><p class="lab">Tell the story · ${esc(l.ref)}</p><p class="tell">${esc(l.tell)}</p></div>
 <div class="two"><div class="sec"><p class="lab">Talk about it</p><ul>${l.talk.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
@@ -165,7 +181,7 @@ ${pack.reviewed ? "" : `<p class="draft">${esc(pack.draft)}</p>`}</div></div>`);
 <div class="box"><p class="lab">Pray together</p><p class="pray">${esc(l.pray)}</p></div>
 <div class="know"><p class="lab">Good to know</p><p>${esc(l.know)}</p></div>`, { cls: "lesson", c });
     add(sheets.sheetBody(g, icons), { cls: "sheet", c, style: "--fs:12.5pt" });
-    add(`<h2>${esc(g.title)}</h2>${picture(g.slug)}<p class="cap">${esc(ART[g.slug].caption)}</p><p class="name">Name:</p>`, { cls: "color", c });
+    add(`<h2>${esc(g.title)}</h2>${picture(g.slug)}<p class="cap">${esc(ART[g.slug].caption)}</p><p class="name">Name:</p>`, { cls: l.color ? "color day" : "color", c });
   }
 
   add(`<header class="top"><p class="kick">For the children</p><h2 class="big">${esc(pack.path.title)}</h2></header>
@@ -224,6 +240,6 @@ async function build() {
   } finally { await browser.close(); }
 }
 
-module.exports = { packs, buildHtml, fingerprint, readFiles, easter, stJoseph, dateOf, DIR };
+module.exports = { packs, buildHtml, lessonColors, DAY_COLOR, fingerprint, readFiles, easter, stJoseph, dateOf, DIR };
 
 if (require.main === module) build().catch(e => { console.error(e); process.exit(1); });

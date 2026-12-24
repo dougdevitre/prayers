@@ -30,6 +30,8 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 // The workbook kit (scripts/publish-workbook.js): its download pages are a
 // preview, out of the sitemap, until the pastoral review is done.
 const kit = require("../scripts/publish-workbook.js");
+// Its companions (scripts/build-companions.js), each offered once released.
+const companions = require("../scripts/build-companions.js");
 
 // Mirrors the redirects in vercel.json, so the suite covers old links too.
 const REDIRECTS = { "/about": "/" };
@@ -2127,8 +2129,13 @@ const server = http.createServer((req, res) => {
   for (const [url, other] of [["/workbook", "/es/cuaderno"], ["/es/cuaderno", "/workbook"]]) {
     await page.goto("http://localhost:8123" + url, { waitUntil: "networkidle" });
     const links = await page.$$eval('main a[href^="/workbook/"]', els => els.map(e => ({ href: e.getAttribute("href"), download: e.hasAttribute("download") })));
-    // Two journeys' workbooks in two editions, and the flyer and insert in both languages.
-    check(`${url} offers eight downloads, each a download`, links.length === 8 && links.every(l => l.download));
+    // Two journeys' workbooks in two editions, and the flyer and insert in both
+    // languages; then the companions released so far, and no preview.
+    const more = companions.offered(url.startsWith("/es") ? "es" : "en").map(f => `/workbook/${f.file}`);
+    check(`${url} offers eight downloads${more.length ? ` and ${more.length} released companion${more.length === 1 ? "" : "s"}` : ""}, each a download`,
+      links.length === 8 + more.length && links.every(l => l.download) && more.every(href => links.some(l => l.href === href)));
+    check(`${url} offers no companion that is still a preview`,
+      companions.FILES.filter(f => !f.reviewed).every(f => !links.some(l => l.href === `/workbook/${f.file}`)));
     let pdfs = 0;
     for (const { href } of links) {
       const res = await page.request.get("http://localhost:8123" + href);

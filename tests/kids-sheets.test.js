@@ -49,6 +49,11 @@ const MOTION_BRACKETS = ["holds up a purple card", "white card", "green card", "
 // A Big Finish that names the chorus or refrain without having it sung again there.
 const FINISH_NAMES_ONLY = ["holy-saturday", "all-saints"];
 
+// WCAG relative luminance and contrast of two "#rrggbb" colors.
+const luminance = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+
 (async () => {
   await test("every song has a leader's sheet and a choir edition, and there is one planner", () => {
     assert.strictEqual(songs.length, 33);
@@ -178,6 +183,25 @@ const FINISH_NAMES_ONLY = ["holy-saturday", "all-saints"];
       const html = of("choir").find(s => s.slug === g.slug).html;
       for (const part of [`Song ${g.n}`, esc(g.season), esc(g.date), `<h1>${esc(g.title)}</h1>`, `Tune: <strong>${esc(g.tune)}</strong>`,
         `${Math.floor(g.duration / 60)}:${String(Math.round(g.duration % 60)).padStart(2, "0")}`, `${kit.SITE}/kids`, "counter(page)"]) assert.ok(html.includes(part), `${g.slug}: ${part}`);
+    }
+  });
+  await test("the choir edition shows each song's icon on the dark disc the cover uses, so it reads in print", () => {
+    const icons = JSON.parse(read("kids/card-icons.json"));
+    assert.strictEqual(kit.ICON_DISC, "#132a3a");
+    const disc = `.icon svg{width:100%;height:100%;display:block;background:${kit.ICON_DISC};border-radius:50%}`;
+    assert.ok(kit.CHOIR_CSS.includes(disc) && kit.CHOIR_CSS.includes(".icon{width:68px;height:68px;flex:none}"));
+    const book = kit.bookSource(files);
+    // The cover's tiles are the same disc, and every song page of the book carries the choir sheet's own rule.
+    assert.ok(book.front.includes(`.tile{aspect-ratio:1;border-radius:50%;background:${kit.ICON_DISC};padding:5pt}`));
+    for (const g of songs) {
+      const html = of("choir").find(s => s.slug === g.slug).html;
+      assert.ok(icons[g.icon], `${g.slug}: no icon`);
+      for (const page of [html, book.songs.find(s => s.slug === g.slug).html]) {
+        assert.ok(page.includes(disc), `${g.slug}: the icon has no disc`);
+        assert.ok(page.includes(`<div class="icon" aria-hidden="true">${icons[g.icon]}</div>`), `${g.slug}: the icon is not in the header`);
+      }
+      // The disc is far darker than the header's tint, in color and in gray alike.
+      assert.ok(contrast(kit.ICON_DISC, kit.colors(g).soft) >= 7, g.slug);
     }
   });
   await test("the planner lists all 33 songs in church-year order, with what the data holds and no more", () => {

@@ -173,6 +173,11 @@ function html(g, icons) {
   return doc(`${g.title}: words and motions`, pageCss("Kids Songs · The Church Year") + CSS, sheetBody(g, icons), VARS(colors(g)));
 }
 
+// The song's icon is drawn in pale colors for a dark card, so in print it
+// sits on a dark disc: the same one as on the choir book's cover and in the
+// season packs. On the pale tint alone it all but disappears.
+const ICON_DISC = "#132a3a";
+
 // ---- The choir edition: the words a singer needs, large, and nothing else.
 // No motions, no lesson cards and no narrator (the video's own voice). What
 // stays is everything said or sung in the room, in order: the opener, how to
@@ -190,7 +195,7 @@ h1{font-family:"Sheet Serif",serif;font-weight:600;font-size:25pt;line-height:1.
 .meta{display:flex;flex-wrap:wrap;gap:1px 18px;font-size:10.5pt;line-height:1.3;color:#333}
 .meta strong{color:#111}
 .icon{width:68px;height:68px;flex:none}
-.icon svg{width:100%;height:100%;display:block}
+.icon svg{width:100%;height:100%;display:block;background:${ICON_DISC};border-radius:50%}
 .cols{column-count:2;column-gap:28px;column-rule:1px solid #c9c2b3;margin-top:14px}
 .blk,.call{break-inside:avoid;margin:0 0 .95rem}
 h2{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:.74rem;line-height:1.3;font-weight:700;letter-spacing:.1em;
@@ -394,7 +399,7 @@ body{font-family:"Sheet Sans",sans-serif;color:#111;line-height:1.3;-webkit-prin
 .cover h1{font-family:"Sheet Serif",serif;font-weight:600;font-size:60pt;line-height:1;letter-spacing:-.015em;margin:10pt 0 14pt;color:#132a3a}
 .cover .lead{font-family:"Sheet Serif",serif;font-style:italic;font-size:17pt;line-height:1.3;color:#333;max-width:26em}
 .tiles{display:grid;grid-template-columns:repeat(11,1fr);gap:9pt;margin:auto 0}
-.tile{aspect-ratio:1;border-radius:50%;background:#132a3a;padding:5pt}
+.tile{aspect-ratio:1;border-radius:50%;background:${ICON_DISC};padding:5pt}
 .tile svg{width:100%;height:100%;display:block}
 .inside{display:grid;grid-template-columns:repeat(3,1fr);gap:12pt}
 .inside div{border:1.5px solid #c9c2b3;border-radius:12pt;padding:12pt 14pt}
@@ -689,6 +694,6 @@ async function build() {
   }
 }
 
-module.exports = { CSS, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, pageCss, PLANNER_FILE, PLANNER_YEAR, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, outlineOf, pageTexts, esc, colors, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles };
+module.exports = { CSS, CHOIR_CSS, ICON_DISC, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, pageCss, PLANNER_FILE, PLANNER_YEAR, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, outlineOf, pageTexts, esc, colors, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles };
 
 if (require.main === module) build().catch(e => { console.error(e); process.exit(1); });

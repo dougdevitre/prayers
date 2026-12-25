@@ -251,6 +251,33 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     assert.strictEqual(all.length, 33 + taught.length);
     return all.map(s => ({ ...s, g: songs.find(g => g.slug === s.slug) }));
   };
+  // The line over a song's title. Easter Sunday's day has the name of its season, "Easter", and that is said once.
+  const over = g => [`Song ${g.n}`, g.season, ...g.date === g.season ? [] : [g.date]];
+  // The color of the label a season has on the web.
+  const LABEL = { "All seasons": "all", Advent: "violet", Christmas: "gold", "Ordinary Time": "green", Lent: "violet", "Holy Week": "red", Easter: "gold" };
+  await test("over its title every song has its number, its season and its day, and none of them twice (Easter Sunday is “Song 21 · Easter”): on its web page, and as printed on its leader's sheet, in its season pack, on its choir edition and in the choir book", async () => {
+    assert.strictEqual(over(songs.find(g => g.slug === "easter-sunday")).join(" · "), "Song 21 · Easter");
+    // As printed: the 18 songs of the season packs, the first page of the 33 leader's sheets and of the 33 choir editions, and those again in the choir book.
+    const all = (await songSheets()).slice(33), bound = kit.pageRuns(await load(path.join(kit.DIR, kit.BOOK_FILE)));
+    for (const s of [...of("sheet"), ...of("choir")]) all.push({ at: s.file, kind: s.kind, slug: s.slug, on: inked(kit.pageRuns(await printed(s))[0]) });
+    for (const s of kit.bookSource(files).songs) all.push({ at: `${kit.BOOK_FILE}, page ${s.start}`, kind: "choir", slug: s.slug, on: inked(bound[s.start - 1]) });
+    assert.strictEqual(all.length, 117);
+    for (const { at, kind, slug, on } of all) {
+      const g = songs.find(x => x.slug === slug), first = kind === "choir" ? ["Choir edition"] : [];
+      // The title is the largest type on the page; a long one takes two lines, and the first of them counts.
+      const largest = Math.max(...on.map(r => r.size)), title = on.filter(r => r.size > largest - 0.01).sort((a, b) => b.y - a.y || a.x - b.x);
+      assert.ok(g.title.startsWith(title[0].text.trim()), `${at}: “${title[0].text}” is the largest type, not the title`);
+      const above = on.filter(r => r.y > title[0].y + 0.01).sort((a, b) => (Math.abs(b.y - a.y) < 0.01 ? a.x - b.x : b.y - a.y));
+      assert.strictEqual(above.map(r => r.text.trim()).join(" "), [...first, ...over(g)].join(" · ").toUpperCase(), at);
+      assert.ok(above[0].y - above[above.length - 1].y < 0.01, `${at}: more than one line over the title`);
+    }
+    // On the web, from the top of the page's own text: the link to all songs, and the line.
+    for (const g of songs) {
+      const [, above] = /<main>(.*?)<h1>/s.exec(read(`kids/songs/${g.slug}.html`)) || [, ""];
+      assert.strictEqual(above.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(), `Songs ${over(g).map(esc).join(" · ")}`, `/kids/songs/${g.slug} (run npm run build:seo)`);
+      assert.ok(above.includes(`<span class="season-pill season-${LABEL[g.season]}">${g.season}</span>`), `/kids/songs/${g.slug}: the season is not on the label of its color`);
+    }
+  });
   await test("nothing on a leader's sheet is printed smaller than 8 points: not a label, and not the footer", async () => {
     for (const s of of("sheet")) {
       const on = await pieces(s);
@@ -452,7 +479,7 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     assert.ok(flat(texts[kit.BOOK_FRONT - 1]).includes(flat(`Page ${kit.BOOK_FRONT} of ${book.total}`)));
     for (const s of book.songs) {
       const g = songs.find(x => x.slug === s.slug);
-      assert.ok(flat(texts[s.start - 1]).includes(flat(`Choir edition Song ${g.n} ${g.season} ${g.date} ${g.title}`)), `${s.slug}: page ${s.start}`);
+      assert.ok(flat(texts[s.start - 1]).includes(flat(`Choir edition ${over(g).join(" ")} ${g.title}`)), `${s.slug}: page ${s.start}`);
       // A song's second page carries on its words, and no other song's heading.
       for (let p = s.start + 1; p < s.start + s.pages; p++) assert.ok(!flat(texts[p - 1]).includes("choiredition"), `${s.slug}: page ${p}`);
     }

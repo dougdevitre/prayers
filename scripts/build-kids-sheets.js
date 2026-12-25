@@ -161,10 +161,12 @@ function blocks(sheet) {
 
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 const colors = g => SEASON[g.season] || SEASON["All seasons"];
+/** What stands over a song's title after its number: its season and its day, said once where they are one word (Easter Sunday's day is "Easter"). */
+const seasonAndDay = g => [...new Set([g.season, g.date])].filter(Boolean);
 
 /** One song's sheet without the page around it, so a season pack can print the same sheet. */
 function sheetBody(g, icons) {
-  const kicker = [`Song ${g.n}`, g.season, g.date].filter(Boolean).map(esc).join("<span>·</span>");
+  const kicker = [`Song ${g.n}`, ...seasonAndDay(g)].map(esc).join("<span>·</span>");
   const mins = g.duration ? mmss(g.duration) : "";
   return `<header class="head"><div><p class="kicker">${kicker}</p><h1>${esc(g.title)}</h1><p class="lesson">${esc(g.lesson)}</p></div>
 <div class="icon" aria-hidden="true">${icons[g.icon] || ""}</div></header>
@@ -342,7 +344,7 @@ function choirBlock(p) {
 }
 
 function choirBody(g, icons) {
-  const kicker = ["Choir edition", `Song ${g.n}`, g.season, g.date].filter(Boolean).map(esc).join("<span>·</span>");
+  const kicker = ["Choir edition", `Song ${g.n}`, ...seasonAndDay(g)].map(esc).join("<span>·</span>");
   return `<header class="head"><div><p class="kicker">${kicker}</p><h1>${esc(g.title)}</h1>
 <p class="meta">${g.tune ? `<span>Tune: <strong>${esc(g.tune)}</strong></span>` : ""}${g.duration ? `<span>Video length: <strong>${mmss(g.duration)}</strong></span>` : ""}<span>Words only, for singers</span></p></div>
 <div class="icon" aria-hidden="true">${icons[g.icon] || ""}</div></header>
@@ -799,6 +801,6 @@ async function build() {
   }
 }
 
-module.exports = { CSS, LABEL_CSS, ROOM, ROOM_CSS, SHEET_CSS, CHOIR_CSS, SMALLEST, ICON_DISC, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, footType, pageCss, PLANNER_FILE, PLANNER_YEAR, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, addOutline, outlineOf, tagsOf, pageRuns, pageTexts, esc, colors, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles };
+module.exports = { CSS, LABEL_CSS, ROOM, ROOM_CSS, SHEET_CSS, CHOIR_CSS, SMALLEST, ICON_DISC, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, footType, pageCss, PLANNER_FILE, PLANNER_YEAR, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, addOutline, outlineOf, tagsOf, pageRuns, pageTexts, esc, colors, seasonAndDay, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles };
 
 if (require.main === module) build().catch(e => { console.error(e); process.exit(1); });

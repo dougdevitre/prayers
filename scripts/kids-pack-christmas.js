@@ -164,7 +164,7 @@ module.exports = {
       talk: ["Why do you think John was surprised?", "What do you like about water?", "God called Jesus his beloved Son. How does it feel to hear that you are loved?"],
       make: {
         title: "A river of names",
-        need: "A long strip of blue paper, paper, scissors, crayons, tape",
+        need: "A long strip of blue paper, white paper for the drops, scissors, crayons, tape",
         steps: ["Cut out a paper water drop for each child. An adult can cut for the youngest.", "Put your name on your drop and color it.", "Tape every drop onto the paper river and read out the names. God loves each one."]
       },
       pray: "God, you called Jesus your beloved Son. You know each of us by name, and you love us. Thank you for water and for the gift of baptism. Keep us close to you always. Amen.",
@@ -186,7 +186,7 @@ module.exports = {
       ],
       listTitle: "Three small things to try at home",
       list: [
-        ["Sing.", "Sing a carol as a family before a meal or at bedtime."],
+        ["Sing.", "Choose a carol to share as a family before a meal or at bedtime."],
         ["Help.", "Do one small job for someone before anyone asks."],
         ["Welcome.", "Say hello to someone new, or invite someone to play."]
       ],

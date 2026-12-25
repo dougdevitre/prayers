@@ -27,7 +27,8 @@ const fs = require("fs");
 const path = require("path");
 const { prayerBook } = require("../prayerbook.js");
 const { audioManifest } = require("../audio-manifest.js");
-const packs = require("./kids-packs.js");
+const PACKS = require("./kids-packs.js");
+const { readFiles, fingerprint } = require("./build-kids-pack.js");
 const { PLANNER_FILE, BOOK_FILE } = require("./build-kids-sheets.js");
 const { shareLinks, shareIcons: ICON } = require("../share.js");
 
@@ -168,7 +169,8 @@ ${shareBlock({ url, title, text: shareText, label: shareLabel, card, cardAlt: im
 
 // A printable season pack (scripts/kids-packs.js), on its season's section of
 // the church year page and on the grown-ups page, once its text has been
-// reviewed (`reviewed` in the pack's own file). Until then no page links it.
+// reviewed (`reviewed` in the pack's own file). Until then no page links it,
+// and build() stops if a reviewed pack's PDF has not been rebuilt since.
 const packLink = p => p.reviewed
   ? `<p class="sheet-link"><a class="pill-button" href="/kids/packs/${p.file}" download><span aria-hidden="true">⤓</span> Download the ${esc(p.title)} pack (PDF)</a></p>`
   : "";
@@ -231,19 +233,29 @@ ${rows}
         </section>`;
 }
 
-function build({ SITE_URL }) {
+// `packs`, `files` and `out` are the tests' way in: the list of packs,
+// kids/packs/files.json's list, and the folder the pages are written under.
+function build({ SITE_URL, packs = PACKS, files = readFiles(), out = ROOT }) {
+  // A reviewed pack is offered only as it was printed: files.json has to
+  // record the pack as it is now (scripts/build-kids-pack.js). A flag set
+  // without a rebuild would link a PDF that still says Preview on every page,
+  // so the build stops here, before any page is written.
+  for (const p of packs.filter(p => p.reviewed)) {
+    const f = files.find(x => x.slug === p.slug);
+    if (!f || f.source !== fingerprint(p)) throw new Error(`kids/packs/files.json is behind ${p.file}: run npm run build:kids-pack`);
+  }
   const site = SITE_URL;
   const { songs } = JSON.parse(fs.readFileSync(path.join(ROOT, "kids", "songs.json"), "utf8"));
   const og = slug => `${site}/kids/cards/${slug}.png`;
   const hubImage = og("kids");
   const paths = [];
   const write = (relPath, html) => {
-    const file = path.join(ROOT, relPath.slice(1) + (fs.existsSync(path.join(ROOT, relPath.slice(1))) && fs.statSync(path.join(ROOT, relPath.slice(1))).isDirectory() ? "/index.html" : ".html"));
+    const file = path.join(out, relPath.slice(1) + (fs.existsSync(path.join(out, relPath.slice(1))) && fs.statSync(path.join(out, relPath.slice(1))).isDirectory() ? "/index.html" : ".html"));
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, html);
     paths.push(relPath);
   };
-  fs.mkdirSync(path.join(ROOT, "kids", "songs"), { recursive: true });
+  fs.mkdirSync(path.join(out, "kids", "songs"), { recursive: true });
 
   // /kids
   write("/kids", shell({

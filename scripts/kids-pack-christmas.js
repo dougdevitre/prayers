@@ -103,7 +103,7 @@ module.exports = {
         steps: ["Give each child two or three paper strips.", "On each strip, draw or write one way to love or help someone.", "Tape the strips into loops, joined in one long chain, and hang it up."]
       },
       pray: "God, thank you for Jesus, Mary and Joseph, and for the people who take care of us. Help us to love and help one another, and to grow strong and wise like Jesus. Amen.",
-      know: "The Holy Family is kept on the Sunday after Christmas, and its color is white. Children live in many kinds of families and homes, and all are welcome here. Do not ask children to describe, draw or count their family or their home. Say “the people who take care of you.” In the song, let “family” mean this group too, and “home” any place where a child helps. Holding hands and hugging are always a child’s choice."
+      know: "The Holy Family is kept on the Sunday after Christmas, or on December 30 when Christmas Day is a Sunday. Its color is white. Children live in many kinds of families and homes, and all are welcome here. Do not ask children to describe, draw or count their family or their home. Say “the people who take care of you.” In the song, let “family” mean this group too, and “home” any place where a child helps. Holding hands and hugging are always a child’s choice."
     },
     {
       slug: "holy-innocents",

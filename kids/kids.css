@@ -58,7 +58,7 @@
 .kids-prayer .prayer-when{font:700 .9rem/1.5 inherit;color:var(--muted);margin-bottom:10px}
 .kids-prayer audio{display:block;width:100%;max-width:420px;margin-top:16px}
 
-.season-block{padding:6px 0 6px 20px;border-left:6px solid var(--line)}
+.season-block{padding:6px 20px;border-left:6px solid var(--line)}
 .season-violet-edge{border-left-color:var(--season-violet)}
 .season-gold-edge{border-left-color:var(--season-gold)}
 .season-green-edge{border-left-color:var(--season-green)}

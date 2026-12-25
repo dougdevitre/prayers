@@ -2,12 +2,29 @@
 // every pack in scripts/kids-packs.js, the released and the preview alike.
 const assert = require("assert");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const { PDFDocument } = require("pdf-lib");
 const kit = require("../scripts/build-kids-pack.js");
 const { ART } = require("../scripts/kids-pack-art.js");
-const { packLink } = require("../scripts/build-kids-pages.js");
+const { packLink, build: buildPages } = require("../scripts/build-kids-pages.js");
 const sheets = require("../scripts/build-kids-sheets.js");
+
+// The packs released so far: the one place these tests say it. The first
+// test's name, the flags it expects and the list of previews all come from
+// this list, and each pack's own `reviewed` flag has to agree with it. To
+// release a pack, add its slug here in the same change as its flag (README,
+// "Releasing a preview").
+const RELEASED = ["lent-holy-week"];
+// Every pack, in church-year order: its slug, its file and its name in a sentence.
+const PACKS = [
+  ["christmas-season", "Christmas-Season-Pack.pdf", "the Christmas season pack"],
+  ["lent-holy-week", "Lent-and-Holy-Week-Pack.pdf", "the Lent and Holy Week pack"],
+  ["easter-season", "Easter-Season-Pack.pdf", "the Easter season pack"]
+];
+const isReleased = slug => RELEASED.includes(slug);
+const PREVIEWS = PACKS.map(([slug]) => slug).filter(slug => !isReleased(slug));
+const STATES = PACKS.map(([slug, , name]) => `${name}, ${isReleased(slug) ? "released" : "a preview"}`);
 
 const ROOT = path.join(__dirname, "..");
 const read = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -39,8 +56,10 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
 
 (async () => {
   const files = kit.readFiles();
-  await test("the packs, in church-year order: the Christmas season pack, a preview, the Lent and Holy Week pack, released, and the Easter season pack, a preview", () => {
-    assert.deepStrictEqual(packs.map(p => [p.slug, p.file, p.reviewed]), [["christmas-season", "Christmas-Season-Pack.pdf", false], ["lent-holy-week", "Lent-and-Holy-Week-Pack.pdf", true], ["easter-season", "Easter-Season-Pack.pdf", false]]);
+  await test(`the packs, in church-year order: ${STATES.slice(0, -1).join(", ")}, and ${STATES[STATES.length - 1]}`, () => {
+    // RELEASED names real packs, each once, in church-year order; and every flag is as it says.
+    assert.deepStrictEqual(PACKS.map(([slug]) => slug).filter(isReleased), RELEASED);
+    assert.deepStrictEqual(packs.map(p => [p.slug, p.file, p.reviewed]), PACKS.map(([slug, file]) => [slug, file, isReleased(slug)]));
     assert.deepStrictEqual(files.map(f => [f.slug, f.file]), packs.map(p => [p.slug, p.file]), "run npm run build:kids-pack");
     assert.deepStrictEqual(fs.readdirSync(kit.DIR).sort(), [...packs.map(p => p.file), "files.json"].sort());
   });
@@ -427,7 +446,7 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       // One note for every pack, so a preview reads the same whichever season it is.
       assert.strictEqual(p.draft, lent.draft, p.slug);
     }
-    assert.deepStrictEqual(packs.filter(p => !p.reviewed).map(p => p.slug), ["christmas-season", "easter-season"]);
+    assert.deepStrictEqual(packs.filter(p => !p.reviewed).map(p => p.slug), PREVIEWS);
   });
   await test("the site links to a pack exactly when it has been reviewed", () => {
     for (const p of packs) {
@@ -435,6 +454,55 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       assert.ok(packLink({ ...p, reviewed: true }).includes(`href="/kids/packs/${p.file}"`));
       assert.strictEqual(packLink({ ...p, reviewed: false }), "");
     }
+  });
+  await test("the page build stops, before it writes a page, when a released pack's PDF is behind its words: a preview, a released pack behind and a released pack current, for every pack", () => {
+    const site = read("kids/index.html").match(/<link rel="canonical" href="([^"]+)\/kids" \/>/)[1];
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stand-kids-pages-"));
+    let made = 0;
+    const out = () => { const dir = path.join(tmp, String(made++)); fs.mkdirSync(dir); return dir; };
+    const written = dir => {
+      const all = {};
+      const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else all[path.relative(dir, f)] = fs.readFileSync(f, "utf8"); } };
+      walk(dir);
+      return all;
+    };
+    try {
+      // As the packs are flagged today, with the list and files.json the builder reads itself: the site's own pages, byte for byte.
+      const today = out();
+      const paths = buildPages({ SITE_URL: site, out: today });
+      const pages = written(today);
+      assert.strictEqual(paths.length, songs.length + 5);
+      assert.strictEqual(Object.keys(pages).length, paths.length);
+      for (const [rel, html] of Object.entries(pages)) assert.strictEqual(html, read(rel), `${rel}: run npm run build:seo`);
+      for (const p of packs) {
+        const entry = files.find(f => f.slug === p.slug), others = files.filter(f => f.slug !== p.slug);
+        const preview = { ...p, reviewed: false }, released = { ...p, reviewed: true };
+        const list = pack => packs.map(q => q.slug === p.slug ? pack : q);
+        // A preview: the pages are built whatever files.json says of it, and none links it.
+        for (const record of [files, others, [...others, { ...entry, source: "0".repeat(64) }]]) {
+          const dir = out();
+          buildPages({ SITE_URL: site, packs: list(preview), files: record, out: dir });
+          for (const page of PAGES) assert.ok(!written(dir)[page].includes(p.file), `${p.slug}, a preview, is linked from ${page}`);
+        }
+        // Released, with files.json behind: no entry, a PDF that is still the preview, or words changed since it was printed.
+        const reworded = { ...released, lessons: released.lessons.map((l, i) => i ? l : { ...l, pray: `${l.pray} Amen.` }) };
+        assert.notStrictEqual(kit.fingerprint(preview), kit.fingerprint(released), p.slug);
+        assert.notStrictEqual(kit.fingerprint(reworded), kit.fingerprint(released), p.slug);
+        for (const [why, pack, record] of [
+          ["no entry", released, others],
+          ["the PDF is still the preview", released, [...others, { ...entry, source: kit.fingerprint(preview) }]],
+          ["the words changed after the PDF was made", reworded, [...others, { ...entry, source: kit.fingerprint(released) }]]]) {
+          const dir = out();
+          assert.throws(() => buildPages({ SITE_URL: site, packs: list(pack), files: record, out: dir }),
+            { message: `kids/packs/files.json is behind ${p.file}: run npm run build:kids-pack` }, `${p.slug}, ${why}`);
+          assert.deepStrictEqual(fs.readdirSync(dir), [], `${p.slug}, ${why}: the build wrote something before it stopped`);
+        }
+        // Released and current: built, and both pages link it.
+        const dir = out();
+        buildPages({ SITE_URL: site, packs: list(released), files: [...others, { ...entry, source: kit.fingerprint(released) }], out: dir });
+        for (const page of PAGES) assert.ok(written(dir)[page].includes(`href="/kids/packs/${p.file}" download`), `${p.slug}, released, is not linked from ${page}`);
+      }
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   });
   await test("no page of the site, the sitemap included, names a pack that is still a preview", () => {
     const html = [];

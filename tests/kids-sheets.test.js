@@ -251,24 +251,27 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     assert.strictEqual(all.length, 33 + taught.length);
     return all.map(s => ({ ...s, g: songs.find(g => g.slug === s.slug) }));
   };
-  // The line over a song's title. Easter Sunday's day has the name of its season, "Easter", and that is said once.
+  // The line over a song's title, which is all that stands there. Easter Sunday's day has the name of its season, "Easter", and that is said once.
   const over = g => [`Song ${g.n}`, g.season, ...g.slug === "easter-sunday" ? [] : [g.date]];
   await test("over its title every song has its number, its season and its day, and none of them twice (Easter Sunday is “Song 21 · Easter”): on its web page, and as printed on its leader's sheet, in its season pack, on its choir edition and in the choir book", async () => {
     const all = await songSheets(), bound = kit.pageRuns(await load(path.join(kit.DIR, kit.BOOK_FILE)));
     const choir = s => ({ g: songs.find(g => g.slug === s.slug), first: ["Choir edition"] });
-    for (const s of of("choir")) all.push({ at: s.file, on: await pieces(s), ...choir(s) });
+    for (const s of of("choir")) all.push({ at: s.file, on: inked(kit.pageRuns(await printed(s))[0]), ...choir(s) });
     for (const s of kit.bookSource(files).songs) all.push({ at: `${kit.BOOK_FILE}, page ${s.start}`, on: inked(bound[s.start - 1]), ...choir(s) });
     // 33 sheets, 18 songs in the packs, 33 choir editions, and those again in the book.
     assert.strictEqual(all.length, 117);
     for (const { at, g, on, first = [] } of all) {
-      const number = on.find(r => r.text.trim() === `SONG ${g.n}`);
-      assert.ok(number, `${at}: no “Song ${g.n}”`);
-      const line = on.filter(r => Math.abs(r.y - number.y) < 0.01).sort((a, b) => a.x - b.x).map(r => r.text.trim()).join(" ");
-      assert.strictEqual(line, [...first, ...over(g)].join(" · ").toUpperCase(), at);
+      // The title is the largest type on the page; a long one takes two lines, and the first of them counts.
+      const largest = Math.max(...on.map(r => r.size)), title = on.filter(r => r.size > largest - 0.01).sort((a, b) => b.y - a.y || a.x - b.x);
+      assert.ok(g.title.startsWith(title[0].text.trim()), `${at}: “${title[0].text}” is the largest type, not the title`);
+      const above = on.filter(r => r.y > title[0].y + 0.01).sort((a, b) => (Math.abs(b.y - a.y) < 0.01 ? a.x - b.x : b.y - a.y));
+      assert.strictEqual(above.map(r => r.text.trim()).join(" "), [...first, ...over(g)].join(" · ").toUpperCase(), at);
+      assert.ok(above[0].y - above[above.length - 1].y < 0.01, `${at}: more than one line over the title`);
     }
     for (const g of songs) {
-      const [, line] = /<p class="day-number">(.*?)<\/p>/.exec(read(`kids/songs/${g.slug}.html`)) || [, ""];
-      assert.strictEqual(line.replace(/<[^>]*>/g, ""), over(g).map(esc).join(" · "), `/kids/songs/${g.slug} (run npm run build:seo)`);
+      const [, above] = /<div class="title-row"><div>(.*?)<h1>/s.exec(read(`kids/songs/${g.slug}.html`)) || [, ""];
+      assert.strictEqual(above.replace(/<[^>]*>/g, ""), over(g).map(esc).join(" · "), `/kids/songs/${g.slug} (run npm run build:seo)`);
+      assert.ok(new RegExp(`<span class="season-pill season-[a-z]+">${g.season}</span>`).test(above), `/kids/songs/${g.slug}: the season is not on its colored label`);
     }
   });
   await test("nothing on a leader's sheet is printed smaller than 8 points: not a label, and not the footer", async () => {

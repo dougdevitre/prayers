@@ -180,20 +180,12 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       });
     }
   });
-  await test("no type in a printed pack is smaller than 8 points, and in a Kid Moment a question too long for the line beside its label goes on under its words, not under the label", async () => {
-    const pages = {};
+  // Where the words of a song stand beside their label, and the room at the sides of a page, are checked in tests/kids-sheets.test.js, for the packs and the single sheets alike.
+  await test("no type in a printed pack is smaller than 8 points", async () => {
     for (const p of packs) {
-      pages[p.slug] = sheets.pageRuns(await printed(p));
       // 8 points comes out of Chromium as 7.995.
-      const small = pages[p.slug].flatMap((runs, i) => runs.filter(r => r.text.trim() && r.size < 7.99).map(r => `page ${i + 1}, ${r.size.toFixed(2)} points: ${r.text}`));
+      const small = sheets.pageRuns(await printed(p)).flatMap((runs, i) => runs.filter(r => r.text.trim() && r.size < 7.99).map(r => `page ${i + 1}, ${r.size.toFixed(2)} points: ${r.text}`));
       assert.deepStrictEqual(small, [], p.file);
-    }
-    // The two Kid Moments in the packs with a question longer than its line. In a verse or an opener of a pack the words may start again under the label; on the single sheets they no longer do.
-    for (const [p, page, line, rest] of [[christmas, 19, "What gift would you bring to", "Jesus?"], [lent, 4, "What small thing could you give", "up for Lent?"]]) {
-      const [label, start, end] = ["LEADER", line, rest].map(words => pages[p.slug][page - 1].filter(r => r.text.trim() === words).pop());
-      assert.ok(label && start && end, `${p.file}, page ${page}: “${line} ${rest}” is not set as it was`);
-      assert.ok(label.y === start.y && end.y < start.y, `${p.file}, page ${page}: the label and the first line are not on one line`);
-      assert.ok(end.x === start.x && start.x > label.x, `${p.file}, page ${page}: “${rest}” starts at ${end.x.toFixed(1)}, “${line}” at ${start.x.toFixed(1)}`);
     }
   });
   await test("nothing needs printing: every pack's record and PDF are current and the record is laid out as the build writes it, so building the packs again prints none and writes nothing", () => {
@@ -438,17 +430,19 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       assert.deepStrictEqual(state(), was, "the script wrote in kids/packs");
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   });
-  await test("printing a pack asks for Letter paper, the backgrounds and the tags, hands the PDF back with a bookmark for each page and writes nothing, and refuses a page that runs over and a PDF of another page count", async () => {
+  await test("printing a pack measures it as wide as it prints, asks for Letter paper, the backgrounds and the tags, hands the PDF back with a bookmark for each page and writes nothing, and refuses a page that runs over and a PDF of another page count", async () => {
     // A pack under a file name of its own, so that a print that did write would leave a new file, and not write over a pack's PDF.
     const p = { ...packs[0], file: "Stand-In-Pack.pdf" }, { pages } = kit.buildHtml(p);
     const blank = async n => { const doc = await PDFDocument.create(); for (let i = 0; i < n; i++) doc.addPage(); return Buffer.from(await doc.save()); };
     // A stand-in for the browser: `over` is what measuring the pages finds (the page, how far it runs over, a song sheet's type size), and `bytes` the PDF.
-    let closed = 0, asked;
-    const browser = (over, bytes) => ({ newPage: async () => ({ route() {}, emulateMedia() {}, setContent() {}, evaluate: async () => over, pdf: async options => { asked = options; return bytes; }, close() { closed++; } }) });
+    let closed = 0, asked, measured;
+    const browser = (over, bytes) => ({ newPage: async ({ viewport }) => (measured = viewport.width, { route() {}, emulateMedia() {}, setContent() {}, evaluate: async () => over, pdf: async options => { asked = options; return bytes; }, close() { closed++; } }) });
     const good = await blank(pages), was = fs.readdirSync(kit.DIR).sort();
     try {
       const { bytes, ...rest } = await kit.print(browser([[1, 0, ""], [4, 0, "12.5pt"]], good), p);
       assert.deepStrictEqual(rest, { pages, source: kit.fingerprint(p), sheets: ["12.5pt"] });
+      // The paper less its two margins, which leave room for a letter that reaches past the text: a song's type is fitted to the lines it will print with.
+      assert.strictEqual(measured, Math.round(96 * (8.5 - 2 * 0.6)) + 2 * sheets.ROOM);
       // Chromium's own outline is not asked for: it is the headings, each verse and chorus among them.
       assert.deepStrictEqual(asked, { format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true });
       assert.deepStrictEqual(sheets.outlineOf(await PDFDocument.load(bytes)), kit.buildHtml(p).bookmarks.map((title, i) => ({ title, page: i + 1 })));

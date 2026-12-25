@@ -51,8 +51,8 @@
       "slug": "st-stephen",
       "pages": 1,
       "type": 12.5,
-      "bytes": 60764,
-      "source": "cbf9ae8ef7098ebba6efc4cde03f5d8aa715123e82f73dd047c99d7d55dbd6be"
+      "bytes": 60755,
+      "source": "1cee05667ffd13bc00487e6e04e77c1adfa0b878dfa636f059dd6f93bfa0ca46"
     },
     {
       "file": "holy-family.pdf",
@@ -78,8 +78,8 @@
       "slug": "mary-mother-of-god",
       "pages": 1,
       "type": 12.5,
-      "bytes": 61561,
-      "source": "2f14866961ae04fd44b23bd0c09cb61ae664a2f094672f77a238e4251bff202c"
+      "bytes": 61599,
+      "source": "a367055cd36e692ac7223bc60cd2472375c27d78e07e4c02b642653c6f7fe0ff"
     },
     {
       "file": "epiphany.pdf",
@@ -105,8 +105,8 @@
       "slug": "st-john-bosco",
       "pages": 1,
       "type": 11.5,
-      "bytes": 69270,
-      "source": "e77fc7cbd482b38c30af9368dccb7532ffe1e001d54a461e6d6e6b5e897bb105"
+      "bytes": 69288,
+      "source": "4536c08b238e3fdad3c66fa9a60effd6ba4e0a4d6987c129d35dd461a47af0e5"
     },
     {
       "file": "candlemas.pdf",
@@ -123,8 +123,8 @@
       "slug": "ash-wednesday",
       "pages": 1,
       "type": 12.5,
-      "bytes": 63398,
-      "source": "9facef54dad987d088f6f55526c13f4c573ca315d486504ce8df3783e8ae0c33"
+      "bytes": 63431,
+      "source": "919a5426a98838f7004e804555d9a5bac8c62548f25b84411815d7425c67276d"
     },
     {
       "file": "st-patrick.pdf",
@@ -149,9 +149,9 @@
       "kind": "sheet",
       "slug": "palm-sunday",
       "pages": 1,
-      "type": 11,
-      "bytes": 64711,
-      "source": "f5a15bd3a8d845b6f77b1cffa7b1de790c06fd7b2b4816b6a5b219d6364fe727"
+      "type": 10.75,
+      "bytes": 65119,
+      "source": "096dd41f8202b007581101c57672a0ee1e776e7c3f146da089fd35fdeb8e7663"
     },
     {
       "file": "holy-thursday.pdf",
@@ -204,8 +204,8 @@
       "slug": "ascension",
       "pages": 1,
       "type": 12.5,
-      "bytes": 62854,
-      "source": "c44059e3dcbb54dc87e0e5311a5eb37ebd7e74327c4929f67851b86454f0b60c"
+      "bytes": 62894,
+      "source": "5e2a7e39b079e1721776ca4872c21d23ac636b1226c7efbe2746a1941053eec7"
     },
     {
       "file": "pentecost.pdf",
@@ -213,8 +213,8 @@
       "slug": "pentecost",
       "pages": 1,
       "type": 12.25,
-      "bytes": 61555,
-      "source": "a36066263a407e3a1563a790ccc1f9aeac5292307ef70f062f691d0835c8dbce"
+      "bytes": 61616,
+      "source": "d35a3ee20de05bf830ddaff70419754dbc913e0bc69a8742272951a47901b020"
     },
     {
       "file": "trinity-sunday.pdf",
@@ -258,8 +258,8 @@
       "slug": "guardian-angels",
       "pages": 1,
       "type": 12.5,
-      "bytes": 61618,
-      "source": "f1f6170fea2059bc4c2f3aab26a4f06b9bd1e8f1c20a0cc9ce9bffe51dd6d1f9"
+      "bytes": 61692,
+      "source": "5b3d3a21d2762c78b5bde91177fc9511cabd788768695c0104e7d6316d5a3172"
     },
     {
       "file": "st-francis-of-assisi.pdf",
@@ -275,9 +275,9 @@
       "kind": "sheet",
       "slug": "all-saints",
       "pages": 1,
-      "type": 12.5,
-      "bytes": 65776,
-      "source": "10e15f5421729a9e8a5019ebf79e785deeb5edcb404f5e79728c45709b57aeb6"
+      "type": 12.25,
+      "bytes": 66118,
+      "source": "180361f4943034fb72ca0650d104ae4990447747ce6b3067ae2bc48ff1475c70"
     },
     {
       "file": "all-souls.pdf",
@@ -285,8 +285,8 @@
       "slug": "all-souls",
       "pages": 1,
       "type": 12.25,
-      "bytes": 62221,
-      "source": "236ae58290679698415d02ca80b0f6ad7a0055cc1a1605e20801f5706714fe36"
+      "bytes": 62247,
+      "source": "861f7b38abef6a454eef1334b8d218cfa9bdeecc6c681ef6e901c91f2521adc7"
     },
     {
       "file": "christ-the-king.pdf",

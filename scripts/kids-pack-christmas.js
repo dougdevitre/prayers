@@ -30,7 +30,7 @@ module.exports = {
   file: "Christmas-Season-Pack.pdf",
   title: "Christmas Season",
   subtitle: "Seven songs, lessons and coloring pages from Christmas Day to the Baptism of the Lord",
-  reviewed: false,
+  reviewed: true,
   draft: lent.draft,
   // The year each season begins in. Christmas runs on into January, so the
   // table's columns are headed 2026–27, 2027–28 and 2028–29.

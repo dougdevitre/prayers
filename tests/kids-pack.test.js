@@ -17,7 +17,7 @@ const sheets = require("../scripts/build-kids-sheets.js");
 // this list, and each pack's own `reviewed` flag has to agree with it. To
 // release a pack, add its slug here in the same change as its flag (README,
 // "Releasing a preview").
-const RELEASED = ["lent-holy-week"];
+const RELEASED = ["christmas-season", "lent-holy-week"];
 // Every pack, in church-year order: its slug, its file and its name in a sentence.
 const PACKS = [
   ["christmas-season", "Christmas-Season-Pack.pdf", "the Christmas season pack"],
@@ -91,7 +91,8 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
 
 (async () => {
   const files = kit.readFiles();
-  // A wrong version of the builder can write in kids/packs, or empty it, though a test gave it another folder: what is there now is put back at the end.
+  // A wrong version of the builder can write in kids/packs, or empty it, though a test gave it another folder: what is there now is put back at the end,
+  // and a file that was not there is named.
   const packsNow = fs.readdirSync(kit.DIR).map(f => [path.join(kit.DIR, f), fs.readFileSync(path.join(kit.DIR, f))]);
   await test(`the packs, in church-year order: ${STATES.slice(0, -1).join(", ")}, and ${STATES[STATES.length - 1]}`, () => {
     // RELEASED names real packs, each once, in church-year order; and every flag is as it says.
@@ -838,6 +839,11 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
     fs.writeFileSync(file, bytes);
     failed++;
     console.error(`✗ a test changed ${path.relative(ROOT, file)}, which has been put back`);
+  }
+  for (const file of fs.readdirSync(kit.DIR).map(f => path.join(kit.DIR, f))) {
+    if (packsNow.some(([was]) => was === file)) continue;
+    failed++;
+    console.error(`✗ a test left ${path.relative(ROOT, file)} behind: delete it`);
   }
   if (failed) { console.error(`${failed} failed`); process.exit(1); }
 })();

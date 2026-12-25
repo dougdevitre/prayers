@@ -66,11 +66,10 @@
 .season-block h2{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:1.2rem}
 .season-color{color:var(--muted);font-size:.95rem;font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600}
 .season-songs{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
-.season-songs li{display:flex;flex-wrap:nowrap;gap:12px;align-items:baseline}
+/* church year: a date stays beside its song while its longest unbreakable part fits there, and otherwise goes under the title (songDate in scripts/build-kids-pages.js says where it may break) */
+.season-songs li{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
 .season-songs a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700}
 .season-songs span{flex:1 1 0;color:var(--muted);font-size:.85rem}
-/* church year: a date wraps beside its song; where the screen is too narrow for that, it goes under the title */
-@media not all and (min-width:21.6em){.season-songs li{flex-wrap:wrap;gap:4px 12px}.season-songs span{flex:0 1 auto}}
 .kids-footer .footer-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
 .kids .eyebrow a{color:inherit;display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 

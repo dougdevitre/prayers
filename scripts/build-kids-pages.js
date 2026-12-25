@@ -167,6 +167,11 @@ ${shareBlock({ url, title, text: shareText, label: shareLabel, card, cardAlt: im
 `;
 }
 
+// A song's date on the church year page. It may break in one place only, after
+// its "after" or "before" ("Sunday after / Christmas"), so "December 8" stays
+// whole; the spaces that may not break are no-break ones (\u00a0). kids.css
+// (.season-songs) keeps the date beside its title while its longest part fits.
+const songDate = date => esc(date).replace(/ /g, "\u00a0").replace(/\b(after|before)\u00a0/, "$1 ");
 // A printable season pack (scripts/kids-packs.js), on its season's section of
 // the church year page and on the grown-ups page, once its text has been
 // reviewed (`reviewed` in the pack's own file). Until then no page links it,
@@ -386,7 +391,7 @@ ${SEASON_ORDER.map(s => {
   return `      <section class="landing-section season-block season-${SEASONS[s].cls}-edge">
         <h2>${seasonPill(s)} <span class="season-color">${esc(SEASONS[s].color)}</span></h2>
         <p>${esc(SEASONS[s].about)}</p>
-        <ul class="season-songs">${list.map(g => `<li><a href="/kids/songs/${g.slug}">${esc(g.title)}</a> <span>${esc(g.date)}</span></li>`).join("")}</ul>${packs.filter(p => p.season === s && p.reviewed).map(p => `\n        ${packLink(p)}`).join("")}
+        <ul class="season-songs">${list.map(g => `<li><a href="/kids/songs/${g.slug}">${esc(g.title)}</a> <span>${songDate(g.date)}</span></li>`).join("")}</ul>${packs.filter(p => p.season === s && p.reviewed).map(p => `\n        ${packLink(p)}`).join("")}
       </section>`;
 }).join("\n")}`
   }));

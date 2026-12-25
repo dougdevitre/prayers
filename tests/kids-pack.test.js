@@ -155,6 +155,8 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
           const { [part]: gone, ...rest } = entry;
           assert.strictEqual(kit.needsPrint(p, rest, tmp), true, `${p.slug}: an entry with no ${part}`);
         }
+        // A recorded size that is not the PDF's, though the hash is: the size is compared too.
+        for (const bytes of [entry.bytes - 1, entry.bytes + 1]) assert.strictEqual(kit.needsPrint(p, { ...entry, bytes }, tmp), true, `${p.slug}: ${bytes} bytes recorded`);
         // One byte either way: the PDF another Chromium prints is 105 bytes off.
         for (const size of [entry.bytes - 1, entry.bytes + 1, entry.bytes + 105, 0]) {
           fs.writeFileSync(pdf, Buffer.alloc(size));
@@ -235,7 +237,7 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       assert.deepStrictEqual(kit.readFiles(json), packs.map(p => recordOf(p, dir)));
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   });
-  await test("a build that fails writes nothing: no folder where there was none, and where every pack is current no PDF, not even of the packs that printed before the one that failed, and no files.json; the browser is closed; and where a PDF cannot be written the record is left as it was", async () => {
+  await test("a pack that fails to print leaves nothing written: no folder where there was none, and where every pack is current no PDF, not even of the packs that printed before the one that failed, and no files.json; the browser is closed; and where a PDF cannot be written the record is left as it was", async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stand-kids-build-"));
     const dir = path.join(tmp, "packs");
     try {
@@ -315,7 +317,7 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       assert.strictEqual(path.relative(ROOT, path.join(kit.DIR, "files.json")).split(path.sep).join("/"), "kids/packs/files.json");
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   });
-  await test("the command line: --force forces, after npm's -- or kept by npm itself, a plain run forces nothing, and an argument the script does not know stops it before it builds, in the script as npm starts it too", async () => {
+  await test("the command line: --force forces, after npm's -- or kept by npm itself, a plain run forces nothing, and an argument the script does not know stops it before it builds; and the script as npm starts it, misspelt, plain and forced", async () => {
     const ran = [];
     const run = async options => { ran.push(options); return "built"; };
     assert.strictEqual(await kit.main([], {}, run), "built");
@@ -332,17 +334,51 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       await assert.rejects(kit.main(argv, { npm_config_force: "true" }, run), refusal(argv.filter(arg => arg !== "--force").join(" ")), JSON.stringify(argv));
     }
     assert.deepStrictEqual(ran, [], "a build was started with an argument the script does not know");
-    // The script itself, started as npm run build:kids-pack -- --froce starts it: the misspelt flag reaches it, and it stops with status 1 before it
-    // builds, saying which argument and what to write instead. It is given no Chromium to find, so a script that built all the same could print nothing.
-    const env = { ...process.env, CHROMIUM_PATH: path.join(os.tmpdir(), "stand-kids-no-chromium") };
+    // The script itself, as npm starts it. It is given a Chromium that is not there, so it can print nothing: what it does without one is what is asked.
+    // What it leaves behind goes in a temporary folder, and if it writes in kids/packs all the same, the files are put back.
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stand-kids-script-"));
+    const env = { ...process.env, TMPDIR: tmp, CHROMIUM_PATH: path.join(tmp, "no-chromium-here") };
     delete env.npm_config_force;
+    const script = (args, more = {}) => {
+      const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(ROOT, "scripts", "build-kids-pack.js"), ...args], { cwd: ROOT, env: { ...env, ...more }, encoding: "utf8" });
+      return { status, stdout, stderr };
+    };
     const state = () => fs.readdirSync(kit.DIR).sort().map(f => [f, fs.statSync(path.join(kit.DIR, f)).mtimeMs, sha256(fs.readFileSync(path.join(kit.DIR, f)))]);
-    const was = state();
-    const typo = spawnSync(process.execPath, [path.join(ROOT, "scripts", "build-kids-pack.js"), "--froce"], { cwd: ROOT, env, encoding: "utf8" });
-    assert.strictEqual(typo.status, 1, `${typo.stdout}${typo.stderr}`);
-    assert.strictEqual(typo.stdout, "");
-    assert.ok(typo.stderr.includes(refusal("--froce").message), typo.stderr);
-    assert.deepStrictEqual(state(), was, "the script wrote in kids/packs");
+    const was = state(), kept = was.map(([f]) => [path.join(kit.DIR, f), fs.readFileSync(path.join(kit.DIR, f))]);
+    try {
+      // npm run build:kids-pack -- --froce: it stops with status 1 before it builds, and says which argument and what to write instead.
+      const typo = script(["--froce"]);
+      assert.deepStrictEqual([typo.status, typo.stdout], [1, ""], typo.stderr);
+      assert.ok(typo.stderr.includes(refusal("--froce").message), typo.stderr);
+      // npm run build:kids-pack, with every pack current: a line for each, and no Chromium looked for.
+      const plain = script([]);
+      assert.deepStrictEqual([plain.status, plain.stdout], [0, packs.map(p => `· ${p.title}: unchanged → ${path.join("kids", "packs", p.file)}\n`).join("")],
+        `a plain run did not leave every pack as it is. If a pack's words have changed, run npm run build:kids-pack.\n${plain.stderr}`);
+      // npm run build:kids-pack --force: it goes for the Chromium it is given, and stops with status 1 when that is not there.
+      const forced = script([], { npm_config_force: "true" });
+      assert.deepStrictEqual([forced.status, forced.stdout], [1, ""], forced.stderr);
+      assert.ok(forced.stderr.includes(env.CHROMIUM_PATH), forced.stderr);
+      assert.deepStrictEqual(state(), was, "the script wrote in kids/packs");
+    } finally {
+      for (const [file, bytes] of kept) if (!fs.existsSync(file) || !fs.readFileSync(file).equals(bytes)) fs.writeFileSync(file, bytes);
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+  await test("printing a pack hands the PDF back and writes nothing, and refuses a page that runs over and a PDF of another page count", async () => {
+    // A pack under a file name of its own, so that a print that did write would leave a new file, and not write over a pack's PDF.
+    const p = { ...packs[0], file: "Stand-In-Pack.pdf" }, { pages } = kit.buildHtml(p);
+    const blank = async n => { const doc = await PDFDocument.create(); for (let i = 0; i < n; i++) doc.addPage(); return Buffer.from(await doc.save()); };
+    // A stand-in for the browser: `over` is what measuring the pages finds (the page, how far it runs over, a song sheet's type size), and `bytes` the PDF.
+    let closed = 0;
+    const browser = (over, bytes) => ({ newPage: async () => ({ route() {}, emulateMedia() {}, setContent() {}, evaluate: async () => over, pdf: async () => bytes, close() { closed++; } }) });
+    const good = await blank(pages), was = fs.readdirSync(kit.DIR).sort();
+    try {
+      assert.deepStrictEqual(await kit.print(browser([[1, 0, ""], [4, 0, "12.5pt"]], good), p), { bytes: good, pages, source: kit.fingerprint(p), sheets: ["12.5pt"] });
+      assert.deepStrictEqual(fs.readdirSync(kit.DIR).sort(), was, "print() wrote the PDF itself: the build writes it, once every pack has printed");
+      await assert.rejects(kit.print(browser([[8, 0, ""], [9, 429, ""], [12, 3, "8.5pt"]], good), p), { message: `${p.file} runs off the page: page 9 by 429px, page 12 by 3px` });
+      await assert.rejects(kit.print(browser([], await blank(pages - 1)), p), { message: `${p.file}: expected ${pages} pages, got ${pages - 1}` });
+      assert.strictEqual(closed, 3, "a page was left open");
+    } finally { fs.rmSync(path.join(kit.DIR, p.file), { force: true }); }
   });
   await test("every song of a pack's seasons has a lesson and a picture, in order, and no song is in two packs", () => {
     for (const p of packs) {
@@ -795,6 +831,18 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
     const all = [...html, path.join(ROOT, "index.html"), path.join(ROOT, "sitemap.xml")];
     for (const p of packs.filter(p => !p.reviewed)) {
       for (const f of all) assert.ok(!fs.readFileSync(f, "utf8").includes(p.file), `${path.relative(ROOT, f)} names ${p.file}`);
+    }
+  });
+  await test("the church year page gives every song of a season its date, which stays whole or breaks once, after its \"after\" or \"before\"", () => {
+    const rows = [...read(PAGES[0]).matchAll(/<li><a href="\/kids\/songs\/([^"]+)">[^<]+<\/a> <span>([^<]+)<\/span><\/li>/g)].map(m => [m[1], m[2]]);
+    const dated = songs.filter(g => g.date !== "Any time").map(g => [g.slug, g.date]);
+    assert.strictEqual(dated.length, 32);
+    // A space that may not break is a no-break one (\u00a0); the words are the song's own, in kids/songs.json.
+    assert.deepStrictEqual(rows.map(([slug, date]) => [slug, date.replace(/\u00a0/g, " ")]).sort(), dated.sort());
+    for (const [slug, date] of rows) {
+      const parts = date.split(" "), shown = `${slug}: ${JSON.stringify(date)}`;
+      assert.strictEqual(parts.length, /\b(after|before)\b/.test(date) ? 2 : 1, shown);
+      if (parts.length === 2) assert.ok(/\u00a0(after|before)$/.test(parts[0]), shown);
     }
   });
   if (failed) { console.error(`${failed} failed`); process.exit(1); }

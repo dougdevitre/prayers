@@ -20,8 +20,8 @@
 // the ones recorded, and whose PDF is the one recorded, by size and by hash,
 // is not printed again, so building again changes nothing in git and
 // releasing one pack leaves the others' files as they are. Nothing is written
-// until every pack that needs printing has printed, so a build that fails
-// leaves the folder as it was.
+// until every pack that needs printing has printed, so a pack that fails to
+// print leaves the folder as it was.
 //
 // The fingerprint is of the HTML and of nothing else. Two things change a PDF
 // and leave every fingerprint as it is: a new Chromium, which can print the
@@ -29,10 +29,11 @@
 // below: the viewport, the steps a song sheet's type takes down to fit its
 // page, the options of page.pdf). Build with --force after either.
 //
-// Two things read the record. tests/kids-pack.test.js holds each pack to it
-// by fingerprint, and each PDF by size, hash and page count. And the page
-// build, scripts/build-kids-pages.js, stops on it: a released pack whose
-// record is behind its words is not linked.
+// The record is read by the tests and by the page build. tests/kids-pack.test.js
+// holds each pack to it by fingerprint, and each PDF by size, hash and page
+// count; tests/kids-sheets.test.js takes from it the packs whose type it
+// checks. The page build, scripts/build-kids-pages.js, stops on it: a released
+// pack whose record is behind its words is not linked.
 //
 // Until a pack's text is reviewed (`reviewed` in its content file), its PDF
 // carries a draft note and no page on the site links to it.
@@ -335,8 +336,10 @@ const startChromium = () => require("playwright").chromium.launch({ executablePa
  * entry as they are, Chromium is started only if something has to be printed,
  * and files.json is written only if its text changes: on an unchanged tree
  * the build writes nothing. Nothing is written until every pack that needs
- * printing has printed, the PDFs first and then files.json, so a build that
- * fails leaves the folder as it was.
+ * printing has printed, so a pack that fails to print leaves the folder as it
+ * was. Then the PDFs are written, and files.json last: if a PDF cannot be
+ * written the record stays as it was, and the next build prints again what no
+ * longer matches it.
  *
  * A files.json that cannot be read stops the build, unless it is forced: a
  * forced build needs no record, and writes the file again.
@@ -378,8 +381,9 @@ async function build({ force = false, dir = DIR, launch = startChromium, print: 
  * The command line. `--force` prints every pack. So does npm's own --force:
  * `npm run build:kids-pack --force`, without the `--`, never reaches this
  * script as an argument, since npm keeps it, and npm_config_force is how npm
- * says so. Any other argument stops the build before it starts, so a misspelt
- * flag is not taken for a plain build.
+ * says so. Any other argument that reaches the script stops the build before
+ * it starts. A misspelt flag typed without the `--` does not reach it: npm
+ * keeps that one too, and the build is a plain one.
  */
 async function main(argv = process.argv.slice(2), env = process.env, run = build) {
   const unknown = argv.filter(arg => arg !== "--force");
@@ -387,6 +391,6 @@ async function main(argv = process.argv.slice(2), env = process.env, run = build
   return run({ force: argv.includes("--force") || env.npm_config_force === "true" });
 }
 
-module.exports = { packs, buildHtml, lessonColors, DAY_COLOR, fingerprint, readFiles, needsPrint, build, main, easter, stJoseph, holyFamily, epiphanySunday, baptism, dateOf, yearHead, pathOf, DIR };
+module.exports = { packs, buildHtml, lessonColors, DAY_COLOR, fingerprint, readFiles, needsPrint, print, build, main, easter, stJoseph, holyFamily, epiphanySunday, baptism, dateOf, yearHead, pathOf, DIR };
 
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

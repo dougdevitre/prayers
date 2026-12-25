@@ -144,6 +144,13 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       assert.strictEqual(new Set(want).size, want.length, `${p.slug}: two pages would have the same bookmark`);
       assert.deepStrictEqual(sheets.outlineOf(await printed(p)), want.map((title, i) => ({ title, page: i + 1 })), `${p.file}: run npm run build:kids-pack -- --force`);
     }
+    // A bookmark goes to the top of its page and leaves the reader's zoom as it is (the 0), and a pack does not open with the list of them showing.
+    for (const p of packs) {
+      const pdf = await printed(p), pages = pdf.getPages(), to = [];
+      for (let item = pdf.catalog.lookup(PDFName.of("Outlines")).lookup(PDFName.of("First")); item; item = item.lookup(PDFName.of("Next"))) to.push(item.lookup(PDFName.of("Dest")).toString());
+      assert.deepStrictEqual(to, pages.map(page => `[ ${page.ref} /XYZ 0 792 0 ]`), p.file);
+      assert.ok(!pdf.catalog.has(PDFName.of("PageMode")), `${p.file} opens with its bookmarks showing`);
+    }
     const names = sheets.outlineOf(await printed(christmas)).map(b => b.title);
     assert.deepStrictEqual([...names.slice(0, 6), ...names.slice(-3)], ["Christmas Season", "Leading a session", "Christmas: lesson", "Christmas: words and motions", "Christmas: coloring page",
       "St. Stephen: lesson", "My twelve days of Christmas", "A note for home", "Una nota para la casa"]);
@@ -160,13 +167,17 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       "easter-season": "A winding road of 50 numbered steps. It ends at a star with the word “Pentecost!” in it."
     };
     for (const p of packs) {
+      // Under each description is its own drawing, and both are on their song's page.
+      const drawn = kit.buildHtml(p).html.split("<section ").filter(part => part.includes('<p class="cap">'));
+      assert.strictEqual(drawn.length, p.lessons.length, p.slug);
+      p.lessons.forEach((l, i) => assert.ok(drawn[i].includes(`aria-label="${ART[l.slug].alt}" class="line">${ART[l.slug].svg}</svg>`), `${l.slug}: the picture is another song's`));
       const pdf = await printed(p), pages = sheets.pageRuns(pdf);
       assert.deepStrictEqual(described(pdf), [...p.lessons.map((l, i) => [5 + 3 * i, ART[l.slug].alt]), [3 + 3 * p.lessons.length, roads[p.slug]]], p.file);
       // Letters outlined with CSS are drawn twice, the inside and then the line: a screen reader said “ChristmasChristmas”. The title is the only type of 36 points.
       p.lessons.forEach((l, i) => assert.strictEqual(pages[4 + 3 * i].filter(r => Math.round(r.size) === 36).map(r => r.text).join(""), titleOf(l.slug), `${p.file}, page ${5 + 3 * i}`));
     }
   });
-  await test("no type in a printed pack is smaller than 8 points, and words too long for the line beside a label go on under the words, not under the label", async () => {
+  await test("no type in a printed pack is smaller than 8 points, and in a Kid Moment a question too long for the line beside its label goes on under its words, not under the label", async () => {
     const pages = {};
     for (const p of packs) {
       pages[p.slug] = sheets.pageRuns(await printed(p));
@@ -174,7 +185,7 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       const small = pages[p.slug].flatMap((runs, i) => runs.filter(r => r.text.trim() && r.size < 7.99).map(r => `page ${i + 1}, ${r.size.toFixed(2)} points: ${r.text}`));
       assert.deepStrictEqual(small, [], p.file);
     }
-    // The two questions in the packs that are longer than their line.
+    // The two Kid Moments in the packs with a question longer than its line. In a verse or an opener the words may start again under the label, as on the single sheets.
     for (const [p, page, line, rest] of [[christmas, 19, "What gift would you bring to", "Jesus?"], [lent, 4, "What small thing could you give", "up for Lent?"]]) {
       const [label, start, end] = ["LEADER", line, rest].map(words => pages[p.slug][page - 1].filter(r => r.text.trim() === words).pop());
       assert.ok(label && start && end, `${p.file}, page ${page}: “${line} ${rest}” is not set as it was`);

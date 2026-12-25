@@ -97,7 +97,7 @@ module.exports = {
     {
       slug: "holy-family",
       ref: "Luke 2:39–40; Luke 2:51–52",
-      tell: "Mary and Joseph took the child Jesus home to the town of Nazareth. There Jesus grew, as every child grows. His body grew strong, his mind grew wise, and God was always close to him. He listened to Mary and Joseph and did as they asked. Mary remembered all that happened and kept it in her heart. Year by year Jesus grew taller and wiser. God loved him, and the people around him loved him too.",
+      tell: "Mary and Joseph took the child Jesus home to the town of Nazareth. There Jesus grew, as every child grows. His body grew strong, his mind grew wise, and God was always close to him. Jesus listened to Mary and Joseph and did as they asked. Mary remembered all that happened and kept it in her heart. Year by year Jesus grew taller and wiser. God loved him, and the people around him loved him too.",
       talk: ["What do you think Jesus did to help at home in Nazareth?", "What helps you to grow strong and wise?", "How can we love and help each other in this group?"],
       make: {
         title: "A chain of helping",
@@ -160,7 +160,7 @@ module.exports = {
     {
       slug: "baptism-of-the-lord",
       ref: "Matthew 3:13–17",
-      tell: "When Jesus was grown up, he went to the Jordan River, where a man named John was baptizing people. Jesus asked John to baptize him. John was surprised: he thought Jesus should be the one to baptize him! But Jesus said it was the right thing to do, and John agreed. As Jesus stepped out of the river, heaven opened above him, and the Holy Spirit came to him like a dove. A voice from heaven said that Jesus was God’s beloved Son, and that God was pleased with him.",
+      tell: "When Jesus was grown up, he went to the Jordan River, where a man named John was baptizing people. Jesus asked John to baptize him. John was surprised: he thought Jesus should be the one to baptize him! But Jesus said it was the right thing to do, so John baptized him. As Jesus stepped out of the river, heaven opened above him, and the Holy Spirit came to him like a dove. A voice from heaven said that Jesus was God’s beloved Son, and that God was pleased with him.",
       talk: ["Why do you think John was surprised?", "What do you like about water?", "God called Jesus his beloved Son. How does it feel to hear that you are loved?"],
       make: {
         title: "A river of names",

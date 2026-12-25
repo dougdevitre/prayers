@@ -584,15 +584,21 @@ function bookFaults(texts, book) {
   return faults;
 }
 
-/** Bookmarks, one a line: `items` are { title, page } with page counted from 1. The PDF opens with them showing, unless `show` is false. */
-function addOutline(pdf, items, { show = true } = {}) {
+/**
+ * Bookmarks, one a line: `items` are { title, page } with page counted from 1.
+ * The PDF opens with them showing, unless `show` is false. A bookmark fits its
+ * page to the window or, with `keepZoom`, goes to the top of it and leaves the
+ * size the reader has set.
+ */
+function addOutline(pdf, items, { show = true, keepZoom = false } = {}) {
   const { PDFName, PDFHexString } = require("pdf-lib");
   const ctx = pdf.context;
   const pages = pdf.getPages();
   const root = ctx.nextRef();
   const refs = items.map(() => ctx.nextRef());
   items.forEach((it, i) => {
-    const d = ctx.obj({ Parent: root, Dest: [pages[it.page - 1].ref, "Fit"] });
+    const page = pages[it.page - 1];
+    const d = ctx.obj({ Parent: root, Dest: keepZoom ? [page.ref, "XYZ", 0, page.getHeight(), 0] : [page.ref, "Fit"] });
     d.set(PDFName.of("Title"), PDFHexString.fromText(it.title));
     if (i > 0) d.set(PDFName.of("Prev"), refs[i - 1]);
     if (i < items.length - 1) d.set(PDFName.of("Next"), refs[i + 1]);

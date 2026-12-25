@@ -27,7 +27,8 @@
 // and leave every fingerprint as it is: a new Chromium, which can print the
 // same HTML differently, and a change to how this script prints (print(),
 // below: the viewport, the steps a song sheet's type takes down to fit its
-// page, the options of page.pdf). Build with --force after either.
+// page, the options of page.pdf, the bookmarks, which addOutline() in
+// scripts/build-kids-sheets.js writes). Build with --force after either.
 //
 // The record is read by the tests and by the page build. tests/kids-pack.test.js
 // holds each pack to it by fingerprint, and each PDF by size, hash and page
@@ -138,8 +139,9 @@ const DAY_CSS = `.color.day h2 text{stroke:var(--ink)}
 `;
 // A coloring page's title: letters with an outline and nothing inside, drawn
 // as SVG. CSS draws an outlined letter twice, the inside and then the line, and
-// the PDF then holds the title twice, for a screen reader and for a search.
-const outlined = title => `<h2><svg><text x="50%" y=".862em">${esc(title)}</text></svg></h2>`;
+// the PDF then holds the title twice, for a screen reader and for a search. It
+// stands where CSS set it. SVG text does not wrap: print() measures it.
+const outlined = title => `<h2><svg><text x="50%" y=".8538em">${esc(title)}</text></svg></h2>`;
 
 /** The colors a lesson's pages wear: its day's own where the pack names one, else its song's season's. */
 function lessonColors(l, g) {
@@ -300,8 +302,10 @@ function readFiles(file = FILES_JSON) {
  * Prints a pack and hands back the PDF, unwritten: its bytes, its page count,
  * the fingerprint of the HTML it was printed from and the type size each song
  * sheet came to. Its bookmarks are put in here, one a page: Chromium's own are
- * the headings, every verse and chorus of every song among them. How this
- * prints is in no fingerprint: after a change here, build with --force.
+ * the headings, every verse and chorus of every song among them. Like
+ * Chromium's, they leave the reader's zoom as it is, for whoever reads the page
+ * enlarged. How this prints is in no fingerprint: after a change here, build
+ * with --force.
  */
 async function print(browser, pack) {
   const page = await browser.newPage({ viewport: { width: Math.round(7.3 * 96), height: 1000 }, colorScheme: "light" });
@@ -312,9 +316,12 @@ async function print(browser, pack) {
     await page.setContent(html, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     // Each song sheet steps its type down until it fits its page, as the
-    // single sheets do; then nothing anywhere may run off its page.
+    // single sheets do; then nothing anywhere may run off its page. An outlined
+    // title that is too long runs off it without counting as overflow, so it is
+    // measured, with the 3px that its outline adds.
     const over = await page.evaluate(() => {
-      const spill = el => Math.max(el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth);
+      const tooWide = title => Math.ceil(title.getBBox().width + 3 - title.ownerSVGElement.clientWidth);
+      const spill = el => Math.max(el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth, ...[...el.querySelectorAll(".color h2 text")].map(tooWide));
       for (const el of document.querySelectorAll(".sheet")) {
         for (let fs = 12.5; spill(el) > 0 && fs > 8.5; fs -= 0.25) el.style.setProperty("--fs", `${fs}pt`);
       }
@@ -325,7 +332,7 @@ async function print(browser, pack) {
     const pdf = await require("pdf-lib").PDFDocument.load(await page.pdf({ format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true }), { updateMetadata: false });
     const count = pdf.getPageCount();
     if (count !== pages) throw new Error(`${pack.file}: expected ${pages} pages, got ${count}`);
-    sheets.addOutline(pdf, bookmarks.map((title, i) => ({ title, page: i + 1 })), { show: false });
+    sheets.addOutline(pdf, bookmarks.map((title, i) => ({ title, page: i + 1 })), { show: false, keepZoom: true });
     return { bytes: Buffer.from(await pdf.save()), pages, source: sha256(html), sheets: over.filter(o => o[2]).map(o => o[2]) };
   } finally { await page.close(); }
 }

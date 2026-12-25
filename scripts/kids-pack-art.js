@@ -139,7 +139,7 @@ const ART = {
     <circle cx="328" cy="586" r="21"/><circle cx="372" cy="586" r="21"/>` },
 
   "epiphany": { caption: "What gift would you bring to Jesus? Draw it under the star.",
-    alt: "A big star shines over three gifts, each with its name under it: a chest of gold, a bowl of frankincense with smoke rising from it, and a bottle of myrrh.", svg: `
+    alt: "A big star, with four small stars around it, shines over three gifts, each with its name under it: a chest of gold, a bowl of frankincense with smoke rising from it, and a bottle of myrrh.", svg: `
     ${star(350, 185, 112, 0.42)}${rays(350, 185, 130, 160, 11, 180, 360)}
     ${[[80, 90, 22], [620, 100, 24], [110, 300, 14], [600, 320, 16]].map(s => star(...s)).join("")}
     ${at(140, 640, 1.3, 0, `<path d="M-64 -62V-110C-64 -130 -50 -140 -30 -140H30C50 -140 64 -130 64 -110V-62Z"/>${[[-40, -70], [-13, -78], [14, -76], [40, -68]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="16"/>`).join("")}<path d="M-70 -62H70V0H-70Z"/><circle cx="0" cy="-32" r="7"/>`)}
@@ -163,7 +163,7 @@ const ART = {
 
   // ---- The Lent and Holy Week pack.
   "ash-wednesday": { caption: "Draw yourself on the path.",
-    alt: "A path winds up a hill to a cross, with the sun rising behind it. Three signs beside the path say “Pray,” “Fast” and “Give.”", svg: `
+    alt: "A path winds up a hill to a cross, with the sun rising behind it. Three signs beside the path say “Pray,” “Fast” and “Give.” Three flowers grow on the hill.", svg: `
     <circle cx="350" cy="250" r="118"/>${rays(350, 250, 138, 190, 13, 180, 360)}
     <path d="M0 400C120 300 240 270 350 270S580 300 700 400V760H0Z"/>
     ${cross(350, 92, 190, 28, 58)}
@@ -225,7 +225,7 @@ const ART = {
     ${flower(90, 640, 1.15)}${flower(190, 600, 1)}${flower(510, 600, 1)}${flower(610, 640, 1.15)}${flower(350, 650, 1.1)}` },
 
   "holy-saturday": { caption: "Wait, wait, wait and see.",
-    alt: "A tomb under the night stars, with a round stone in front of its doorway. Beside it burns a tall candle with a cross on it.", svg: `
+    alt: "A tomb under the night stars, with a round stone in front of its doorway. Beside it burns a tall candle with a cross on it. Two flowers grow in front.", svg: `
     ${[[80, 90, 26], [180, 190, 18], [250, 70, 20], [610, 80, 26], [430, 170, 18], [420, 60, 16], [60, 290, 18]].map(s => star(...s)).join("")}
     <path d="M0 470C70 330 170 300 260 310C380 320 440 400 470 500V760H0Z"/>
     <path d="M110 640V520C110 420 270 420 270 520V640Z"/>

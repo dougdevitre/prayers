@@ -743,10 +743,11 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       assert.ok(html.includes(`<section class="page " lang="es"`) && html.includes(es.title), p.slug);
     }
   });
-  await test("no list of supplies and no idea for home says a word twice in a row", () => {
-    // Punctuation between the two changes nothing: “blue paper, paper”, and “Sing.” before “Sing a carol”.
-    const twice = words => (/(?<!\p{L})(\p{L}+)\P{L}+\1(?!\p{L})/iu.exec(words) || [""])[0];
-    assert.deepStrictEqual(["blue paper, paper, tape", "Sing. Sing a carol", "Paper, crayons, glue, yellow paper", "Paper strips, tape"].map(twice), ["paper, paper", "Sing. Sing", "", ""]);
+  await test("no list of supplies and no idea for home says a word, or a few, twice in a row", () => {
+    // Punctuation between the two changes nothing: “blue paper, paper”, and “Sing.” before “Sing a carol”. Two things that rightly meet so, such as green paper and paper cups, go in another order.
+    const twice = words => (/(?<!\p{L})(\p{L}+(?: \p{L}+)*)\P{L}+\1(?!\p{L})/iu.exec(words) || [""])[0];
+    assert.deepStrictEqual(["blue paper, paper, tape", "Sing. Sing a carol", "A strip of blue paper, blue paper", "Paper, crayons, glue, yellow paper", "Paper strips, tape"].map(twice),
+      ["paper, paper", "Sing. Sing", "blue paper, blue paper", "", ""]);
     for (const p of packs) {
       for (const l of p.lessons) assert.strictEqual(twice(l.make.need), "", `${p.slug}, ${l.slug}: ${l.make.need}`);
       for (const t of p.letters) for (const idea of t.list) assert.strictEqual(twice(idea.join(" ")), "", `${p.slug}, ${t.lang}: ${idea.join(" ")}`);

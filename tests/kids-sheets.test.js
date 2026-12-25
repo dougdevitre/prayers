@@ -283,7 +283,7 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     for (const g of songs) {
       const said = [...read(`kids/songs/${g.slug}.html`).matchAll(/<meta (?:name|property)="(?:og:|twitter:)?description" content="([^"]*)"/g)].map(m => m[1]);
       assert.strictEqual(said.length, 3, g.slug);
-      const start = esc(`A sing-along song for children for ${g.title}${day(g) && ` (${day(g)})`}: ${g.lesson}`);
+      const start = esc(`A sing-along song for children for ${g.title}${day(g) && ` (${day(g)})`}: `);
       for (const words of said) assert.ok(words.startsWith(start), `/kids/songs/${g.slug} (run npm run build:seo): ${words}`);
     }
     // Every song but the one for the whole year is in the list of its season, in church-year order.

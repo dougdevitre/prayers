@@ -176,6 +176,8 @@ const packLink = p => p.reviewed
   : "";
 
 const seasonPill = s => `<span class="season-pill season-${SEASONS[s].cls}">${esc(s)}</span>`;
+// The day a song is for, to follow its title. Easter Sunday's day is "Easter": the title has said it, so nothing follows.
+const dayAfterTitle = g => g.title.includes(g.date) ? "" : g.date;
 
 // A wide card: poster beside the words, for the one song a page features.
 function featureCard(g) {
@@ -322,7 +324,7 @@ ${r.songs.map(songCard).join("\n")}
       site, relPath: `/kids/songs/${g.slug}`, current: null, type: "video.other", image: og(g.slug), imageAlt: `Share card for the kids song ${g.title}: ${g.lesson}`,
       card: g.slug, shareLabel: "Share this song", shareText: `Sing along with the kids song “${g.title}”: ${g.lesson}`,
       title: `${g.title} — kids song — Stand`,
-      description: clip(`A sing-along song for children for ${g.title} (${g.date}): ${g.lesson} With captions, lyrics and hand motions.`, 160),
+      description: clip(`A sing-along song for children for ${g.title}${dayAfterTitle(g) && ` (${dayAfterTitle(g)})`}: ${g.lesson} With captions, lyrics and hand motions.`, 160),
       main: `      <article class="devotional song-page">
         <p class="eyebrow"><a href="/kids/songs">Songs</a></p>
         <div class="title-row"><div><p class="day-number">Song ${g.n} · ${seasonAndDay(g).map((words, i) => i ? esc(words) : seasonPill(words)).join(" · ")}</p><h1>${esc(g.title)}</h1></div></div>
@@ -386,7 +388,7 @@ ${SEASON_ORDER.map(s => {
   return `      <section class="landing-section season-block season-${SEASONS[s].cls}-edge">
         <h2>${seasonPill(s)} <span class="season-color">${esc(SEASONS[s].color)}</span></h2>
         <p>${esc(SEASONS[s].about)}</p>
-        <ul class="season-songs">${list.map(g => `<li><a href="/kids/songs/${g.slug}">${esc(g.title)}</a> <span>${esc(g.date)}</span></li>`).join("")}</ul>${packs.filter(p => p.season === s && p.reviewed).map(p => `\n        ${packLink(p)}`).join("")}
+        <ul class="season-songs">${list.map(g => `<li><a href="/kids/songs/${g.slug}">${esc(g.title)}</a>${dayAfterTitle(g) && ` <span>${esc(dayAfterTitle(g))}</span>`}</li>`).join("")}</ul>${packs.filter(p => p.season === s && p.reviewed).map(p => `\n        ${packLink(p)}`).join("")}
       </section>`;
 }).join("\n")}`
   }));

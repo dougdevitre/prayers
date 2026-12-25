@@ -278,6 +278,20 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
       assert.ok(above.includes(`<span class="season-pill season-${LABEL[g.season]}">${g.season}</span>`), `/kids/songs/${g.slug}: the season is not on the label of its color`);
     }
   });
+  await test("a song's day follows its title in its page's description and in its season's list on the church-year page, and nothing follows Easter Sunday, whose day is “Easter”", () => {
+    const day = g => g.slug === "easter-sunday" ? "" : g.date;
+    for (const g of songs) {
+      const said = [...read(`kids/songs/${g.slug}.html`).matchAll(/<meta (?:name|property)="(?:og:|twitter:)?description" content="([^"]*)"/g)].map(m => m[1]);
+      assert.strictEqual(said.length, 3, g.slug);
+      const start = esc(`A sing-along song for children for ${g.title}${day(g) && ` (${day(g)})`}: ${g.lesson}`);
+      for (const words of said) assert.ok(words.startsWith(start), `/kids/songs/${g.slug} (run npm run build:seo): ${words}`);
+    }
+    // Every song but the one for the whole year is in the list of its season, in church-year order.
+    const lists = [...read("kids/church-year.html").matchAll(/<h2><span class="season-pill [^"]*">([^<]*)<\/span>.*?<ul class="season-songs">(.*?)<\/ul>/gs)].map(m => [m[1], m[2]]);
+    assert.deepStrictEqual(lists.map(([season]) => season).sort(), [...new Set(songs.map(g => g.season))].filter(s => s !== "All seasons").sort());
+    for (const [season, list] of lists) assert.strictEqual(list, songs.filter(g => g.season === season)
+      .map(g => `<li><a href="/kids/songs/${g.slug}">${esc(g.title)}</a>${day(g) && ` <span>${esc(day(g))}</span>`}</li>`).join(""), `/kids/church-year, ${season} (run npm run build:seo)`);
+  });
   await test("nothing on a leader's sheet is printed smaller than 8 points: not a label, and not the footer", async () => {
     for (const s of of("sheet")) {
       const on = await pieces(s);

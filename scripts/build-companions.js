@@ -49,11 +49,15 @@ const { SITE, OUT_DIR, journeyFor, appLink, daysFor, weekGroups, makeQr, support
 
 const HOST = new URL(SITE).host;
 
-// The three files, each with its own flag.
+// The three files, each on its own line: its flag, and the edition line it
+// prints on its first page. A file is released on its own, so its month is
+// checked on its own line when its flag is set (README, "Releasing a
+// preview"). The other two lines stay as they are, and those files are not
+// printed again.
 const FILES = [
-  { kind: "guide", lang: "en", file: "Stand-Leader-Guide.pdf", reviewed: false },
-  { kind: "cards", lang: "en", file: "Stand-Moment-Cards.pdf", reviewed: false },
-  { kind: "cards", lang: "es", file: "Stand-Tarjetas-Momentos-Dificiles.pdf", reviewed: false }
+  { kind: "guide", lang: "en", file: "Stand-Leader-Guide.pdf", reviewed: false, edition: "First edition, December 2026." },
+  { kind: "cards", lang: "en", file: "Stand-Moment-Cards.pdf", reviewed: false, edition: "First edition, December 2026." },
+  { kind: "cards", lang: "es", file: "Stand-Tarjetas-Momentos-Dificiles.pdf", reviewed: false, edition: "Primera edición, diciembre de 2026." }
 ];
 const fileFor = (kind, lang) => FILES.find(f => f.kind === kind && f.lang === lang);
 
@@ -68,12 +72,12 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 // What a download page says about each companion, once it is released.
 const PAGE_COPY = {
   en: {
-    kicker: "Also to print", heading: "For a group, and for a hard moment",
+    kicker: "Also to print", heading: "For a group, and for a hard moment", headingGuide: "For a group", headingCards: "For a hard moment",
     guide: { heading: "Small-group leader guide", body: () => "For a volunteer leading a group through the 30-day workbook in six meetings: how to set up the group, a plan for each meeting, questions for each week, and what to do when someone needs more help.", button: "Download the leader guide" },
     cards: { heading: "Hard-moment cards", body: n => `${n} cards in large type, one for each hard moment, each with a prayer and one step from the app. For a bag, the car or the fridge.`, button: "Download the cards" }
   },
   es: {
-    kicker: "También para imprimir", heading: "Para un grupo y para un momento difícil",
+    kicker: "También para imprimir", heading: "Para un grupo y para un momento difícil", headingGuide: "Para un grupo", headingCards: "Para un momento difícil",
     guide: { heading: "Guía para acompañar un grupo pequeño (en inglés)", body: () => "Para una persona voluntaria que acompaña a un grupo por el cuaderno de 30 días en seis encuentros: cómo organizar el grupo, un plan para cada encuentro, preguntas para cada semana y qué hacer cuando alguien necesita más ayuda. Por ahora está solo en inglés.", button: "Descargar la guía (en inglés)" },
     cards: { heading: "Tarjetas para momentos difíciles", body: n => `${n} tarjetas en letra grande, una para cada momento difícil, cada una con una oración y un paso tomados de la app. Para el bolso, el auto o el refrigerador.`, button: "Descargar las tarjetas" }
   }
@@ -85,6 +89,8 @@ const PAGE_COPY = {
  * none is released. `published` is workbook/files.json's list, for each
  * file's pages and size; `details`, `size` and `paper` are the page's own
  * (scripts/build-day-pages.js), so a companion's line reads like a workbook's.
+ * On the Spanish page the link to the guide says the file is in English
+ * (hreflang); the link's own words are Spanish, so it carries no lang.
  */
 function pageSection(lang, published, { details, size, paper }, files = FILES) {
   const list = offered(lang, files);
@@ -97,14 +103,17 @@ function pageSection(lang, published, { details, size, paper }, files = FILES) {
     return `          <div class="feature-card download-card">
             <h3>${esc(E.heading)}</h3>
             <p>${esc(E.body(MOMENTS.length))}</p>
-            <a class="complete-button" href="/workbook/${f.file}" download type="application/pdf"${f.lang === lang ? "" : ` hreflang="${f.lang}" lang="${f.lang}"`}>${esc(E.button)}</a>
+            <a class="complete-button" href="/workbook/${f.file}" download type="application/pdf"${f.lang === lang ? "" : ` hreflang="${f.lang}"`}>${esc(E.button)}</a>
             <p class="landing-fineprint">${esc(details({ pages: f.pages, paper, size: size(f.bytes) }))}</p>
           </div>`;
   });
+  // The heading names only what the page offers: the guide, the cards, or both.
+  const kinds = new Set(list.map(c => c.kind));
+  const heading = kinds.size > 1 ? P.heading : kinds.has("guide") ? P.headingGuide : P.headingCards;
   return `
       <section class="landing-section">
         <p class="section-kicker">${esc(P.kicker)}</p>
-        <h2>${esc(P.heading)}</h2>
+        <h2>${esc(heading)}</h2>
         <div class="feature-grid">
 ${cards.join("\n")}
         </div>
@@ -149,12 +158,13 @@ for (const m of MOMENTS) {
   if (!tracks[m.track] || !tracks[m.track].days[m.day - 1]) throw new Error(`the "${m.id}" card names ${m.track} day ${m.day}, which content.js does not have`);
 }
 
-// The cards' own words. Everything else on a card is the app's text.
+// The cards' own words. Everything else on a card is the app's text. The
+// edition line is the file's own, read from its line in FILES each time.
 const CARDS_COPY = {
   en: {
     docTitle: "Stand — Hard-moment cards",
     series: "Hard-moment cards",
-    edition: "First edition, December 2026.",
+    get edition() { return fileFor("cards", "en").edition; },
     preview: "Preview. The Stand project has not yet reviewed these cards; a later edition will follow that review.",
     previewFoot: "Preview, awaiting review",
     kicker: "For a hard moment",
@@ -177,7 +187,7 @@ const CARDS_COPY = {
   es: {
     docTitle: "Stand — Tarjetas para momentos difíciles",
     series: "Tarjetas para momentos difíciles",
-    edition: "Primera edición, diciembre de 2026.",
+    get edition() { return fileFor("cards", "es").edition; },
     preview: "Vista previa. El proyecto Stand aún no ha revisado estas tarjetas; una edición posterior seguirá esa revisión.",
     previewFoot: "Vista previa, pendiente de revisión",
     kicker: "Para un momento difícil",
@@ -414,7 +424,7 @@ function meetingPlan() {
 const GUIDE_COPY = {
   docTitle: "Stand — Small-group leader guide",
   series: "Leader guide",
-  edition: "First edition, December 2026.",
+  get edition() { return fileFor("guide", "en").edition; },
   preview: "Preview. The Stand project has not yet reviewed this guide; a later edition will follow that review.",
   previewFoot: "Preview, awaiting review",
   coverKicker: "A guide for small-group leaders",

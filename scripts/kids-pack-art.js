@@ -45,7 +45,112 @@ const HAND = `<rect x="-42" y="-10" width="84" height="100"/>${[[-42, -200, 80],
 // A dove flying down toward us, wings lifted, centered on the origin.
 const DOVE = `<path d="M-30 -66C-70 -110 -70 -150 -44 -160C-30 -166 -18 -150 -14 -136C-12 -160 12 -160 14 -136C18 -150 30 -166 44 -160C70 -150 70 -110 30 -66Z"/>${[-1, 1].map(s => `<path d="M${s * 20} -50C${s * 60} -150 ${s * 150} -220 ${s * 250} -230C${s * 262} -190 ${s * 240} -160 ${s * 215} -150C${s * 228} -118 ${s * 205} -90 ${s * 178} -84C${s * 186} -54 ${s * 160} -30 ${s * 132} -28C${s * 100} 0 ${s * 60} 30 ${s * 30} 40Z"/>`).join("")}<path d="M0 112C-52 72 -56 -20 -40 -70C-20 -90 20 -90 40 -70C56 -20 52 72 0 112Z"/><circle cx="0" cy="96" r="36"/><path d="M-11 126L0 152L11 126Z"/><circle cx="-13" cy="92" r="2.5"/><circle cx="13" cy="92" r="2.5"/>`;
 
+// A small round loaf, flat side down, centered on the origin.
+const LOAF = `<path d="M-58 22C-64 -22 -32 -44 0 -44C32 -44 64 -22 58 22Z"/><path d="M-26 -27L-17 -4M-2 -33L5 -9M24 -27L29 -5"/>`;
+// A simple figure, standing on the origin: a robe like a bell, `h` tall and `w` wide at the hem, under a round head of
+// radius `r` with a ring of light behind it. `veil` drapes the head and shoulders, `beard` rounds the chin and `belt`
+// ties the robe.
+const person = (h, w, r, { veil = false, beard = false, belt = false } = {}) => {
+  const cy = -h - r + 12;
+  const p = (x, y) => `${n(x * r)} ${n(cy + y * r)}`, q = (x, y) => `${n(x * w)} ${n(y * h)}`;
+  return `<circle cx="0" cy="${cy}" r="${r + 17}"/>${veil ? `<path d="M${p(-1.6, 2.35)}C${p(-1.78, -0.24)} ${p(-0.6, -1.32)} ${p(0, -1.32)}C${p(0.6, -1.32)} ${p(1.78, -0.24)} ${p(1.6, 2.35)}Z"/>` : ""}
+<path d="M${q(-0.5, 0)}C${q(-0.5, -0.62)} ${q(-0.27, -1)} ${q(0, -1)}C${q(0.27, -1)} ${q(0.5, -0.62)} ${q(0.5, 0)}Z"/>${belt ? `<path d="M${q(-0.43, -0.5)}Q${q(0, -0.43)} ${q(0.43, -0.5)}" fill="none"/>` : ""}${veil ? `<path d="M${q(-0.1, -0.88)}C${q(-0.16, -0.6)} ${q(-0.25, -0.25)} ${q(-0.29, 0)}M${q(0.1, -0.88)}C${q(0.16, -0.6)} ${q(0.25, -0.25)} ${q(0.29, 0)}" fill="none"/>` : ""}
+<circle cx="0" cy="${cy}" r="${r}"/>${beard ? `<path d="M${p(-1, 0.05)}C${p(-1, 1)} ${p(-0.5, 1.42)} ${p(0, 1.42)}C${p(0.5, 1.42)} ${p(1, 1)} ${p(1, 0.05)}C${p(0.9, 0.6)} ${p(0.45, 0.84)} ${p(0, 0.84)}C${p(-0.45, 0.84)} ${p(-0.9, 0.6)} ${p(-1, 0.05)}Z"/>` : ""}
+<circle cx="${n(-r * 0.36)}" cy="${n(cy - r * 0.1)}" r="2.5"/><circle cx="${n(r * 0.36)}" cy="${n(cy - r * 0.1)}" r="2.5"/><path d="M${p(-0.3, 0.26)}Q${p(0, 0.56)} ${p(0.3, 0.26)}" fill="none"/>`;
+};
+
 const ART = {
+  // ---- The Christmas season pack.
+  "christmas": { caption: "Who came to see baby Jesus? Draw them by the manger.", svg: `
+    ${star(350, 112, 72)}${rays(350, 112, 90, 106, 9, 180, 360)}
+    ${[[96, 96, 22], [604, 84, 24], [524, 204, 15], [176, 208, 15]].map(s => star(...s)).join("")}
+    <path d="M96 330H128V640H96ZM572 330H604V640H572Z"/>
+    <path d="M40 352L350 190L660 352V388L350 228L40 388Z"/>
+    <path d="M296 566H322L424 640H398ZM404 566H378L276 640H302Z"/>
+    <circle cx="292" cy="484" r="44"/>
+    <ellipse cx="374" cy="500" rx="80" ry="30" transform="rotate(-3 374 500)"/>
+    <path d="M338 474C350 488 350 512 338 526M392 470C404 486 404 512 392 528" fill="none"/>
+    <circle cx="292" cy="484" r="28"/><circle cx="283" cy="480" r="2.5"/><circle cx="301" cy="480" r="2.5"/><path d="M284 493Q292 501 300 493" fill="none"/>
+    <path d="M232 520H468L444 590H256Z"/><path d="M246 556H454" fill="none"/>
+    <path d="M244 520L252 546L262 522L274 550L284 522L296 544L304 520ZM398 520L408 546L418 522L430 548L440 522L450 542L456 520Z"/>
+    <path d="M0 640H700V760H0Z"/>` },
+
+  "st-stephen": { caption: "What can you share today?", svg: `
+    ${at(350, 66, 1.4, 0, `<text x="0" y="0">BRAVE AND KIND</text>`)}
+    <path d="M178 252C178 48 522 48 522 252H492C492 88 208 88 208 252Z"/>
+    ${at(256, 244, 1, -8, LOAF)}${at(444, 244, 1, 8, LOAF)}${at(350, 224, 1.15, 0, LOAF)}
+    <rect x="150" y="248" width="400" height="36" rx="18"/>
+    <path d="M176 284H524L488 422C484 436 474 444 460 444H240C226 444 216 436 212 422Z"/>
+    <path d="M188 330C290 342 410 342 512 330M200 380C300 392 400 392 500 380M250 284L262 444M300 284L306 444M350 284V444M400 284L394 444M450 284L438 444" fill="none"/>
+    ${at(186, 668, 0.9, -8, HAND)}${at(514, 668, 0.9, 8, `<g transform="scale(-1 1)">${HAND}</g>`)}
+    ${at(350, 640, 1.3, 0, LOAF)}` },
+
+  "holy-family": { caption: "Jesus grew up in Nazareth with Mary and Joseph.", svg: `
+    <circle cx="590" cy="118" r="58"/>${rays(590, 118, 76, 102, 12)}
+    <path d="M30 240H300V640H30Z"/><path d="M14 212H316V242H14Z"/>
+    <path d="M44 640V470C44 412 126 412 126 470V640Z"/>
+    <path d="M196 300H258V372H196Z"/><path d="M227 300V372M196 336H258" fill="none"/>
+    <path d="M138 604C138 574 152 562 154 544V532H178V544C180 562 194 574 194 604C194 630 184 640 166 640S138 630 138 604Z"/><rect x="146" y="520" width="40" height="13" rx="6"/>
+    ${at(228, 640, 1, -7, `<rect x="-5" y="-190" width="10" height="140" rx="5"/><path d="M-12 -46H12L24 0H-24Z"/><rect x="-14" y="-58" width="28" height="14" rx="5"/><path d="M-7 -44L-12 0M0 -44V0M7 -44L12 0" fill="none"/>`)}
+    <path d="M0 640H700V760H0Z"/>
+    ${at(334, 640, 1, 0, person(262, 140, 36, { beard: true, belt: true }))}
+    ${at(574, 640, 1, 0, person(236, 132, 34, { veil: true }))}
+    ${at(454, 640, 1, 0, person(132, 88, 27, { belt: true }))}` },
+
+  "holy-innocents": { caption: "Jesus, keep all children safe.", svg: `
+    ${[[90, 90, 26], [230, 150, 16], [340, 70, 20], [478, 150, 16], [130, 262, 15], [640, 262, 15]].map(s => star(...s)).join("")}
+    <path d="M603.3 54.5A58 58 0 1 0 642.7 146.4A50 50 0 0 1 603.3 54.5Z"/>
+    <g transform="translate(-46 0)">
+    <path d="M192 468C152 466 136 516 142 560L160 560C156 524 168 494 192 488Z"/><path d="M151 552C136 578 140 604 152 614C164 604 168 578 151 552Z"/>
+    <path d="M200 540H232L228 640H204ZM244 540H276L272 640H248ZM372 540H404L400 640H376ZM414 540H446L442 640H418Z"/>
+    <path d="M452 344C436 300 440 268 456 250C470 272 474 306 470 340ZM470 338C468 296 480 268 498 256C506 282 500 314 488 340Z"/>
+    <path d="M186 500C182 460 204 440 240 440H370C400 440 420 400 440 356C448 338 470 330 488 340L540 384C552 394 550 412 536 418L490 416C474 440 462 470 456 500C452 540 430 560 400 562H230C200 562 188 540 186 500Z"/>
+    <path d="M380 438L386 416L398 424L406 400L418 408L426 382L436 392L444 366" fill="none"/>
+    <circle cx="492" cy="366" r="2.5"/><circle cx="536" cy="402" r="2"/><path d="M512 372L500 414" fill="none"/>
+    ${at(305, 520, 1, 0, person(170, 120, 30, { veil: true }))}
+    <circle cx="290" cy="414" r="24"/><ellipse cx="322" cy="424" rx="36" ry="20" transform="rotate(-18 322 424)"/><circle cx="290" cy="414" r="15"/>
+    </g>
+    <rect x="677" y="330" width="12" height="310" rx="6"/>
+    <path d="M486 418C492 470 520 500 560 506" fill="none"/>
+    <path d="M0 640H700V760H0Z"/>
+    ${at(604, 640, 1, 0, person(238, 124, 33, { beard: true, belt: true }))}
+    <circle cx="558" cy="506" r="9"/>` },
+
+  "mary-mother-of-god": { caption: "Mary, Mother of God, pray for us.", svg: `
+    <circle cx="350" cy="250" r="204"/>
+    ${[[70, 84, 24], [630, 84, 24], [84, 420, 16], [616, 420, 16]].map(s => star(...s)).join("")}
+    <path d="M350 92C262 92 212 150 206 236C200 330 150 420 96 560C76 612 60 690 56 760H644C640 690 624 612 604 560C550 420 500 330 494 236C488 150 438 92 350 92Z"/>
+    <path d="M288 312C268 370 238 440 200 500M412 312C432 370 462 440 500 500M300 600C290 656 280 710 276 760M400 600C410 656 420 710 424 760" fill="none"/>
+    <circle cx="350" cy="250" r="86"/>
+    <path d="M306 250Q320 262 334 250M366 250Q380 262 394 250M326 292Q350 310 374 292" fill="none"/>
+    <circle cx="262" cy="470" r="64"/>
+    <g transform="rotate(12 358 516)"><ellipse cx="358" cy="516" rx="106" ry="52"/><path d="M338 466C352 490 352 542 338 566M398 468C410 492 410 540 398 564" fill="none"/></g>
+    <circle cx="262" cy="470" r="46"/><circle cx="248" cy="464" r="2.5"/><circle cx="276" cy="464" r="2.5"/><path d="M250 482Q262 494 274 482" fill="none"/>
+    <path d="M170 424C178 520 250 606 356 606V566C262 560 212 500 208 414Z"/><path d="M530 424C522 520 450 606 344 606V566C438 560 488 500 492 414Z"/>
+    <circle cx="328" cy="586" r="21"/><circle cx="372" cy="586" r="21"/>` },
+
+  "epiphany": { caption: "What gift would you bring to Jesus? Draw it under the star.", svg: `
+    ${star(350, 185, 112, 0.42)}${rays(350, 185, 130, 160, 11, 180, 360)}
+    ${[[80, 90, 22], [620, 100, 24], [110, 300, 14], [600, 320, 16]].map(s => star(...s)).join("")}
+    ${at(140, 640, 1.3, 0, `<path d="M-64 -62V-110C-64 -130 -50 -140 -30 -140H30C50 -140 64 -130 64 -110V-62Z"/>${[[-40, -70], [-13, -78], [14, -76], [40, -68]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="16"/>`).join("")}<path d="M-70 -62H70V0H-70Z"/><circle cx="0" cy="-32" r="7"/>`)}
+    ${at(350, 640, 1.3, 0, `<path d="M0 -128C-18 -144 20 -154 2 -172C-10 -184 12 -192 6 -204" fill="none"/><path d="M-44 -80C-44 -112 44 -112 44 -80Z"/><circle cx="0" cy="-112" r="8"/><path d="M-50 -80H50C50 -40 30 -20 0 -20S-50 -40 -50 -80Z"/><path d="M-20 -20H20L34 0H-34Z"/>`)}
+    ${at(560, 640, 1.3, 0, `<rect x="-18" y="-162" width="36" height="22" rx="6"/><path d="M-40 -40C-40 -80 -20 -92 -14 -120V-140H14V-120C20 -92 40 -80 40 -40C40 -10 24 0 0 0S-40 -10 -40 -40Z"/><path d="M-36 -50H36" fill="none"/>`)}
+    <path d="M0 640H700V760H0Z"/>
+    <text x="140" y="708" class="num">gold</text><text x="350" y="708" class="num">frankincense</text><text x="560" y="708" class="num">myrrh</text>` },
+
+  "baptism-of-the-lord": { caption: "Jesus was baptized in the Jordan River.", svg: `
+    ${at(140, 60, 0.5, 0, CLOUD)}${at(560, 60, 0.5, 0, CLOUD)}
+    ${rays(350, 300, 150, 196, 5, 60, 120)}
+    ${at(350, 300, 0.75, 0, DOVE)}
+    <path d="M64 610L64 450"/><path d="M108 610L108 492"/><path d="M150 610L150 470"/>
+    <ellipse cx="64" cy="418" rx="11" ry="34"/><ellipse cx="108" cy="462" rx="11" ry="30"/><ellipse cx="150" cy="440" rx="11" ry="30"/>
+    <path d="M84 610C82 560 70 520 44 490C74 510 96 550 100 610Z"/><path d="M128 610C132 570 150 540 176 524C160 548 148 580 146 610Z"/>
+    ${at(650, 330, 1, -120, `<path d="M0 0C-22 -6 -74 -40 -80 -86C-84 -120 -50 -142 0 -142C50 -142 84 -120 80 -86C74 -40 22 -6 0 0Z"/><path d="M0 0L-56 -112M0 0L-28 -134M0 0V-142M0 0L28 -134M0 0L56 -112" fill="none"/><path d="M-16 0H16L22 16H-22Z"/>`)}
+    ${[[560, 508], [540, 552], [578, 556]].map(([x, y]) => `<path d="M${x} ${y - 26}C${x + 11} ${y - 12} ${x + 14} ${y - 4} ${x + 14} ${y + 4}A14 14 0 0 1 ${x - 14} ${y + 4}C${x - 14} ${y - 4} ${x - 11} ${y - 12} ${x} ${y - 26}Z"/>`).join("")}
+    <path d="M0 604q35 -28 70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0V760H0Z"/>
+    <path d="M0 662q35 -28 70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0M0 720q35 -28 70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0" fill="none"/>` },
+
+  // ---- The Lent and Holy Week pack.
   "ash-wednesday": { caption: "Draw yourself on the path.", svg: `
     <circle cx="350" cy="250" r="118"/>${rays(350, 250, 138, 190, 13, 180, 360)}
     <path d="M0 400C120 300 240 270 350 270S580 300 700 400V760H0Z"/>
@@ -147,22 +252,36 @@ const ART = {
 // The path to color: a road that winds down the page, a step a day. The Lent
 // pack's has forty steps, eight to a row; `marks` are steps drawn with a
 // second ring, and `end` is the word in the star the road leads to.
-function pathSvg({ steps = 40, perRow = 8, gap = 82.9, r = 27, end = "Easter!", starR = 80, starInner = 0.62, marks = [] } = {}) {
+//
+// A short path is drawn larger, to fill the same page: `rowGap` is the
+// distance from one row to the next, `road` the road's width and `size` the
+// height of the numbers. `labels` are words to print under the numbers, one a
+// step: the Christmas pack's twelve steps each carry their date. Left out,
+// these draw the path exactly as before.
+function pathSvg({ steps = 40, perRow = 8, gap = 82.9, r = 27, end = "Easter!", starR = 80, starInner = 0.62, marks = [], rowGap = 108, road = 66, size = 0, labels = [] } = {}) {
   const pts = [];
   for (let i = 0; i < steps; i++) {
     const row = Math.floor(i / perRow), k = i % perRow;
-    pts.push([row % 2 ? 640 - k * gap : 60 + k * gap, 60 + row * 108]);
+    pts.push([row % 2 ? 640 - k * gap : 60 + k * gap, 60 + row * rowGap]);
   }
   let d = `M${pts[0]}`;
   for (let i = 1; i < steps; i++) {
     const [x, y] = pts[i], [px, py] = pts[i - 1];
     d += y === py ? `L${n(x)} ${y}` : `C${n(px + (px > 350 ? 70 : -70))} ${py} ${n(x + (x > 350 ? 70 : -70))} ${y} ${n(x)} ${y}`;
   }
-  const last = pts[steps - 1];
-  d += `C${n(last[0] + 70)} ${last[1]} ${n(last[0] + 70)} ${last[1] + 112} 560 ${last[1] + 112}H400`;
-  return `<svg viewBox="-45 0 790 700" aria-hidden="true" class="line"><path d="${d}" fill="none" stroke="#e3ddd0" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
-${pts.map(([x, y], i) => `${marks.includes(i + 1) ? `<circle cx="${n(x)}" cy="${y}" r="${r + 7}"/>` : ""}<circle cx="${n(x)}" cy="${y}" r="${r}"/><text x="${n(x)}" y="${y + 8}" class="num">${i + 1}</text>`).join("")}
-${star(350, 612, starR, starInner)}<text x="350" y="620" class="num">${end}</text></svg>`;
+  // The road turns once more below the last row and ends under the star.
+  const last = pts[steps - 1], foot = last[1] + rowGap;
+  d += `C${n(last[0] + 70)} ${last[1]} ${n(last[0] + 70)} ${foot + 4} 560 ${foot + 4}H400`;
+  // The numbers are 22 high (.line text.num) unless the pack asks for more. A
+  // label is half as high as its number, which then sits higher in the circle.
+  const high = size || 22, big = size ? ` style="font-size:${size}px"` : "";
+  const step = ([x, y], i) => `${marks.includes(i + 1) ? `<circle cx="${n(x)}" cy="${y}" r="${r + 7}"/>` : ""}<circle cx="${n(x)}" cy="${y}" r="${r}"/>` +
+    (labels[i]
+      ? `<text x="${n(x)}" y="${n(y + high * 0.1)}" class="num"${big}>${i + 1}</text><text x="${n(x)}" y="${n(y + high * 0.75)}" class="num" style="font-size:${n(high / 2)}px">${labels[i]}</text>`
+      : `<text x="${n(x)}" y="${y + 8}" class="num"${big}>${i + 1}</text>`);
+  return `<svg viewBox="-45 0 790 700" aria-hidden="true" class="line"><path d="${d}" fill="none" stroke="#e3ddd0" stroke-width="${road}" stroke-linecap="round" stroke-linejoin="round"/>
+${pts.map(step).join("")}
+${star(350, foot + 12, starR, starInner)}<text x="350" y="${foot + 20}" class="num">${end}</text></svg>`;
 }
 
 const picture = slug => `<svg viewBox="-4 -4 708 768" class="line" aria-hidden="true">${ART[slug].svg}</svg>`;

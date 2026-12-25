@@ -370,6 +370,38 @@ const numbersIn = text => text.match(/\b1-\d{3}-\d{3}-\d{4}\b|\b\d{3,}\b/g) || [
     }
   });
 
+  await test("each file has its own edition line beside its flag, a month and a year in its language, printed once on its first page; a new month on one line changes that file alone", () => {
+    const MONTHS = {
+      en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+      es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+    };
+    // Which edition it is, then the month and the year, as the language writes them.
+    const LINE = {
+      en: new RegExp(`\\bedition, (${MONTHS.en.join("|")}) 20\\d\\d\\.$`),
+      es: new RegExp(`\\bedición, (${MONTHS.es.join("|")}) de 20\\d\\d\\.$`)
+    };
+    for (const f of FILES) {
+      // A file is released on its own, so the month is its own: one line for each file, not one for each language.
+      assert.ok(typeof f.edition === "string" && LINE[f.lang].test(f.edition), `${f.file}: “${f.edition}”`);
+      assert.strictEqual(copyOf(f).edition, f.edition, `${f.file} prints another file's edition line`);
+      for (const reviewed of [false, true]) {
+        const pages = pagesOf(htmlFor(f, reviewed));
+        const where = `${f.file}, ${reviewed ? "released" : "a preview"}`;
+        assert.deepStrictEqual(pages.map(p => count(p, `<p class="edition">${esc(f.edition)}</p>`)), pages.map((p, i) => i ? 0 : 1), where);
+        assert.strictEqual(count(pages.join(""), 'class="edition"'), 1, where);
+      }
+    }
+    // Releasing one file in a later month must not date another again: each line reaches its own file and no other.
+    for (const f of FILES) {
+      const before = FILES.map(x => htmlFor(x)), was = f.edition;
+      f.edition = was.replace(/20\d\d/, "2099");
+      try {
+        FILES.forEach((x, i) => assert.strictEqual(htmlFor(x) !== before[i], x === f,
+          x === f ? `${f.file}: a new month on its line does not reach its first page` : `a new month on ${f.file}'s line changes ${x.file}`));
+      } finally { f.edition = was; }
+    }
+  });
+
   const W = { details: ({ pages, paper, size }) => `PDF · ${pages} · ${paper} · ${size}`, size: bytes => `${bytes} B`, paper: "US Letter" };
   const linksIn = html => [...html.matchAll(/<a\b[^>]*\bhref="\/workbook\/([^"]+)"[^>]*>/g)].map(m => ({ file: m[1], tag: m[0] }));
 
@@ -391,16 +423,56 @@ const numbersIn = text => text.match(/\b1-\d{3}-\d{3}-\d{4}\b|\b\d{3,}\b/g) || [
       assert.ok(section.includes(esc(companions.PAGE_COPY[lang].heading)), lang);
       for (const file of want[lang]) assert.ok(section.includes(`PDF · ${published.find(f => f.file === file).pages} · US Letter`), `${lang}: ${file}'s pages`);
     }
-    // The guide is in English: the Spanish page says so and marks the link.
+    // The guide is in English: the Spanish page says so and marks where the link leads (hreflang).
+    // The link's own words are Spanish, so it has no lang of its own.
     const es = linksIn(companions.pageSection("es", records(true), W, flags(true)))[0];
-    assert.ok(es.tag.includes('hreflang="en"') && es.tag.includes('lang="en"'));
-    assert.ok(/inglés/.test(companions.PAGE_COPY.es.guide.heading));
+    assert.ok(/\shreflang="en"/.test(es.tag) && !/\slang=/.test(es.tag), es.tag);
+    assert.ok(/inglés/.test(companions.PAGE_COPY.es.guide.heading) && /inglés/.test(companions.PAGE_COPY.es.guide.button));
     // One released at a time: only that one.
     const one = FILES.map(f => ({ ...f, reviewed: f.kind === "cards" && f.lang === "es" }));
     assert.deepStrictEqual(companions.offered("es", one).map(f => f.file), ["Stand-Tarjetas-Momentos-Dificiles.pdf"]);
     assert.deepStrictEqual(companions.offered("en", one), []);
     // A flag flipped without publishing fails the page build, naming the command.
     assert.throws(() => companions.pageSection("en", records(false), W, flags(true)), /npm run publish:workbook/);
+  });
+
+  await test("the section's heading names only what the page offers, and only the English guide on the Spanish page is marked as English: every combination, both pages", () => {
+    const [guide, cardsEn, cardsEs] = ["Stand-Leader-Guide.pdf", "Stand-Moment-Cards.pdf", "Stand-Tarjetas-Momentos-Dificiles.pdf"];
+    assert.deepStrictEqual(FILES.map(f => f.file), [guide, cardsEn, cardsEs]);
+    const BOTH = { en: "For a group, and for a hard moment", es: "Para un grupo y para un momento difícil" };
+    const GROUP = { en: "For a group", es: "Para un grupo" };
+    const MOMENT = { en: "For a hard moment", es: "Para un momento difícil" };
+    // [the files released, the English page's heading and files, the Spanish page's]; null where a page has no section.
+    const cases = [
+      [[], null, null],
+      [[guide], [GROUP, [guide]], [GROUP, [guide]]],
+      [[cardsEn], [MOMENT, [cardsEn]], null],
+      [[cardsEs], null, [MOMENT, [cardsEs]]],
+      [[guide, cardsEn], [BOTH, [guide, cardsEn]], [GROUP, [guide]]],
+      [[guide, cardsEs], [GROUP, [guide]], [BOTH, [guide, cardsEs]]],
+      [[cardsEn, cardsEs], [MOMENT, [cardsEn]], [MOMENT, [cardsEs]]],
+      [[guide, cardsEn, cardsEs], [BOTH, [guide, cardsEn]], [BOTH, [guide, cardsEs]]]
+    ];
+    assert.strictEqual(new Set(cases.map(c => c[0].join())).size, 2 ** FILES.length);
+    for (const [released, en, es] of cases) {
+      const flags = FILES.map(f => ({ ...f, reviewed: released.includes(f.file) }));
+      const records = published.map(f => "reviewed" in f ? { ...f, reviewed: released.includes(f.file) } : f);
+      for (const [lang, want] of [["en", en], ["es", es]]) {
+        const where = `${lang}, released: ${released.join(", ") || "none"}`;
+        const section = companions.pageSection(lang, records, W, flags);
+        if (!want) { assert.strictEqual(section, "", where); continue; }
+        const [heading, files] = want;
+        const headings = [...section.matchAll(/<h2>([^<]*)<\/h2>/g)].map(m => m[1]);
+        assert.deepStrictEqual(headings, [esc(heading[lang])], `${where}: the heading is “${headings.join("”, “")}”`);
+        const links = linksIn(section);
+        assert.deepStrictEqual(links.map(l => l.file), files, where);
+        for (const l of links) {
+          // A link's words are in the page's language, so none has a lang; hreflang says where it leads, when that differs.
+          assert.ok(!/\slang=/.test(l.tag), `${where}: ${l.file} has a lang`);
+          assert.strictEqual((l.tag.match(/\shreflang="([^"]*)"/) || [])[1], lang === "es" && l.file === guide ? "en" : undefined, `${where}: ${l.file}`);
+        }
+      }
+    }
   });
 
   await test("as committed: no page links to a companion that is not released, and the download pages offer the released ones", () => {

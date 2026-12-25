@@ -2,4 +2,4 @@
 // builds a PDF for each, scripts/build-kids-pages.js links the ones that have
 // been reviewed, and tests/kids-pack.test.js checks every one.
 
-module.exports = [require("./kids-pack-lent.js"), require("./kids-pack-easter.js")];
+module.exports = [require("./kids-pack-christmas.js"), require("./kids-pack-lent.js"), require("./kids-pack-easter.js")];

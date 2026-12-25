@@ -3,9 +3,11 @@
 // scripts/kids-packs.js lists it with the other season packs.
 //
 // `reviewed` says whether the pack is released. While it is false the PDF
-// carries the draft note and no page on the site links to it; setting it to
-// true and rebuilding the pack (npm run build:kids-pack) and the pages
-// (npm run build:seo) publishes it.
+// carries the draft note and no page on the site links to it. Releasing it
+// is setting the flag to true, adding the pack's slug to RELEASED in
+// tests/kids-pack.test.js, and rebuilding the pack (npm run build:kids-pack)
+// and the pages (npm run build:seo). Every step is in the README, under
+// "Releasing a preview".
 //
 // Bible passages are given by reference and told in our own words, never
 // quoted, so there is no translation to license or to check. The session plan

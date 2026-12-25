@@ -4,17 +4,39 @@
 // for each of the season's songs (lesson, song sheet, coloring page), a path
 // of steps to color, and a note for home in English and in Spanish.
 //
-//   npm run build:kids-pack
+//   npm run build:kids-pack                  → the packs that changed
+//   npm run build:kids-pack -- --force       → every pack
 //   CHROMIUM_PATH=/path/to/chrome npm run build:kids-pack
 //
 // scripts/kids-packs.js lists the packs. Each pack's words are in its own
-// file (scripts/kids-pack-lent.js, scripts/kids-pack-easter.js), the pictures
-// in scripts/kids-pack-art.js, and the song sheets come from kids/songs.json
-// through scripts/build-kids-sheets.js, so a song reads the same in both.
-// kids/packs/files.json records each pack's page count, size and a
-// fingerprint of its HTML, so tests/kids-pack.test.js can tell when a PDF is
-// out of date. Until a pack's text is reviewed (`reviewed` in its content
-// file), its PDF carries a draft note and no page on the site links to it.
+// file (scripts/kids-pack-christmas.js, scripts/kids-pack-lent.js,
+// scripts/kids-pack-easter.js), the pictures in scripts/kids-pack-art.js, and
+// the song sheets come from kids/songs.json through
+// scripts/build-kids-sheets.js, so a song reads the same in both.
+//
+// kids/packs/files.json records each pack's page count, the size and the hash
+// of its PDF, and a fingerprint of its HTML: every word, the pictures, the
+// styles and the type it embeds. A pack whose fingerprint and page count are
+// the ones recorded, and whose PDF is the one recorded, by size and by hash,
+// is not printed again, so building again changes nothing in git and
+// releasing one pack leaves the others' files as they are. Nothing is written
+// until every pack that needs printing has printed, so a pack that fails to
+// print leaves the folder as it was.
+//
+// The fingerprint is of the HTML and of nothing else. Two things change a PDF
+// and leave every fingerprint as it is: a new Chromium, which can print the
+// same HTML differently, and a change to how this script prints (print(),
+// below: the viewport, the steps a song sheet's type takes down to fit its
+// page, the options of page.pdf). Build with --force after either.
+//
+// The record is read by the tests and by the page build. tests/kids-pack.test.js
+// holds each pack to it by fingerprint, and each PDF by size, hash and page
+// count; tests/kids-sheets.test.js takes from it the packs whose type it
+// checks. The page build, scripts/build-kids-pages.js, stops on it: a released
+// pack whose record is behind its words is not linked.
+//
+// Until a pack's text is reviewed (`reviewed` in its content file), its PDF
+// carries a draft note and no page on the site links to it.
 
 const crypto = require("crypto");
 const fs = require("fs");
@@ -45,14 +67,51 @@ function stJoseph(y) {
   if (day >= palm) return plus(palm, -1);
   return day.getUTCDay() === 0 ? plus(day, 1) : day;
 }
-/** The day a pack's date rule names in year `y`: a number is days from Easter Sunday, "MM-DD" a fixed day, "st-joseph" stJoseph(y). */
+
+// ---- The days of the Christmas season, which begins in one year and ends in
+// the next. Each rule takes the year of the season's Christmas Day: the
+// season of 2026 runs into January 2027.
+const utc = (y, month, day) => new Date(Date.UTC(y, month - 1, day));
+/** The first Sunday on or after a day. */
+const sundayFrom = date => plus(date, (7 - date.getUTCDay()) % 7);
+/** The Holy Family: the Sunday from December 26 to 31, or December 30 when there is none because Christmas Day is itself a Sunday. */
+function holyFamily(y) {
+  const sunday = sundayFrom(utc(y, 12, 26));
+  return sunday.getUTCFullYear() === y ? sunday : utc(y, 12, 30);
+}
+/** The Epiphany where it is kept on a Sunday, as in the United States: the Sunday from January 2 to 8. Elsewhere it is January 6. */
+const epiphanySunday = y => sundayFrom(utc(y + 1, 1, 2));
+/** The Baptism of the Lord: the Sunday after January 6. Where the Epiphany is kept on a Sunday (`sundayEpiphany`) and that Sunday is January 7 or 8, it moves to the Monday after. */
+function baptism(y, sundayEpiphany = false) {
+  const epiphany = epiphanySunday(y);
+  return sundayEpiphany && epiphany.getUTCDate() > 6 ? plus(epiphany, 1) : sundayFrom(utc(y + 1, 1, 7));
+}
+
+// The days with a rule of their own, by the name a pack gives the rule.
+const RULES = {
+  "st-joseph": stJoseph,
+  "holy-family": holyFamily,
+  "epiphany-sunday": epiphanySunday,
+  "baptism": y => baptism(y),
+  "baptism-sunday-epiphany": y => baptism(y, true)
+};
+/** The day a pack's date rule names in year `y`: a number is days from Easter Sunday, "MM-DD" a fixed day, "MM-DD+1" that day in the year after `y`, and a name one of RULES. */
 function dateOf(rule, y) {
   if (typeof rule === "number") return plus(easter(y), rule);
-  if (rule === "st-joseph") return stJoseph(y);
-  const m = /^(\d\d)-(\d\d)$/.exec(rule);
+  if (Object.hasOwn(RULES, rule)) return RULES[rule](y);
+  const m = /^(\d\d)-(\d\d)(\+1)?$/.exec(rule);
   if (!m) throw new Error(`kids pack: no date rule ${rule}`);
-  return new Date(Date.UTC(y, m[1] - 1, +m[2]));
+  const date = utc(y + (m[3] ? 1 : 0), +m[1], +m[2]);
+  if (date.getUTCMonth() !== m[1] - 1 || date.getUTCDate() !== +m[2]) throw new Error(`kids pack: no such day ${rule}`);
+  return date;
 }
+// With the day of the week, for a pack of fixed dates (`weekdays` in its file): "Fri, Dec 25".
+const weekday = date => date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+/** The heading of a year's column in a pack's table of days: the year, or "2026–27" where the pack's days run on into the next year. */
+const yearHead = (pack, y) => pack.dates.some(([, rule]) => dateOf(rule, y).getUTCFullYear() > y) ? `${y}–${String(y + 1).slice(-2)}` : String(y);
+/** A pack's path as scripts/kids-pack-art.js draws it. Where the pack names the day of the first step (`firstDay`, a date rule), every step is labeled with its date. */
+const pathOf = pack => !pack.path.firstDay ? pack.path
+  : { ...pack.path, labels: Array.from({ length: pack.path.steps }, (_, i) => short(plus(dateOf(pack.path.firstDay, pack.years[0]), i))) };
 const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 // ---- Styles. The footer is drawn in the page's margin boxes, as on the
@@ -63,7 +122,8 @@ const sheetRules = sheets.CSS.replace(/^(\*|html|body)\{[^}]*\}$/gm, "").replace
 
 // ---- A day with a color of its own. A pack wears its season's colors, and a
 // lesson may name the color of its day where that differs (`color` in the
-// pack's file): Pentecost is red, at the end of a white and gold season. The
+// pack's file): Pentecost is red, at the end of a white and gold season, and
+// so are St. Stephen and the Holy Innocents in the middle of another. The
 // three pages of that song then take that color, and the title of its coloring
 // page is outlined in it. The red is the one the Holy Week songs wear. A pack
 // with no such lesson is laid out exactly as before.
@@ -169,7 +229,7 @@ ${pack.reviewed ? "" : `<p class="draft">${esc(pack.draft)}</p>`}</div></div>`);
   add(`<header class="top"><p class="kick">For the person leading</p><h2 class="big">Leading a session</h2></header>
 <div class="sec"><p>Each song has three pages: a <strong>lesson</strong> for you, the <strong>words and motions</strong>, and a <strong>coloring page</strong> to copy. Use one song or all ${COUNT[list.length] || list.length}. The times add up to half an hour; skip whatever doesn’t fit.</p></div>
 <div class="sec"><p class="lab">One session, 30 minutes</p><table><tbody>${pack.session.map(([t, h, d]) => `<tr><td style="white-space:nowrap">${t}</td><th scope="row">${esc(h)}</th><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>
-<div class="sec"><p class="lab">When to use each song</p><table><thead><tr><th scope="col">Day</th>${pack.years.map(y => `<th scope="col">${y}</th>`).join("")}</tr></thead><tbody>${pack.dates.map(([name, rule]) => `<tr><th scope="row">${esc(name)}</th>${pack.years.map(y => `<td>${short(dateOf(rule, y))}</td>`).join("")}</tr>`).join("")}</tbody></table>${pack.datesNote ? `<p class="need">${esc(pack.datesNote)}</p>` : ""}</div>
+<div class="sec"><p class="lab">When to use each song</p><table><thead><tr><th scope="col">Day</th>${pack.years.map(y => `<th scope="col">${yearHead(pack, y)}</th>`).join("")}</tr></thead><tbody>${pack.dates.map(([name, rule]) => `<tr><th scope="row">${esc(name)}</th>${pack.years.map(y => `<td>${(pack.weekdays ? weekday : short)(dateOf(rule, y))}</td>`).join("")}</tr>`).join("")}</tbody></table>${pack.datesNote ? `<p class="need">${esc(pack.datesNote)}</p>` : ""}</div>
 <div class="know"><p class="lab">Taking care of the children</p><ul>${pack.care.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`);
 
   for (const { l, g } of list) {
@@ -186,7 +246,7 @@ ${pack.reviewed ? "" : `<p class="draft">${esc(pack.draft)}</p>`}</div></div>`);
 
   add(`<header class="top"><p class="kick">For the children</p><h2 class="big">${esc(pack.path.title)}</h2></header>
 <p>${esc(pack.path.text)}</p>
-<div class="key">${pack.path.key.map(k => `<span>${esc(k)}</span>`).join("")}</div>${pathSvg(pack.path)}<p class="name" style="margin-top:auto">Name:</p>`);
+<div class="key">${pack.path.key.map(k => `<span>${esc(k)}</span>`).join("")}</div>${pathSvg(pathOf(pack))}<p class="name" style="margin-top:auto">Name:</p>`);
 
   for (const t of pack.letters) add(`<header class="top"><p class="kick">${esc(t.kicker)}</p><h2 class="big">${esc(t.title || pack.title)}</h2></header>
 <div class="letter"><p class="hello">${esc(t.hello)}</p>${t.body.map(p => `<p>${esc(p)}</p>`).join("")}
@@ -198,9 +258,30 @@ ${t.fields.map(f => `<div class="f"><b>${esc(f)}</b><i></i></div>`).join("")}
   return { pages: pages.length, html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(pack.title)}: ${esc(pack.subtitle)}</title><style>${css(pack)}</style></head><body>${pages.join("\n")}</body></html>` };
 }
 
-const fingerprint = pack => crypto.createHash("sha256").update(buildHtml(pack).html).digest("hex");
-const readFiles = () => fs.existsSync(FILES_JSON) ? JSON.parse(fs.readFileSync(FILES_JSON, "utf8")).files : [];
+const sha256 = data => crypto.createHash("sha256").update(data).digest("hex");
+const fingerprint = pack => sha256(buildHtml(pack).html);
 
+/**
+ * files.json's list ([] before the first build). A file that does not hold
+ * that list, one left with a merge's conflict markers for instance, stops
+ * whoever reads it, by name and with the way out.
+ */
+function readFiles(file = FILES_JSON) {
+  if (!fs.existsSync(file)) return [];
+  let list, why = "it holds no list of files";
+  try { list = JSON.parse(fs.readFileSync(file, "utf8")).files; } catch (e) { why = e.message; }
+  if (!Array.isArray(list) || list.some(f => !f || typeof f !== "object")) {
+    throw new Error(`${path.relative(ROOT, file)} cannot be read (${why}): mend it, or write it again with npm run build:kids-pack -- --force`);
+  }
+  return list;
+}
+
+/**
+ * Prints a pack and hands back the PDF, unwritten: its bytes, its page count,
+ * the fingerprint of the HTML it was printed from and the type size each song
+ * sheet came to. How this prints is in no fingerprint: after a change here,
+ * build with --force.
+ */
 async function print(browser, pack) {
   const page = await browser.newPage({ viewport: { width: Math.round(7.3 * 96), height: 1000 }, colorScheme: "light" });
   try {
@@ -220,26 +301,96 @@ async function print(browser, pack) {
     });
     const bad = over.filter(([, by]) => by > 0);
     if (bad.length) throw new Error(`${pack.file} runs off the page: ${bad.map(([p, by]) => `page ${p} by ${by}px`).join(", ")}`);
-    const out = path.join(DIR, pack.file);
     const bytes = await page.pdf({ format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true, outline: true });
     const count = (await require("pdf-lib").PDFDocument.load(bytes)).getPageCount();
     if (count !== pages) throw new Error(`${pack.file}: expected ${pages} pages, got ${count}`);
-    fs.writeFileSync(out, bytes);
-    console.log(`Wrote ${path.relative(ROOT, out)}: ${pages} pages, ${Math.round(bytes.length / 1024)} KB${pack.reviewed ? "" : ", preview"} (song sheets at ${over.filter(o => o[2]).map(o => o[2]).join(", ")})`);
-    return { slug: pack.slug, file: pack.file, pages, bytes: bytes.length, source: crypto.createHash("sha256").update(html).digest("hex") };
+    return { bytes, pages, source: sha256(html), sheets: over.filter(o => o[2]).map(o => o[2]) };
   } finally { await page.close(); }
 }
 
-async function build() {
-  const browser = await require("playwright").chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-  try {
-    fs.mkdirSync(DIR, { recursive: true });
-    const files = [];
-    for (const pack of packs) files.push(await print(browser, pack));
-    fs.writeFileSync(FILES_JSON, JSON.stringify({ files }, null, 2) + "\n");
-  } finally { await browser.close(); }
+/**
+ * Whether a pack has to be printed. It is left as it is only when files.json
+ * has an entry for it (`entry`; none for a new pack) that names the same file
+ * and records the pack as it is now, by fingerprint and page count, and the
+ * PDF in `dir` is the one recorded, by size and by hash: a PDF of the same
+ * size with other words in it is printed again. `force` prints it whatever
+ * the record says. Nothing is written and no browser is needed, so the tests
+ * can ask.
+ */
+function needsPrint(pack, entry, dir = DIR, force = false) {
+  if (force || !entry || entry.file !== pack.file) return true;
+  const { html, pages } = buildHtml(pack);
+  if (entry.source !== sha256(html) || entry.pages !== pages) return true;
+  const out = path.join(dir, pack.file);
+  if (!fs.existsSync(out) || fs.statSync(out).size !== entry.bytes) return true;
+  return sha256(fs.readFileSync(out)) !== entry.sha256;
 }
 
-module.exports = { packs, buildHtml, lessonColors, DAY_COLOR, fingerprint, readFiles, easter, stJoseph, dateOf, DIR };
+/** Chromium as Playwright starts it: its own, or the one CHROMIUM_PATH names. */
+const startChromium = () => require("playwright").chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 
-if (require.main === module) build().catch(e => { console.error(e); process.exit(1); });
+/**
+ * Prints the packs that have changed since files.json recorded them (every
+ * pack, with `force`) and writes files.json, in the order of
+ * scripts/kids-packs.js. A pack that is already current keeps its PDF and its
+ * entry as they are, Chromium is started only if something has to be printed,
+ * and files.json is written only if its text changes: on an unchanged tree
+ * the build writes nothing. Nothing is written until every pack that needs
+ * printing has printed, so a pack that fails to print leaves the folder as it
+ * was. Then the PDFs are written, and files.json last: if a PDF cannot be
+ * written the record stays as it was, and the next build prints again what no
+ * longer matches it.
+ *
+ * A files.json that cannot be read stops the build, unless it is forced: a
+ * forced build needs no record, and writes the file again.
+ *
+ * `dir`, `launch`, `print` and `log` are the tests' way in: the folder, what
+ * starts the browser, what prints a pack in it, and where the lines go.
+ */
+async function build({ force = false, dir = DIR, launch = startChromium, print: printer = print, log = console.log } = {}) {
+  const json = path.join(dir, "files.json");
+  let before = [];
+  try { before = readFiles(json); } catch (e) { if (!force) throw e; }
+  const files = [], printed = [];
+  let browser;
+  try {
+    for (const pack of packs) {
+      const entry = before.find(f => f.slug === pack.slug);
+      if (!needsPrint(pack, entry, dir, force)) {
+        log(`· ${pack.title}: unchanged → ${path.relative(ROOT, path.join(dir, pack.file))}`);
+        files.push(entry);
+        continue;
+      }
+      browser = browser || await launch();
+      const made = await printer(browser, pack);
+      printed.push({ pack, ...made });
+      files.push({ slug: pack.slug, file: pack.file, pages: made.pages, bytes: made.bytes.length, sha256: sha256(made.bytes), source: made.source });
+    }
+  } finally { if (browser) await browser.close(); }
+  fs.mkdirSync(dir, { recursive: true });
+  for (const { pack, bytes, pages, sheets: sizes } of printed) {
+    const out = path.join(dir, pack.file);
+    fs.writeFileSync(out, bytes);
+    log(`Wrote ${path.relative(ROOT, out)}: ${pages} pages, ${Math.round(bytes.length / 1024)} KB${pack.reviewed ? "" : ", preview"} (song sheets at ${sizes.join(", ")})`);
+  }
+  const text = JSON.stringify({ files }, null, 2) + "\n";
+  if (!fs.existsSync(json) || fs.readFileSync(json, "utf8") !== text) fs.writeFileSync(json, text);
+}
+
+/**
+ * The command line. `--force` prints every pack. So does npm's own --force:
+ * `npm run build:kids-pack --force`, without the `--`, never reaches this
+ * script as an argument, since npm keeps it, and npm_config_force is how npm
+ * says so. Any other argument that reaches the script stops the build before
+ * it starts. Any other flag typed without the `--` stays with npm too, so the
+ * script cannot catch a misspelt one.
+ */
+async function main(argv = process.argv.slice(2), env = process.env, run = build) {
+  const unknown = argv.filter(arg => arg !== "--force");
+  if (unknown.length) throw new Error(`build-kids-pack does not know ${unknown.join(" ")}: its one option is --force, as in npm run build:kids-pack -- --force`);
+  return run({ force: argv.includes("--force") || env.npm_config_force === "true" });
+}
+
+module.exports = { packs, buildHtml, lessonColors, DAY_COLOR, fingerprint, readFiles, needsPrint, print, build, main, easter, stJoseph, holyFamily, epiphanySunday, baptism, dateOf, yearHead, pathOf, DIR };
+
+if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

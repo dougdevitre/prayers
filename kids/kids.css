@@ -58,7 +58,7 @@
 .kids-prayer .prayer-when{font:700 .9rem/1.5 inherit;color:var(--muted);margin-bottom:10px}
 .kids-prayer audio{display:block;width:100%;max-width:420px;margin-top:16px}
 
-.season-block{padding:6px 0 6px 20px;border-left:6px solid var(--line)}
+.season-block{padding:6px 20px;border-left:6px solid var(--line)}
 .season-violet-edge{border-left-color:var(--season-violet)}
 .season-gold-edge{border-left-color:var(--season-gold)}
 .season-green-edge{border-left-color:var(--season-green)}
@@ -66,9 +66,10 @@
 .season-block h2{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:1.2rem}
 .season-color{color:var(--muted);font-size:.95rem;font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600}
 .season-songs{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
-.season-songs li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+/* church year: a date goes beside its song if it fits there whole, and under it if not; the padding then keeps it nearer to its own title than to the next */
+.season-songs li{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
 .season-songs a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700}
-.season-songs span{color:var(--muted);font-size:.85rem}
+.season-songs span{padding-bottom:6px;color:var(--muted);font-size:.85rem}
 .kids-footer .footer-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
 .kids .eyebrow a{color:inherit;display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 

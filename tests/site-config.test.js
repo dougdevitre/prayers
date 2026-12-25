@@ -75,10 +75,14 @@ const siteHeaders = Object.fromEntries(vercel.headers.find(h => h.source === "/(
     const dir = path.join(ROOT, "kids", "sheets");
     const pdfs = [...fs.readdirSync(dir).map(f => `/kids/sheets/${f}`), ...fs.readdirSync(path.join(dir, "choir")).map(f => `/kids/sheets/choir/${f}`)].filter(f => f.endsWith(".pdf"));
     assert.strictEqual(pdfs.length, 68);
-    for (const p of [...pdfs, "/kids/packs/Lent-and-Holy-Week-Pack.pdf", "/kids/packs/Easter-Season-Pack.pdf"]) {
+    // The season packs too, the previews among them: a pack that no page links yet is still not for search engines.
+    const packs = fs.readdirSync(path.join(ROOT, "kids", "packs")).filter(f => f.endsWith(".pdf")).map(f => `/kids/packs/${f}`).sort();
+    assert.deepStrictEqual(packs, ["/kids/packs/Christmas-Season-Pack.pdf", "/kids/packs/Easter-Season-Pack.pdf", "/kids/packs/Lent-and-Holy-Week-Pack.pdf"]);
+    for (const p of [...pdfs, ...packs]) {
       const rules = rulesFor(p);
       assert.strictEqual(rules.length, 1, `${p}: ${rules.length} download rules`);
       assert.ok(rules[0].headers.some(h => h.key === "Content-Disposition" && h.value === "attachment"), p);
+      assert.ok(rules[0].headers.some(h => h.key === "X-Robots-Tag" && h.value === "noindex"), p);
     }
     assert.ok(pdfs.includes("/kids/sheets/Choir-Book.pdf") && pdfs.includes("/kids/sheets/Song-Planner.pdf") && pdfs.includes("/kids/sheets/choir/christmas.pdf"));
     // Pages and the build's record are not downloads.

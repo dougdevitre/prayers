@@ -121,7 +121,20 @@ function splitHead(h) {
   return m ? { label: m[1], note: m[2] } : { label: h, note: "" };
 }
 
-const line = r => `<div class="ln">${r.w && r.w !== "All" ? `<span class="who">${esc(r.w)}</span>` : ""}<span class="t">${esc(r.t)}</span>${r.m ? `<span class="m">${esc(r.m)}</span>` : ""}</div>`;
+const line = (r, everyone) => `<div class="ln">${r.w || everyone ? `<span class="who">${esc(r.w || "")}</span>` : ""}<span class="t">${esc(r.t)}</span>${r.m ? `<span class="m">${esc(r.m)}</span>` : ""}</div>`;
+/**
+ * The lines of one block. In a verse or a chorus, the lines after one for
+ * everyone ("All") are everyone's too, up to the next label. They have a label
+ * with nothing in it, so their words stand under the words of the first, as in
+ * the choir edition. In a Kid Moment a line with no label is what to do.
+ */
+function lines(b) {
+  let everyone = false;
+  return b.rows.map(r => {
+    if (r.w) everyone = r.w === "All" && isSung(b.h);
+    return line(r, everyone);
+  }).join("");
+}
 
 function blocks(sheet) {
   const seen = new Map();
@@ -131,7 +144,7 @@ function blocks(sheet) {
     const { label, note } = splitHead(b.h);
     const head = `<h2>${esc(label)}${note ? ` <i>${esc(note.replace(/^ALL\b,?\s*/i, (m, i, str) => str.length > m.length ? "everyone, " : "everyone"))}</i>` : ""}</h2>`;
     if (/^(Kid Moment|Big Finish)/.test(b.h)) {
-      out.push(`<section class="call">${head.replace("<h2>", `<h2>${/^Kid/.test(b.h) ? MARK.star : MARK.spark}`)}${b.rows.map(line).join("")}</section>`);
+      out.push(`<section class="call">${head.replace("<h2>", `<h2>${/^Kid/.test(b.h) ? MARK.star : MARK.spark}`)}${lines(b)}</section>`);
       continue;
     }
     const key = b.rows.map(r => r.t).join("|");
@@ -141,7 +154,7 @@ function blocks(sheet) {
       continue;
     }
     if (key) seen.set(key, true);
-    out.push(`<section class="blk">${head}${b.rows.map(line).join("")}</section>`);
+    out.push(`<section class="blk">${head}${lines(b)}</section>`);
   }
   return out.join("\n");
 }
@@ -180,35 +193,35 @@ ${body}</body></html>`;
 // the choir book's cover and in the season packs. On the pale tint alone it
 // all but disappears.
 const ICON_DISC = "#132a3a";
-// The rules of the leader's own page, not in CSS. A season pack nests CSS under
-// its page and has its own rules there for the song sheets it prints
-// (scripts/build-kids-pack.js), so a rule here leaves the packs as they are.
-//
-// The disc: the icon's box keeps its size, so nothing else moves.
-//
 // Chromium cuts off what reaches past the page's margins: at the right edge
 // the hook of a last italic f ("hug yourself"), at the left the tail of a
-// first j ("just like him"). So the margins stop 4px short of the text on both
+// first j ("just like him"). So the margins stop ROOM short of the text on both
 // sides, and all of it, footer included, stands where it would without this.
-//
-// Beside a label ("Leader", "Kids") stand its words or, where it has none, its
-// direction, and when they are too long for the line they go on beside the
-// label, never under it. In a Kid Moment or a Big Finish that is a grid. In a
-// verse or an opener it is the most room they may take: the line less the
-// label, its 4px margin and the 10px gap. There a motion that finds no room
-// after the words goes to the next line, and a direction keeps to the right
-// edge, as every motion does. Words that break do so near the middle, and none
-// is left alone.
-const SHEET_CSS = `.icon svg{background:${ICON_DISC};border-radius:50%}
-@page{margin-left:calc(.6in - 4px);margin-right:calc(.6in - 4px);@bottom-left{padding-left:4px}@bottom-right{padding-right:4px}}
-body{margin:0 4px}
-.who{min-width:5em}
+// The page's own text has to keep the same distance: body, on a leader's
+// sheet, and .page, in a season pack, which prints these rules too.
+const ROOM = "4px";
+const ROOM_CSS = `@page{margin-left:calc(.6in - ${ROOM});margin-right:calc(.6in - ${ROOM});@bottom-left{padding-left:${ROOM}}@bottom-right{padding-right:${ROOM}}}`;
+// Beside a label ("Leader", "Kids", "All") stand its words or, where it has
+// none, its direction, and when they are too long for the line they go on
+// beside the label, never under it. In a Kid Moment or a Big Finish that is a
+// grid. In a verse or an opener it is the most room they may take: the line
+// less the label, its 4px margin and the 10px gap. There a motion that finds no
+// room after the words goes to the next line, and a direction keeps to the
+// right edge, as every motion does. Words that break do so near the middle, and
+// none is left alone. A season pack nests these rules with CSS.
+const LABEL_CSS = `.who{min-width:5em}
 .who+.t:empty{display:none}
 .call .ln:has(.who){display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:0}
 .call .ln .m{grid-column:2;margin-left:0}
 .blk .who+.t,.blk .who+.t:empty+.m{max-width:calc(100% - 14px - 5*max(${SMALLEST},.62rem))}
 .who+.t,.who+.t:empty+.m{text-wrap:balance}
 `;
+// What the leader's own page adds to CSS. The disc: the icon's box keeps its
+// size, so nothing else moves. A season pack has its own rule for it.
+const SHEET_CSS = `.icon svg{background:${ICON_DISC};border-radius:50%}
+${ROOM_CSS}
+body{margin:0 ${ROOM}}
+${LABEL_CSS}`;
 
 function html(g, icons) {
   return doc(`${g.title}: words and motions`, pageCss("Kids Songs · The Church Year", { foot: footType(SMALLEST) }) + CSS + SHEET_CSS, sheetBody(g, icons), VARS(colors(g)));
@@ -786,6 +799,6 @@ async function build() {
   }
 }
 
-module.exports = { CSS, SHEET_CSS, CHOIR_CSS, SMALLEST, ICON_DISC, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, footType, pageCss, PLANNER_FILE, PLANNER_YEAR, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, addOutline, outlineOf, tagsOf, pageRuns, pageTexts, esc, colors, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles };
+module.exports = { CSS, LABEL_CSS, ROOM, ROOM_CSS, SHEET_CSS, CHOIR_CSS, SMALLEST, ICON_DISC, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, footType, pageCss, PLANNER_FILE, PLANNER_YEAR, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, addOutline, outlineOf, tagsOf, pageRuns, pageTexts, esc, colors, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles };
 
 if (require.main === module) build().catch(e => { console.error(e); process.exit(1); });

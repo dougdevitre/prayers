@@ -120,9 +120,11 @@ const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eig
 // ("Sheet Sans", "Sheet Serif"). The sheets' CSS sizes everything in rem and
 // by bare element, so it is nested under .sheet and its rem made relative to --fs.
 // Its small labels stop at sheets.SMALLEST, and the footer is printed at that size too.
-// In a Kid Moment or a Big Finish, words too long for the line beside a label
-// ("Leader") go on under the words, not under the label.
-const sheetRules = sheets.CSS.replace(/^(\*|html|body)\{[^}]*\}$/gm, "").replace(/([\d.]+)rem/g, "calc(var(--fs) * $1)");
+// Where words stand beside a label ("Leader") is LABEL_CSS, as on the single
+// sheets, and so is the room at the sides of every page, for a letter that
+// reaches past the text: ROOM_CSS, the padding of .page and the width print()
+// measures at go together.
+const sheetRules = (sheets.CSS + sheets.LABEL_CSS).replace(/^(\*|html|body)\{[^}]*\}$/gm, "").replace(/([\d.]+)rem/g, "calc(var(--fs) * $1)");
 
 // ---- A day with a color of its own. A pack wears its season's colors, and a
 // lesson may name the color of its day where that differs (`color` in the
@@ -149,15 +151,13 @@ function lessonColors(l, g) {
 
 const css = pack => `${sheets.FONTS}
 ${sheets.pageCss(`Stand Kids · ${pack.title}${pack.reviewed ? "" : " · Preview, awaiting pastoral review"}`.replace(/["\\]/g, ""), { foot: sheets.footType(sheets.SMALLEST) })}
+${sheets.ROOM_CSS}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Sheet Sans",sans-serif;font-size:11.5pt;color:#1d2a33;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.page{height:9.8in;break-after:page;display:flex;flex-direction:column;overflow:hidden}
+.page{height:9.8in;padding:0 ${sheets.ROOM};break-after:page;display:flex;flex-direction:column;overflow:hidden}
 .page:last-child{break-after:auto}
 .page>*{flex:none}
 .sheet{display:block;font-size:var(--fs);line-height:1.3;${sheetRules}}
-.sheet .call .ln:has(.who+.t:not(:empty)){display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:0}
-.sheet .call .ln .m{grid-column:1/-1;margin-left:0}
-.sheet .call .who{min-width:5em}
 h1{font-family:"Sheet Serif",serif;font-weight:600;color:#132a3a;line-height:1.08;letter-spacing:-.01em}
 .top{border-left:10px solid var(--band);background:var(--soft);border-radius:14px;padding:13px 20px;margin-bottom:12px}
 .top h1{font-size:25pt;margin-top:3px}
@@ -305,7 +305,8 @@ function readFiles(file = FILES_JSON) {
  * with --force.
  */
 async function print(browser, pack) {
-  const page = await browser.newPage({ viewport: { width: Math.round(7.3 * 96), height: 1000 }, colorScheme: "light" });
+  // As wide as a page prints: the text, and the room at its two sides.
+  const page = await browser.newPage({ viewport: { width: Math.round(7.3 * 96) + 2 * parseFloat(sheets.ROOM), height: 1000 }, colorScheme: "light" });
   try {
     await page.route(/^https?:/, r => r.abort());
     await page.emulateMedia({ media: "print" });

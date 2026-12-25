@@ -199,8 +199,8 @@ const ICON_DISC = "#132a3a";
 // sides, and all of it, footer included, stands where it would without this.
 // The page's own text has to keep the same distance: body, on a leader's
 // sheet, and .page, in a season pack, which prints these rules too.
-const ROOM = "4px";
-const ROOM_CSS = `@page{margin-left:calc(.6in - ${ROOM});margin-right:calc(.6in - ${ROOM});@bottom-left{padding-left:${ROOM}}@bottom-right{padding-right:${ROOM}}}`;
+const ROOM = 4; // in px, the unit a pack is measured in
+const ROOM_CSS = `@page{margin-left:calc(.6in - ${ROOM}px);margin-right:calc(.6in - ${ROOM}px);@bottom-left{padding-left:${ROOM}px}@bottom-right{padding-right:${ROOM}px}}`;
 // Beside a label ("Leader", "Kids", "All") stand its words or, where it has
 // none, its direction, and when they are too long for the line they go on
 // beside the label, never under it. In a Kid Moment or a Big Finish that is a
@@ -220,7 +220,7 @@ const LABEL_CSS = `.who{min-width:5em}
 // size, so nothing else moves. A season pack has its own rule for it.
 const SHEET_CSS = `.icon svg{background:${ICON_DISC};border-radius:50%}
 ${ROOM_CSS}
-body{margin:0 ${ROOM}}
+body{margin:0 ${ROOM}px}
 ${LABEL_CSS}`;
 
 function html(g, icons) {

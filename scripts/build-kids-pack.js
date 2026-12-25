@@ -154,7 +154,7 @@ ${sheets.pageCss(`Stand Kids · ${pack.title}${pack.reviewed ? "" : " · Preview
 ${sheets.ROOM_CSS}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Sheet Sans",sans-serif;font-size:11.5pt;color:#1d2a33;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.page{height:9.8in;padding:0 ${sheets.ROOM};break-after:page;display:flex;flex-direction:column;overflow:hidden}
+.page{height:9.8in;padding:0 ${sheets.ROOM}px;break-after:page;display:flex;flex-direction:column;overflow:hidden}
 .page:last-child{break-after:auto}
 .page>*{flex:none}
 .sheet{display:block;font-size:var(--fs);line-height:1.3;${sheetRules}}
@@ -306,7 +306,7 @@ function readFiles(file = FILES_JSON) {
  */
 async function print(browser, pack) {
   // As wide as a page prints: the text, and the room at its two sides.
-  const page = await browser.newPage({ viewport: { width: Math.round(7.3 * 96) + 2 * parseFloat(sheets.ROOM), height: 1000 }, colorScheme: "light" });
+  const page = await browser.newPage({ viewport: { width: Math.round(7.3 * 96) + 2 * sheets.ROOM, height: 1000 }, colorScheme: "light" });
   try {
     await page.route(/^https?:/, r => r.abort());
     await page.emulateMedia({ media: "print" });

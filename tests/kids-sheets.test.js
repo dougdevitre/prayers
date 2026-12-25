@@ -217,7 +217,7 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
       const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
       assert.ok(icons[g.icon], `${g.slug}: no icon`);
       assert.ok(style.includes(disc), `${g.slug}: the icon has no disc`);
-      // After the CSS it shares with the season packs the page adds a few rules of its own, and nothing after them.
+      // After CSS the page has SHEET_CSS, and nothing after it.
       assert.ok(style.includes(kit.CSS), `${g.slug}: the shared CSS is not in the page`);
       assert.strictEqual(style.slice(style.indexOf(kit.CSS) + kit.CSS.length), kit.SHEET_CSS, `${g.slug}: what the page adds to the shared CSS`);
       assert.ok(html.includes(`<div class="icon" aria-hidden="true">${icons[g.icon]}</div>`), `${g.slug}: the icon is not in the header`);
@@ -259,15 +259,17 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
       assert.deepStrictEqual(on.filter(r => r.size < 7.99).map(r => `${r.size.toFixed(2)} points: ${r.text}`), [], s.file);
     }
   });
-  await test("every line of a song that has a speaker has its label on the leader's sheet, and in a season pack: “Leader”, “Kids” and, where everyone joins in, “All”", async () => {
+  await test("every line of a song is on the leader's sheet, and in a season pack, with its own words and motion and, where it has a speaker, its label: “Leader”, “Kids” and, where everyone joins in, “All”", async () => {
     const words = b => b.rows.map(r => r.t).join("|");
     let everyone = 0;
     for (const { at, g, html } of await songSheets()) {
       // What a leader's sheet gives in full: not the narrator's lines nor how to sing the song, and a chorus only the first time.
       const given = g.sheet.filter((b, i) => !/^(Narrator|How To Sing)/.test(b.h) && !(isRefrain(b.h) && g.sheet.slice(0, i).some(x => words(x) === words(b))));
-      const who = given.flatMap(b => b.rows).map(r => r.w).filter(Boolean);
-      assert.deepStrictEqual([...html.matchAll(/<span class="who">([^<]+)<\/span>/g)].map(m => m[1]), who, at);
-      everyone += who.filter(w => w === "All").length;
+      const rows = given.flatMap(b => b.rows);
+      // The three together, line by line: a label on the line before its own would tell the wrong people to sing.
+      const lines = [...html.matchAll(/<div class="ln">(?:<span class="who">([^<]*)<\/span>)?<span class="t">([^<]*)<\/span>(?:<span class="m">([^<]*)<\/span>)?<\/div>/g)];
+      assert.deepStrictEqual(lines.map(m => m.slice(1).map(part => part || "")), rows.map(r => [r.w, r.t, r.m].map(part => esc(part || ""))), at);
+      everyone += rows.filter(r => r.w === "All").length;
     }
     assert.ok(everyone > 20, `${everyone} lines for everyone`);
   });
@@ -309,39 +311,41 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     }
     assert.ok(lines > 300 && long > 40 && further > 15, `${lines} lines with a label, ${long} of them longer than a row, and ${further} that go on from “All”`);
   });
-  // The two sides of the area in force at each piece of text on a page (BT): the page's own, or a smaller one set inside it and dropped again (q, Q).
+  // How a page is drawn, across it and in points. The area in force at each piece of text (BT): the page's own, or a smaller one set inside it and dropped again (q, Q).
+  // And where its boxes and ruled lines end, the widest of which are as wide as the text. Each is placed by the sizes and moves in force there (cm).
   const drawing = page => {
     const drawn = Buffer.from(decodePDFRawStream(page.node.Contents()).decode()).toString("latin1");
-    const scale = Number(drawn.match(/^([\d.]+) 0 0 -[\d.]+ 0 792 cm/)[1]);
     const kept = [], areas = [];
-    let area = [0, 612];
-    for (const [, x, wide, step] of drawn.matchAll(/([\d.]+) [\d.]+ ([\d.]+) [\d.]+ re\s+W\*? n|(?<=^|\s)(q|Q|BT)(?=\s)/g)) {
-      if (step === "q") kept.push(area);
-      else if (step === "Q") area = kept.pop();
+    let area = [0, 612], size = 1, move = 0, right = 0;
+    for (const [, by, to, x, wide, use, step] of drawn.matchAll(/(-?[\d.]+) (?:-?[\d.]+ ){3}(-?[\d.]+) -?[\d.]+ cm\b|(-?[\d.]+) -?[\d.]+ (-?[\d.]+) -?[\d.]+ re\s+(W\*? n|f)\b|(?<=^|\s)(q|Q|BT)(?=\s)/g)) {
+      const sides = [Number(x), Number(x) + Number(wide)].map(v => v * size + move);
+      if (step === "q") kept.push([area, size, move]);
+      else if (step === "Q") [area, size, move] = kept.pop();
       else if (step === "BT") areas.push(area);
-      else area = [Math.max(area[0], x * scale), Math.min(area[1], (Number(x) + Number(wide)) * scale)];
+      else if (by) [size, move] = [size * by, to * size + move];
+      else if (use === "f") right = Math.max(right, ...sides);
+      else area = [Math.max(area[0], sides[0]), Math.min(area[1], sides[1])];
     }
-    return { drawn, scale, areas };
+    return { areas, right };
   };
   const enough = (area, left, right) => area[0] <= left - 2.5 && area[1] >= right + 2.5;
+  // The text stands .6in from both sides of the paper.
+  const asWide = (left, right) => Math.abs(left - 0.6 * 72) < 0.5 && Math.abs(612 - right - 0.6 * 72) < 0.5;
   await test("no letter of a leader's sheet is cut off at the side: every piece of text is drawn in an area that reaches 2.5 points past the text on both sides, and the hook of a last f or the tail of a first j needs less than 2", async () => {
     for (const s of of("sheet")) {
-      const { drawn, scale, areas } = drawing((await printed(s)).getPage(0));
-      // Where the text stands: from its first letters at the left to the end of the header's box, which is as wide as the text.
-      const box = drawn.match(/([\d.]+) 0 0 [\d.]+ ([\d.]+) [\d.]+ cm\s+[\d. ]+RG [\d. ]+rg\s+\/G\d+ gs\s+([\d.]+) 0 ([\d.]+) [\d.]+ re\s+f/).slice(1).map(Number);
-      const left = Math.min(...(await pieces(s)).map(r => r.x)), right = (box[1] + (box[2] + box[3]) * box[0]) * scale;
-      assert.ok(right - left > 500, `${s.file}: text from ${left.toFixed(1)} to ${right.toFixed(1)}`);
+      const { areas, right } = drawing((await printed(s)).getPage(0)), left = Math.min(...(await pieces(s)).map(r => r.x));
+      assert.ok(asWide(left, right), `${s.file}: text from ${left.toFixed(1)} to ${right.toFixed(1)}`);
       for (const area of areas) assert.ok(enough(area, left, right), `${s.file}: text from ${left.toFixed(1)} to ${right.toFixed(1)}, printed from ${area[0].toFixed(1)} to ${area[1].toFixed(1)}`);
       assert.ok(areas.length > 40, `${s.file}: ${areas.length} pieces of text`);
     }
   });
   await test("nor is a letter on any page of a season pack: every piece of text there is drawn in an area that reaches as far, but for the words in a picture, which are drawn in the picture's own", async () => {
     for (const { at, html, page, on } of await packPages()) {
-      // The text of a pack stands in the middle of the page, so it ends as far from the right side as the footer starts from the left.
-      const left = Math.min(...on.map(r => r.x)), { areas } = drawing(page);
-      assert.ok(Math.abs(left - 0.6 * 72) < 0.5, `${at}: the footer starts at ${left.toFixed(1)}`);
+      const { areas, right } = drawing(page), left = Math.min(...on.map(r => r.x));
+      // A page to color has no box or line as wide as its text. Its text is set as the other pages' is.
+      if (!html.startsWith("color")) assert.ok(asWide(left, right), `${at}: text from ${left.toFixed(1)} to ${right.toFixed(1)}`);
       const inPicture = [...html.matchAll(/<svg [^>]*class="line"[\s\S]*?<\/svg>/g)].join("").split("<text ").length - 1;
-      const short = areas.filter(area => !enough(area, left, 612 - left));
+      const short = areas.filter(area => !enough(area, 0.6 * 72, 612 - 0.6 * 72));
       assert.strictEqual(short.length, inPicture, `${at}: ${short.length} pieces of text are printed ${short.map(a => `from ${a[0].toFixed(1)} to ${a[1].toFixed(1)}`)[0] || ""}, and ${inPicture} are words in its picture`);
       assert.ok(areas.length > inPicture + 5, `${at}: ${areas.length} pieces of text`);
     }

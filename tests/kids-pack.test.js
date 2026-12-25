@@ -442,7 +442,7 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       const { bytes, ...rest } = await kit.print(browser([[1, 0, ""], [4, 0, "12.5pt"]], good), p);
       assert.deepStrictEqual(rest, { pages, source: kit.fingerprint(p), sheets: ["12.5pt"] });
       // The paper less its two margins, which leave room for a letter that reaches past the text: a song's type is fitted to the lines it will print with.
-      assert.strictEqual(measured, Math.round(96 * (8.5 - 2 * 0.6)) + 2 * parseFloat(sheets.ROOM));
+      assert.strictEqual(measured, Math.round(96 * (8.5 - 2 * 0.6)) + 2 * sheets.ROOM);
       // Chromium's own outline is not asked for: it is the headings, each verse and chorus among them.
       assert.deepStrictEqual(asked, { format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true });
       assert.deepStrictEqual(sheets.outlineOf(await PDFDocument.load(bytes)), kit.buildHtml(p).bookmarks.map((title, i) => ({ title, page: i + 1 })));

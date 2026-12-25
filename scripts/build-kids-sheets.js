@@ -749,7 +749,7 @@ async function build() {
   const browser = await require("playwright").chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const files = [];
   try {
-    // 8.5in less the side margins, at 96px an inch: the width a portrait sheet prints at, so lines break on screen where they will on paper.
+    // 8.5in less the side margins, at 96px an inch: the width a choir sheet prints at, so its lines, which are counted on screen, break there as they will on paper.
     const page = await browser.newPage({ viewport: { width: Math.round((8.5 - 1.2) * 96), height: 1000 }, colorScheme: "light" });
     await page.route(/^https?:/, r => r.abort());
     await page.emulateMedia({ media: "print" });

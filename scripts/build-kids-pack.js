@@ -119,13 +119,10 @@ const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eig
 // single sheets, so it is in the same embedded type. The pack is set in the song sheets' own embedded type
 // ("Sheet Sans", "Sheet Serif"). The sheets' CSS sizes everything in rem and
 // by bare element, so it is nested under .sheet and its rem made relative to --fs.
-// A sheet's type steps down to fit its page, and its small labels with it: in
-// a pack they stop at SMALLEST, and the footer is printed at that size too.
+// Its small labels stop at sheets.SMALLEST, and the footer is printed at that size too.
 // In a Kid Moment or a Big Finish, words too long for the line beside a label
 // ("Leader") go on under the words, not under the label.
-const SMALLEST = "8pt";
-const sheetRules = sheets.CSS.replace(/^(\*|html|body)\{[^}]*\}$/gm, "")
-  .replace(/font-size:([\d.]+)rem/g, `font-size:max(${SMALLEST},calc(var(--fs) * $1))`).replace(/([\d.]+)rem/g, "calc(var(--fs) * $1)");
+const sheetRules = sheets.CSS.replace(/^(\*|html|body)\{[^}]*\}$/gm, "").replace(/([\d.]+)rem/g, "calc(var(--fs) * $1)");
 
 // ---- A day with a color of its own. A pack wears its season's colors, and a
 // lesson may name the color of its day where that differs (`color` in the
@@ -151,7 +148,7 @@ function lessonColors(l, g) {
 }
 
 const css = pack => `${sheets.FONTS}
-${sheets.pageCss(`Stand Kids · ${pack.title}${pack.reviewed ? "" : " · Preview, awaiting pastoral review"}`.replace(/["\\]/g, ""), { foot: sheets.footType(SMALLEST) })}
+${sheets.pageCss(`Stand Kids · ${pack.title}${pack.reviewed ? "" : " · Preview, awaiting pastoral review"}`.replace(/["\\]/g, ""), { foot: sheets.footType(sheets.SMALLEST) })}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Sheet Sans",sans-serif;font-size:11.5pt;color:#1d2a33;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page{height:9.8in;break-after:page;display:flex;flex-direction:column;overflow:hidden}
@@ -317,11 +314,11 @@ async function print(browser, pack) {
     await page.evaluate(() => document.fonts.ready);
     // Each song sheet steps its type down until it fits its page, as the
     // single sheets do; then nothing anywhere may run off its page. An outlined
-    // title that is too long runs off it without counting as overflow, so it is
-    // measured, with the 3px that its outline adds.
+    // title runs off it without counting as overflow, so its two ends are
+    // measured, with half the line around its letters: about 1px, 1.5 to be safe.
     const over = await page.evaluate(() => {
-      const tooWide = title => Math.ceil(title.getBBox().width + 3 - title.ownerSVGElement.clientWidth);
-      const spill = el => Math.max(el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth, ...[...el.querySelectorAll(".color h2 text")].map(tooWide));
+      const cutOff = title => { const { x, width } = title.getBBox(); return Math.ceil(Math.max(1.5 - x, x + width + 1.5 - title.ownerSVGElement.clientWidth)); };
+      const spill = el => Math.max(el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth, ...[...el.querySelectorAll(".color h2 text")].map(cutOff));
       for (const el of document.querySelectorAll(".sheet")) {
         for (let fs = 12.5; spill(el) > 0 && fs > 8.5; fs -= 0.25) el.style.setProperty("--fs", `${fs}pt`);
       }

@@ -160,10 +160,11 @@ ${blocks(g.sheet)}
 
 // ---- The page around a sheet. The footer is drawn in the page's margin
 // boxes, so it is set in the sheet's own type and can count pages.
-const FOOT = `font:7.5pt "Sheet Sans",sans-serif;color:#5b6872`;
-const pageCss = (left, { size = "Letter", margin = ".45in .6in .7in" } = {}) => `@page{size:${size};margin:${margin};
-@bottom-left{content:"${left}";${FOOT}}@bottom-center{content:"${SITE}/kids";${FOOT}}
-@bottom-right{content:"Page " counter(page) " of " counter(pages);${FOOT}}}`;
+const footType = size => `font:${size} "Sheet Sans",sans-serif;color:#5b6872`;
+const FOOT = footType("7.5pt");
+const pageCss = (left, { size = "Letter", margin = ".45in .6in .7in", foot = FOOT } = {}) => `@page{size:${size};margin:${margin};
+@bottom-left{content:"${left}";${foot}}@bottom-center{content:"${SITE}/kids";${foot}}
+@bottom-right{content:"Page " counter(page) " of " counter(pages);${foot}}}`;
 const VARS = c => `--band:${c.band};--ink:${c.ink};--soft:${c.soft}`;
 const doc = (title, css, body, style = "") => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${FONTS}${css}</style></head>
 <body${style ? ` style="${style}"` : ""}>
@@ -484,11 +485,13 @@ function bookSource(files) {
   return { kind: "book", slug: "choir-book", file: BOOK_FILE, front, songs: parts, total: plan.total, source: fingerprint([front, ...parts.map(p => p.html)].join("\n")) };
 }
 
-// ---- Reading a printed page back, to check the book against its contents.
-// The text of each page of a PDF made here, in the order it was drawn and
-// with the spaces taken out (words are placed, not spaced). Enough for these
-// files: each font's own table from glyph to letter, and the text operators.
-function pageTexts(pdf) {
+// ---- Reading a printed page back, to check the book against its contents,
+// and a pack against what it should look like. For each page of a PDF made
+// here, the pieces of text in the order they were drawn: { text, x, y, size },
+// where a piece starts and how large it is in points, from the page's lower
+// left corner. Enough for these files: each font's own table from glyph to
+// letter, and the operators that place and draw text.
+function pageRuns(pdf) {
   const { PDFName, PDFDict, PDFArray, PDFRawStream, PDFContentStream, decodePDFRawStream } = require("pdf-lib");
   const bytesOf = s => s instanceof PDFRawStream ? decodePDFRawStream(s).decode() : s instanceof PDFContentStream ? s.getUnencodedContents() : new Uint8Array();
   const latin = b => Buffer.from(b).toString("latin1");
@@ -509,30 +512,53 @@ function pageTexts(pdf) {
     maps.set(fontDict, map);
     return map;
   };
-  // Text drawn by a page, and by the forms it draws (a page here is one form or a few).
-  const read = (content, resources, depth = 0) => {
+  const START = [1, 0, 0, 1, 0, 0];
+  const times = (a, b) => [a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3], a[4] * b[0] + a[5] * b[2] + b[4], a[4] * b[1] + a[5] * b[3] + b[5]];
+  // Text drawn by a page, and by the forms it draws (a page here is one form or a few). `at` is where the page has got to: scale and place.
+  const read = (content, resources, at = START, depth = 0) => {
     const fonts = resources && resources.lookup(PDFName.of("Font"));
     const forms = resources && resources.lookup(PDFName.of("XObject"));
-    let map = new Map(), out = "";
-    for (const m of content.matchAll(/\/(\S+)\s+[\d.]+\s+Tf|<([0-9a-f\s]*)>\s*Tj|\[((?:[^\]\\]|\\.)*)\]\s*TJ|\/(\S+)\s+Do/gi)) {
-      if (m[1] !== undefined) map = fonts instanceof PDFDict && fonts.lookup(PDFName.of(m[1])) instanceof PDFDict ? mapOf(fonts.lookup(PDFName.of(m[1]))) : new Map();
-      else if (m[4] !== undefined) {
-        const form = forms instanceof PDFDict ? forms.lookup(PDFName.of(m[4])) : null;
-        if (form && form.dict && form.dict.lookup(PDFName.of("Subtype")) === PDFName.of("Form") && depth < 6) out += read(latin(bytesOf(form)), form.dict.lookup(PDFName.of("Resources")) || resources, depth + 1);
+    const kept = [], runs = [];
+    let map = new Map(), digits = 4, size = 0, line = START, run = null;
+    for (const m of content.matchAll(/\/(\S+)\s+([\d.]+)\s+Tf|<([0-9a-f\s]*)>\s*Tj|\[((?:[^\]\\]|\\.)*)\]\s*TJ|\/(\S+)\s+Do|((?:-?[\d.]+\s+){6})(cm|Tm)\b|(?<=^|\s)(q|Q|BT)(?=\s|$)/gi)) {
+      if (m[1] !== undefined) {
+        const font = fonts instanceof PDFDict ? fonts.lookup(PDFName.of(m[1])) : null;
+        map = font instanceof PDFDict ? mapOf(font) : new Map();
+        // A glyph is four digits, or two in the font Chromium makes for letters with an outline.
+        digits = font instanceof PDFDict && font.lookup(PDFName.of("Subtype")) === PDFName.of("Type3") ? 2 : 4;
+        size = Number(m[2]);
+        run = null;
+      } else if (m[5] !== undefined) {
+        const form = forms instanceof PDFDict ? forms.lookup(PDFName.of(m[5])) : null;
+        if (form && form.dict && form.dict.lookup(PDFName.of("Subtype")) === PDFName.of("Form") && depth < 6) runs.push(...read(latin(bytesOf(form)), form.dict.lookup(PDFName.of("Resources")) || resources, at, depth + 1));
+      } else if (m[7] !== undefined) {
+        const matrix = m[6].trim().split(/\s+/).map(Number);
+        if (m[7] === "cm") at = times(matrix, at);
+        else { line = matrix; run = null; }
+      } else if (m[8] !== undefined) {
+        if (m[8] === "q") kept.push(at);
+        else if (m[8] === "Q") at = kept.pop() || at;
+        else { line = START; run = null; }
       } else {
-        const hex = m[2] !== undefined ? m[2] : [...m[3].matchAll(/<([0-9a-f\s]*)>/gi)].map(x => x[1]).join("");
+        if (!run) {
+          const [, , c, d, x, y] = times(line, at);
+          runs.push(run = { text: "", x, y, size: size * Math.hypot(c, d) });
+        }
+        const hex = m[3] !== undefined ? m[3] : [...m[4].matchAll(/<([0-9a-f\s]*)>/gi)].map(x => x[1]).join("");
         const clean = hex.replace(/\s/g, "");
-        for (let i = 0; i + 4 <= clean.length; i += 4) out += map.get(parseInt(clean.slice(i, i + 4), 16)) || "";
+        for (let i = 0; i + digits <= clean.length; i += digits) run.text += map.get(parseInt(clean.slice(i, i + digits), 16)) || "";
       }
     }
-    return out;
+    return runs;
   };
   return pdf.getPages().map(page => {
     const contents = page.node.Contents();
     const streams = contents instanceof PDFArray ? contents.asArray().map(r => pdf.context.lookup(r)) : contents ? [contents] : [];
-    return read(streams.map(s => latin(bytesOf(s))).join("\n"), page.node.Resources()).replace(/\s+/g, "");
+    return read(streams.map(s => latin(bytesOf(s))).join("\n"), page.node.Resources());
   });
 }
+/** The text of each page, in the order it was drawn and with the spaces taken out (words are placed, not spaced). */
+const pageTexts = pdf => pageRuns(pdf).map(runs => runs.map(r => r.text).join("").replace(/\s+/g, ""));
 // Letters only as far as spacing and case go, and without the kicker's dots, which are drawn apart from its words.
 const squash = s => String(s).replace(/[\s·]+/g, "").toLowerCase();
 
@@ -558,15 +584,21 @@ function bookFaults(texts, book) {
   return faults;
 }
 
-/** Bookmarks, one a line: `items` are { title, page } with page counted from 1. */
-function addOutline(pdf, items) {
+/**
+ * Bookmarks, one a line: `items` are { title, page } with page counted from 1.
+ * The PDF opens with them showing, unless `show` is false. A bookmark fits its
+ * page to the window or, with `keepZoom`, goes to the top of it and leaves the
+ * size the reader has set.
+ */
+function addOutline(pdf, items, { show = true, keepZoom = false } = {}) {
   const { PDFName, PDFHexString } = require("pdf-lib");
   const ctx = pdf.context;
   const pages = pdf.getPages();
   const root = ctx.nextRef();
   const refs = items.map(() => ctx.nextRef());
   items.forEach((it, i) => {
-    const d = ctx.obj({ Parent: root, Dest: [pages[it.page - 1].ref, "Fit"] });
+    const page = pages[it.page - 1];
+    const d = ctx.obj({ Parent: root, Dest: keepZoom ? [page.ref, "XYZ", 0, page.getHeight(), 0] : [page.ref, "Fit"] });
     d.set(PDFName.of("Title"), PDFHexString.fromText(it.title));
     if (i > 0) d.set(PDFName.of("Prev"), refs[i - 1]);
     if (i < items.length - 1) d.set(PDFName.of("Next"), refs[i + 1]);
@@ -574,7 +606,7 @@ function addOutline(pdf, items) {
   });
   ctx.assign(root, ctx.obj({ Type: "Outlines", First: refs[0], Last: refs[refs.length - 1], Count: items.length }));
   pdf.catalog.set(PDFName.of("Outlines"), root);
-  pdf.catalog.set(PDFName.of("PageMode"), PDFName.of("UseOutlines"));
+  if (show) pdf.catalog.set(PDFName.of("PageMode"), PDFName.of("UseOutlines"));
 }
 
 /** The bookmarks of a PDF as [{ title, page }], page counted from 1. */
@@ -701,6 +733,6 @@ async function build() {
   }
 }
 
-module.exports = { CSS, CHOIR_CSS, ICON_DISC, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, pageCss, PLANNER_FILE, PLANNER_YEAR, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, outlineOf, pageTexts, esc, colors, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles };
+module.exports = { CSS, CHOIR_CSS, ICON_DISC, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, footType, pageCss, PLANNER_FILE, PLANNER_YEAR, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, addOutline, outlineOf, pageRuns, pageTexts, esc, colors, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles };
 
 if (require.main === module) build().catch(e => { console.error(e); process.exit(1); });

@@ -33,7 +33,7 @@ module.exports = {
   // The page to color at the back: a step a day.
   path: {
     title: "My path to Easter",
-    text: "Lent has forty days, not counting Sundays. Start on Ash Wednesday. Each day but Sunday, do one small thing and color a step: one color for each kind. Missed a day? Just start again.",
+    text: "Lent has forty days, not counting Sundays. Start on Ash Wednesday. Each day but Sunday, do one small thing and color a step: one color for each kind. Missed a day? Just go on from today.",
     key: ["Pray", "Fast", "Give"],
     steps: 40, perRow: 8, end: "Easter!"
   },

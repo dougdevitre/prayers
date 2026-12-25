@@ -1,6 +1,10 @@
 // Line art for the season packs (scripts/kids-packs.js): one coloring picture
 // per song, drawn here as SVG (black outlines, white shapes, wide areas for
 // crayons), and the path of steps to color. viewBox 700 × 760 for every picture.
+//
+// `caption` is printed under a picture. `alt` is not printed: it says what the
+// picture shows, and a screen reader reads it from the PDF. Change it with the
+// drawing.
 
 const n = v => Math.round(v * 10) / 10;
 const rays = (cx, cy, r1, r2, count, from = 0, to = 360) => Array.from({ length: count }, (_, i) => {
@@ -61,7 +65,8 @@ const person = (h, w, r, { veil = false, beard = false, belt = false } = {}) => 
 
 const ART = {
   // ---- The Christmas season pack.
-  "christmas": { caption: "Who came to see baby Jesus? Draw them by the manger.", svg: `
+  "christmas": { caption: "Who came to see baby Jesus? Draw them by the manger.",
+    alt: "Baby Jesus lies in a manger under a simple roof. A big star shines above the roof, with four small stars around it.", svg: `
     ${star(350, 112, 72)}${rays(350, 112, 90, 106, 9, 180, 360)}
     ${[[96, 96, 22], [604, 84, 24], [524, 204, 15], [176, 208, 15]].map(s => star(...s)).join("")}
     <path d="M96 330H128V640H96ZM572 330H604V640H572Z"/>
@@ -75,7 +80,8 @@ const ART = {
     <path d="M244 520L252 546L262 522L274 550L284 522L296 544L304 520ZM398 520L408 546L418 522L430 548L440 522L450 542L456 520Z"/>
     <path d="M0 640H700V760H0Z"/>` },
 
-  "st-stephen": { caption: "What can you share today?", svg: `
+  "st-stephen": { caption: "What can you share today?",
+    alt: "A basket full of bread, with the words “Brave and kind” above it. Below are two open hands with a small loaf between them.", svg: `
     ${at(350, 66, 1.4, 0, `<text x="0" y="0">BRAVE AND KIND</text>`)}
     <path d="M178 252C178 48 522 48 522 252H492C492 88 208 88 208 252Z"/>
     ${at(256, 244, 1, -8, LOAF)}${at(444, 244, 1, 8, LOAF)}${at(350, 224, 1.15, 0, LOAF)}
@@ -85,7 +91,8 @@ const ART = {
     ${at(186, 668, 0.9, -8, HAND)}${at(514, 668, 0.9, 8, `<g transform="scale(-1 1)">${HAND}</g>`)}
     ${at(350, 640, 1.3, 0, LOAF)}` },
 
-  "holy-family": { caption: "Jesus grew up in Nazareth with Mary and Joseph.", svg: `
+  "holy-family": { caption: "Jesus grew up in Nazareth with Mary and Joseph.",
+    alt: "Joseph, the child Jesus and Mary stand side by side next to their house. A water jar and a broom are by the door, and the sun is shining.", svg: `
     <circle cx="590" cy="118" r="58"/>${rays(590, 118, 76, 102, 12)}
     <path d="M30 240H300V640H30Z"/><path d="M14 212H316V242H14Z"/>
     <path d="M44 640V470C44 412 126 412 126 470V640Z"/>
@@ -97,7 +104,8 @@ const ART = {
     ${at(574, 640, 1, 0, person(236, 132, 34, { veil: true }))}
     ${at(454, 640, 1, 0, person(132, 88, 27, { belt: true }))}` },
 
-  "holy-innocents": { caption: "Jesus, keep all children safe.", svg: `
+  "holy-innocents": { caption: "Jesus, keep all children safe.",
+    alt: "Mary rides a donkey and holds baby Jesus. Joseph walks in front with a staff and leads the donkey by a rope. It is night, with a moon and stars.", svg: `
     ${[[90, 90, 26], [230, 150, 16], [340, 70, 20], [478, 150, 16], [130, 262, 15], [640, 262, 15]].map(s => star(...s)).join("")}
     <path d="M603.3 54.5A58 58 0 1 0 642.7 146.4A50 50 0 0 1 603.3 54.5Z"/>
     <g transform="translate(-46 0)">
@@ -116,7 +124,8 @@ const ART = {
     ${at(604, 640, 1, 0, person(238, 124, 33, { beard: true, belt: true }))}
     <circle cx="558" cy="506" r="9"/>` },
 
-  "mary-mother-of-god": { caption: "Mary, Mother of God, pray for us.", svg: `
+  "mary-mother-of-god": { caption: "Mary, Mother of God, pray for us.",
+    alt: "Mary, smiling with her eyes closed, holds baby Jesus in her arms. There are four stars around them.", svg: `
     <circle cx="350" cy="250" r="204"/>
     ${[[70, 84, 24], [630, 84, 24], [84, 420, 16], [616, 420, 16]].map(s => star(...s)).join("")}
     <path d="M350 92C262 92 212 150 206 236C200 330 150 420 96 560C76 612 60 690 56 760H644C640 690 624 612 604 560C550 420 500 330 494 236C488 150 438 92 350 92Z"/>
@@ -129,7 +138,8 @@ const ART = {
     <path d="M170 424C178 520 250 606 356 606V566C262 560 212 500 208 414Z"/><path d="M530 424C522 520 450 606 344 606V566C438 560 488 500 492 414Z"/>
     <circle cx="328" cy="586" r="21"/><circle cx="372" cy="586" r="21"/>` },
 
-  "epiphany": { caption: "What gift would you bring to Jesus? Draw it under the star.", svg: `
+  "epiphany": { caption: "What gift would you bring to Jesus? Draw it under the star.",
+    alt: "A big star, with four small stars around it, shines over three gifts, each with its name under it: a chest of gold, a bowl of frankincense with smoke rising from it, and a bottle of myrrh.", svg: `
     ${star(350, 185, 112, 0.42)}${rays(350, 185, 130, 160, 11, 180, 360)}
     ${[[80, 90, 22], [620, 100, 24], [110, 300, 14], [600, 320, 16]].map(s => star(...s)).join("")}
     ${at(140, 640, 1.3, 0, `<path d="M-64 -62V-110C-64 -130 -50 -140 -30 -140H30C50 -140 64 -130 64 -110V-62Z"/>${[[-40, -70], [-13, -78], [14, -76], [40, -68]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="16"/>`).join("")}<path d="M-70 -62H70V0H-70Z"/><circle cx="0" cy="-32" r="7"/>`)}
@@ -138,7 +148,8 @@ const ART = {
     <path d="M0 640H700V760H0Z"/>
     <text x="140" y="708" class="num">gold</text><text x="350" y="708" class="num">frankincense</text><text x="560" y="708" class="num">myrrh</text>` },
 
-  "baptism-of-the-lord": { caption: "Jesus was baptized in the Jordan River.", svg: `
+  "baptism-of-the-lord": { caption: "Jesus was baptized in the Jordan River.",
+    alt: "A dove flies down between two clouds toward a river. Beside the dove a shell pours three drops of water, and reeds grow at the edge of the river.", svg: `
     ${at(140, 60, 0.5, 0, CLOUD)}${at(560, 60, 0.5, 0, CLOUD)}
     ${rays(350, 300, 150, 196, 5, 60, 120)}
     ${at(350, 300, 0.75, 0, DOVE)}
@@ -151,7 +162,8 @@ const ART = {
     <path d="M0 662q35 -28 70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0M0 720q35 -28 70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0t70 0" fill="none"/>` },
 
   // ---- The Lent and Holy Week pack.
-  "ash-wednesday": { caption: "Draw yourself on the path.", svg: `
+  "ash-wednesday": { caption: "Draw yourself on the path.",
+    alt: "A path winds up a hill to a cross, with the sun rising behind it. Three signs beside the path say “Pray,” “Fast” and “Give.” Three flowers grow on the hill.", svg: `
     <circle cx="350" cy="250" r="118"/>${rays(350, 250, 138, 190, 13, 180, 360)}
     <path d="M0 400C120 300 240 270 350 270S580 300 700 400V760H0Z"/>
     ${cross(350, 92, 190, 28, 58)}
@@ -161,13 +173,15 @@ const ART = {
     ${at(92, 660, 1, 0, `<path d="M-8 0h16v90h-16z"/><path d="M-78 -62H52L82 -31L52 0H-78Z"/><text x="-8" y="-19">GIVE</text>`)}
     ${flower(235, 385, 0.8)}${flower(535, 655, 0.8)}${flower(535, 350, 0.7)}` },
 
-  "st-patrick": { caption: "One God: Father, Son and Holy Spirit.", svg: `
+  "st-patrick": { caption: "One God: Father, Son and Holy Spirit.",
+    alt: "A big shamrock with a name on each leaf: Father, Son and Holy Spirit. There is a small shamrock in each corner.", svg: `
     <path d="M338 420C352 540 330 620 268 700L306 716C372 640 392 540 366 420Z"/>
     ${at(350, 440, 2.05, 0, HEART)}${at(350, 440, 2.05, -112, HEART)}${at(350, 440, 2.05, 112, HEART)}
     <text x="350" y="305">Father</text><text x="205" y="508">Son</text><text x="478" y="478">Holy</text><text x="478" y="518">Spirit</text>
     ${[[80, 150], [620, 150], [90, 690], [600, 690]].map(([x, y]) => `<path d="M${x} ${y}q4 30 -14 52"/>` + [0, -115, 115].map(r => at(x, y, 0.42, r, HEART)).join("")).join("")}` },
 
-  "st-joseph": { caption: "What is Joseph building? Draw it on the bench.", svg: `
+  "st-joseph": { caption: "What is Joseph building? Draw it on the bench.",
+    alt: "Joseph’s workbench. A hammer and a saw hang above it, a flower in a pot stands on it, and there are blocks of wood on the shelf below and curls of wood on the floor.", svg: `
     <path d="M60 60H640V420H60Z"/><path d="M60 100H640" />
     ${at(140, 150, 1, 8, `<path d="M-13 30H13L17 230H-17Z"/><path d="M-70 -20C-50 -34 -30 -34 -14 -34H62V30H-14C-30 30 -40 20 -70 -20Z"/>`)}<circle cx="140" cy="100" r="7"/>
     ${at(350, 190, 0.75, 0, `<path d="M-90 0L170 28L170 52L${Array.from({ length: 26 }, (_, i) => `${170 - (i + 1) * 10} ${i % 2 ? 56 + i * 1.3 : 70 + i * 1.3}`).join("L")}Z"/><path d="M-86 -14C-130 -26 -168 -4 -164 40C-160 84 -120 104 -84 92Z"/><path d="M-100 14C-124 10 -142 20 -140 42C-138 62 -118 70 -100 66Z"/>`)}
@@ -177,7 +191,8 @@ const ART = {
     <path d="M200 590V535H320V590ZM340 590V505H400V590Z"/><path d="M200 562H320"/>
     <path d="M420 740c-8 -34 30 -52 48 -30c20 20 -6 40 -20 26c-10 -12 6 -22 12 -14M250 740c-8 -34 30 -52 48 -30c20 20 -6 40 -20 26c-10 -12 6 -22 12 -14"/>` },
 
-  "palm-sunday": { caption: "Draw Jesus on the donkey, coming down the road.", svg: `
+  "palm-sunday": { caption: "Draw Jesus on the donkey, coming down the road.",
+    alt: "A road comes down from the gate of the city. Two coats lie on the road, and a tall palm branch stands on each side of it.", svg: `
     <path d="M0 330H700V760H0Z"/>
     <path d="M150 330V110H190V80H235V110H280V80H325V110H375V80H420V110H465V80H510V110H550V330Z"/>
     <path d="M260 330V230C260 130 440 130 440 230V330Z"/>
@@ -188,7 +203,8 @@ const ART = {
     ${at(385, 540, 0.7, 10, `<path d="M-90 -30L-46 -46C-30 -30 -10 -30 6 -46L50 -30L86 10L62 28L40 12V52H-80V12L-104 28L-126 10Z"/>`)}
     ${at(100, 756, 0.92, 4, palm())}${at(600, 756, 0.92, -4, palm())}` },
 
-  "holy-thursday": { caption: "How will you serve someone today?", svg: `
+  "holy-thursday": { caption: "How will you serve someone today?",
+    alt: "A table with a bowl of grapes, a cup with light shining around it and a loaf of bread. Below it are a jug, a bowl of water and a towel.", svg: `
     ${rays(350, 190, 118, 170, 11, 195, 345)}
     <path d="M285 130H415C415 215 390 245 362 252V300C392 304 408 316 410 334H290C292 316 308 304 338 300V252C310 245 285 215 285 130Z"/><ellipse cx="350" cy="130" rx="65" ry="15"/>
     <path d="M428 300C432 250 480 232 530 240C584 248 604 290 596 334H440C430 326 427 314 428 300Z"/><path d="M470 262L484 290M508 254L520 284M546 260L554 288"/>
@@ -198,7 +214,8 @@ const ART = {
     <path d="M310 590H650C644 670 596 714 552 714H408C364 714 316 670 310 590Z"/><ellipse cx="480" cy="590" rx="170" ry="34"/><path d="M370 590c20 -12 36 -12 54 0s36 12 54 0s36 -12 54 0s36 12 54 0" stroke-width="3"/>
     <path d="M500 712V560C500 540 610 540 610 560V740H500Z"/><path d="M500 690H610M500 712H610"/><path d="M516 740v14M536 740v14M556 740v14M576 740v14M594 740v14"/>` },
 
-  "good-friday": { caption: "Jesus loves us so.", svg: `
+  "good-friday": { caption: "Jesus loves us so.",
+    alt: "A cross on a hill, with a cloth draped over its arms and a heart on it. Light shines on both sides of the cross, and five flowers grow on the hill.", svg: `
     ${rays(350, 215, 215, 290, 6, 165, 220)}${rays(350, 215, 215, 290, 6, 320, 375)}
     <path d="M0 640C150 540 250 520 350 520S560 540 700 640V760H0Z"/>
     ${cross(350, 40, 500, 74, 170)}
@@ -207,7 +224,8 @@ const ART = {
     ${at(350, 455, 0.52, 0, HEART)}
     ${flower(90, 640, 1.15)}${flower(190, 600, 1)}${flower(510, 600, 1)}${flower(610, 640, 1.15)}${flower(350, 650, 1.1)}` },
 
-  "holy-saturday": { caption: "Wait, wait, wait and see.", svg: `
+  "holy-saturday": { caption: "Wait, wait, wait and see.",
+    alt: "A tomb under the night stars, with a round stone in front of its doorway. Beside it burns a tall candle with a cross on it. Two flowers grow in front.", svg: `
     ${[[80, 90, 26], [180, 190, 18], [250, 70, 20], [610, 80, 26], [430, 170, 18], [420, 60, 16], [60, 290, 18]].map(s => star(...s)).join("")}
     <path d="M0 470C70 330 170 300 260 310C380 320 440 400 470 500V760H0Z"/>
     <path d="M110 640V520C110 420 270 420 270 520V640Z"/>
@@ -221,7 +239,8 @@ const ART = {
     ${flower(60, 670, 0.9)}${flower(380, 670, 0.9)}` },
 
   // ---- The Easter season pack.
-  "easter-sunday": { caption: "He is risen! Alleluia!", svg: `
+  "easter-sunday": { caption: "He is risen! Alleluia!",
+    alt: "The empty tomb, with its round stone rolled to one side and the sun rising behind it. The word “Alleluia!” is above it, and flowers grow in front.", svg: `
     <circle cx="545" cy="270" r="112"/>${rays(545, 270, 134, 154, 13, 172, 368)}
     <path d="M0 520C40 330 170 240 320 250C480 260 600 380 640 560V760H0Z"/>
     <path d="M150 640V470C150 350 350 350 350 470V640Z"/>
@@ -230,12 +249,14 @@ const ART = {
     ${at(215, 132, 1.7, -4, `<text x="0" y="0">ALLELUIA!</text>`)}
     ${flower(60, 672, 0.9)}${flower(250, 676, 0.9)}${flower(610, 672, 0.9)}` },
 
-  "divine-mercy-sunday": { caption: "Jesus, I trust in you.", svg: `
+  "divine-mercy-sunday": { caption: "Jesus, I trust in you.",
+    alt: "A shining heart with a cross on it. Two rays of light reach down from the heart toward two open hands.", svg: `
     ${rays(350, 245, 165, 225, 13, 150, 390)}${beam(350, 245, 68, 70, 230, 9, 26)}${beam(350, 245, 112, 70, 230, 9, 26)}
     ${at(350, 370, 1.9, 0, HEART)}${cross(350, 178, 120, 20, 38)}
     ${at(272, 668, 0.9, -8, HAND)}${at(428, 668, 0.9, 8, `<g transform="scale(-1 1)">${HAND}</g>`)}` },
 
-  "ascension": { caption: "Where will you go and tell? Draw it on the hill.", svg: `
+  "ascension": { caption: "Where will you go and tell? Draw it on the hill.",
+    alt: "A big cloud in front of the shining sun, high above a hill with flowers. Two smaller clouds and two birds are in the sky.", svg: `
     <circle cx="350" cy="300" r="150"/>${rays(350, 300, 176, 262, 15, 184, 356)}
     ${at(350, 330, 1, 0, CLOUD)}
     ${at(122, 500, 0.5, 0, CLOUD)}${at(566, 470, 0.56, 0, CLOUD)}
@@ -243,7 +264,8 @@ const ART = {
     <path d="M0 640C150 560 250 540 350 540S560 560 700 640V760H0Z"/>
     ${flower(60, 668, 0.95)}${flower(640, 668, 0.95)}${flower(140, 640, 0.8)}${flower(565, 640, 0.8)}` },
 
-  "pentecost": { caption: "Come, Holy Spirit, fill us up!", svg: `
+  "pentecost": { caption: "Come, Holy Spirit, fill us up!",
+    alt: "A dove flies down with its wings spread wide and light shining from it. Below the dove are five flames.", svg: `
     ${rays(350, 290, 196, 250, 9, 20, 160)}
     ${at(350, 290, 1, 0, DOVE)}
     ${[[90, 610], [220, 660], [350, 682], [480, 660], [610, 610]].map(([x, y]) => at(x, y, 1.2, 0, FLAME)).join("")}` }
@@ -279,11 +301,12 @@ function pathSvg({ steps = 40, perRow = 8, gap = 82.9, r = 27, end = "Easter!", 
     (labels[i]
       ? `<text x="${n(x)}" y="${n(y + high * 0.1)}" class="num"${big}>${i + 1}</text><text x="${n(x)}" y="${n(y + high * 0.75)}" class="num" style="font-size:${n(high / 2)}px">${labels[i]}</text>`
       : `<text x="${n(x)}" y="${y + 8}" class="num"${big}>${i + 1}</text>`);
-  return `<svg viewBox="-45 0 790 700" aria-hidden="true" class="line"><path d="${d}" fill="none" stroke="#e3ddd0" stroke-width="${road}" stroke-linecap="round" stroke-linejoin="round"/>
+  const alt = `A winding road of ${steps} numbered steps${labels.length ? `, each with its date, from ${labels[0]} to ${labels[steps - 1]}` : ""}. It ends at a star with the word “${end}” in it.`;
+  return `<svg viewBox="-45 0 790 700" role="img" aria-label="${alt}" class="line"><path d="${d}" fill="none" stroke="#e3ddd0" stroke-width="${road}" stroke-linecap="round" stroke-linejoin="round"/>
 ${pts.map(step).join("")}
 ${star(350, foot + 12, starR, starInner)}<text x="350" y="${foot + 20}" class="num">${end}</text></svg>`;
 }
 
-const picture = slug => `<svg viewBox="-4 -4 708 768" class="line" aria-hidden="true">${ART[slug].svg}</svg>`;
+const picture = slug => `<svg viewBox="-4 -4 708 768" role="img" aria-label="${ART[slug].alt}" class="line">${ART[slug].svg}</svg>`;
 
 module.exports = { ART, picture, pathSvg };

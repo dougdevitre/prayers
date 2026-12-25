@@ -382,8 +382,8 @@ async function build({ force = false, dir = DIR, launch = startChromium, print: 
  * `npm run build:kids-pack --force`, without the `--`, never reaches this
  * script as an argument, since npm keeps it, and npm_config_force is how npm
  * says so. Any other argument that reaches the script stops the build before
- * it starts. A misspelt flag typed without the `--` does not reach it: npm
- * keeps that one too, and the build is a plain one.
+ * it starts. Any other flag typed without the `--` stays with npm too, so the
+ * script cannot catch a misspelt one.
  */
 async function main(argv = process.argv.slice(2), env = process.env, run = build) {
   const unknown = argv.filter(arg => arg !== "--force");

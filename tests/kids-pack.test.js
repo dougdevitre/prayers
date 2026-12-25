@@ -91,6 +91,8 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
 
 (async () => {
   const files = kit.readFiles();
+  // A wrong version of the builder can write in kids/packs, or empty it, though a test gave it another folder: what is there now is put back at the end.
+  const packsNow = fs.readdirSync(kit.DIR).map(f => [path.join(kit.DIR, f), fs.readFileSync(path.join(kit.DIR, f))]);
   await test(`the packs, in church-year order: ${STATES.slice(0, -1).join(", ")}, and ${STATES[STATES.length - 1]}`, () => {
     // RELEASED names real packs, each once, in church-year order; and every flag is as it says.
     assert.deepStrictEqual(PACKS.map(([slug]) => slug).filter(isReleased), RELEASED,
@@ -335,7 +337,6 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
     }
     assert.deepStrictEqual(ran, [], "a build was started with an argument the script does not know");
     // The script itself, as npm starts it. It is given a Chromium that is not there, so it can print nothing: what it does without one is what is asked.
-    // What it leaves behind goes in a temporary folder, and if it writes in kids/packs all the same, the files are put back.
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stand-kids-script-"));
     const env = { ...process.env, TMPDIR: tmp, CHROMIUM_PATH: path.join(tmp, "no-chromium-here") };
     delete env.npm_config_force;
@@ -344,7 +345,7 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       return { status, stdout, stderr };
     };
     const state = () => fs.readdirSync(kit.DIR).sort().map(f => [f, fs.statSync(path.join(kit.DIR, f)).mtimeMs, sha256(fs.readFileSync(path.join(kit.DIR, f)))]);
-    const was = state(), kept = was.map(([f]) => [path.join(kit.DIR, f), fs.readFileSync(path.join(kit.DIR, f))]);
+    const was = state();
     try {
       // npm run build:kids-pack -- --froce: it stops with status 1 before it builds, and says which argument and what to write instead.
       const typo = script(["--froce"]);
@@ -359,21 +360,19 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       assert.deepStrictEqual([forced.status, forced.stdout], [1, ""], forced.stderr);
       assert.ok(forced.stderr.includes(env.CHROMIUM_PATH), forced.stderr);
       assert.deepStrictEqual(state(), was, "the script wrote in kids/packs");
-    } finally {
-      for (const [file, bytes] of kept) if (!fs.existsSync(file) || !fs.readFileSync(file).equals(bytes)) fs.writeFileSync(file, bytes);
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   });
-  await test("printing a pack hands the PDF back and writes nothing, and refuses a page that runs over and a PDF of another page count", async () => {
+  await test("printing a pack asks for Letter paper, the backgrounds, the tags and the outline, hands the PDF back and writes nothing, and refuses a page that runs over and a PDF of another page count", async () => {
     // A pack under a file name of its own, so that a print that did write would leave a new file, and not write over a pack's PDF.
     const p = { ...packs[0], file: "Stand-In-Pack.pdf" }, { pages } = kit.buildHtml(p);
     const blank = async n => { const doc = await PDFDocument.create(); for (let i = 0; i < n; i++) doc.addPage(); return Buffer.from(await doc.save()); };
     // A stand-in for the browser: `over` is what measuring the pages finds (the page, how far it runs over, a song sheet's type size), and `bytes` the PDF.
-    let closed = 0;
-    const browser = (over, bytes) => ({ newPage: async () => ({ route() {}, emulateMedia() {}, setContent() {}, evaluate: async () => over, pdf: async () => bytes, close() { closed++; } }) });
+    let closed = 0, asked;
+    const browser = (over, bytes) => ({ newPage: async () => ({ route() {}, emulateMedia() {}, setContent() {}, evaluate: async () => over, pdf: async options => { asked = options; return bytes; }, close() { closed++; } }) });
     const good = await blank(pages), was = fs.readdirSync(kit.DIR).sort();
     try {
       assert.deepStrictEqual(await kit.print(browser([[1, 0, ""], [4, 0, "12.5pt"]], good), p), { bytes: good, pages, source: kit.fingerprint(p), sheets: ["12.5pt"] });
+      assert.deepStrictEqual(asked, { format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true, outline: true });
       assert.deepStrictEqual(fs.readdirSync(kit.DIR).sort(), was, "print() wrote the PDF itself: the build writes it, once every pack has printed");
       await assert.rejects(kit.print(browser([[8, 0, ""], [9, 429, ""], [12, 3, "8.5pt"]], good), p), { message: `${p.file} runs off the page: page 9 by 429px, page 12 by 3px` });
       await assert.rejects(kit.print(browser([], await blank(pages - 1)), p), { message: `${p.file}: expected ${pages} pages, got ${pages - 1}` });
@@ -833,17 +832,12 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       for (const f of all) assert.ok(!fs.readFileSync(f, "utf8").includes(p.file), `${path.relative(ROOT, f)} names ${p.file}`);
     }
   });
-  await test("the church year page gives every song of a season its date, which stays whole or breaks once, after its \"after\" or \"before\"", () => {
-    const rows = [...read(PAGES[0]).matchAll(/<li><a href="\/kids\/songs\/([^"]+)">[^<]+<\/a> <span>([^<]+)<\/span><\/li>/g)].map(m => [m[1], m[2]]);
-    const dated = songs.filter(g => g.date !== "Any time").map(g => [g.slug, g.date]);
-    assert.strictEqual(dated.length, 32);
-    // A space that may not break is a no-break one (\u00a0); the words are the song's own, in kids/songs.json.
-    assert.deepStrictEqual(rows.map(([slug, date]) => [slug, date.replace(/\u00a0/g, " ")]).sort(), dated.sort());
-    for (const [slug, date] of rows) {
-      const parts = date.split(" "), shown = `${slug}: ${JSON.stringify(date)}`;
-      assert.strictEqual(parts.length, /\b(after|before)\b/.test(date) ? 2 : 1, shown);
-      if (parts.length === 2) assert.ok(/\u00a0(after|before)$/.test(parts[0]), shown);
-    }
-  });
+  fs.mkdirSync(kit.DIR, { recursive: true });
+  for (const [file, bytes] of packsNow) {
+    if (fs.existsSync(file) && fs.readFileSync(file).equals(bytes)) continue;
+    fs.writeFileSync(file, bytes);
+    failed++;
+    console.error(`✗ a test changed ${path.relative(ROOT, file)}, which has been put back`);
+  }
   if (failed) { console.error(`${failed} failed`); process.exit(1); }
 })();

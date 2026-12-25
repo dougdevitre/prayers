@@ -118,7 +118,13 @@ const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eig
 // single sheets, so it is in the same embedded type. The pack is set in the song sheets' own embedded type
 // ("Sheet Sans", "Sheet Serif"). The sheets' CSS sizes everything in rem and
 // by bare element, so it is nested under .sheet and its rem made relative to --fs.
-const sheetRules = sheets.CSS.replace(/^(\*|html|body)\{[^}]*\}$/gm, "").replace(/([\d.]+)rem/g, "calc(var(--fs) * $1)");
+// A sheet's type steps down to fit its page, and its small labels with it: in
+// a pack they stop at SMALLEST, and the footer is printed at that size too.
+// In a Kid Moment or a Big Finish, words too long for the line beside a label
+// ("Leader") go on under the words, not under the label.
+const SMALLEST = "8pt";
+const sheetRules = sheets.CSS.replace(/^(\*|html|body)\{[^}]*\}$/gm, "")
+  .replace(/font-size:([\d.]+)rem/g, `font-size:max(${SMALLEST},calc(var(--fs) * $1))`).replace(/([\d.]+)rem/g, "calc(var(--fs) * $1)");
 
 // ---- A day with a color of its own. A pack wears its season's colors, and a
 // lesson may name the color of its day where that differs (`color` in the
@@ -128,8 +134,13 @@ const sheetRules = sheets.CSS.replace(/^(\*|html|body)\{[^}]*\}$/gm, "").replace
 // page is outlined in it. The red is the one the Holy Week songs wear. A pack
 // with no such lesson is laid out exactly as before.
 const DAY_COLOR = { red: sheets.colors({ season: "Holy Week" }) };
-const DAY_CSS = `.color.day h2{-webkit-text-stroke-color:var(--ink)}
+const DAY_CSS = `.color.day h2 text{stroke:var(--ink)}
 `;
+// A coloring page's title: letters with an outline and nothing inside, drawn
+// as SVG. CSS draws an outlined letter twice, the inside and then the line, and
+// the PDF then holds the title twice, for a screen reader and for a search.
+const outlined = title => `<h2><svg><text x="50%" y=".862em">${esc(title)}</text></svg></h2>`;
+
 /** The colors a lesson's pages wear: its day's own where the pack names one, else its song's season's. */
 function lessonColors(l, g) {
   if (!l.color) return sheets.colors(g);
@@ -138,16 +149,19 @@ function lessonColors(l, g) {
 }
 
 const css = pack => `${sheets.FONTS}
-${sheets.pageCss(`Stand Kids · ${pack.title}${pack.reviewed ? "" : " · Preview, awaiting pastoral review"}`.replace(/["\\]/g, ""))}
+${sheets.pageCss(`Stand Kids · ${pack.title}${pack.reviewed ? "" : " · Preview, awaiting pastoral review"}`.replace(/["\\]/g, ""), { foot: sheets.footType(SMALLEST) })}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Sheet Sans",sans-serif;font-size:11.5pt;color:#1d2a33;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page{height:9.8in;break-after:page;display:flex;flex-direction:column;overflow:hidden}
 .page:last-child{break-after:auto}
 .page>*{flex:none}
 .sheet{display:block;font-size:var(--fs);line-height:1.3;${sheetRules}}
-h1,h2.big{font-family:"Sheet Serif",serif;font-weight:600;color:#132a3a;line-height:1.08;letter-spacing:-.01em}
+.sheet .call .ln:has(.who+.t:not(:empty)){display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:0}
+.sheet .call .ln .m{grid-column:1/-1;margin-left:0}
+.sheet .call .who{min-width:5em}
+h1{font-family:"Sheet Serif",serif;font-weight:600;color:#132a3a;line-height:1.08;letter-spacing:-.01em}
 .top{border-left:10px solid var(--band);background:var(--soft);border-radius:14px;padding:13px 20px;margin-bottom:12px}
-.top h2.big{font-size:25pt;margin-top:3px}
+.top h1{font-size:25pt;margin-top:3px}
 .kick{font-size:8.5pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
 .lab{font-size:9pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border-bottom:2px solid var(--band);padding-bottom:2px;margin-bottom:6px}
 .sec{margin-bottom:13px}
@@ -177,7 +191,9 @@ tbody th{font-weight:700;white-space:nowrap}
 .cover .foot{margin-top:auto;font-size:10pt;color:#3c4a54}
 .draft{font-weight:700;color:#8a2c1c;margin-top:6px}
 .color{align-items:stretch}
-.color h2{font-family:"Sheet Sans";font-size:36pt;font-weight:700;text-align:center;color:#fff;-webkit-text-stroke:1.6pt #222;letter-spacing:.05em;line-height:1.1}
+.color h2{font-size:36pt;line-height:1.1}
+.color h2 svg{display:block;width:100%;height:1.1em;overflow:visible}
+.color h2 text{fill:none;stroke:#222;stroke-width:1.6pt;font-family:"Sheet Sans";font-weight:700;letter-spacing:.05em;text-anchor:middle}
 .color .cap{text-align:center;font-family:"Sheet Serif",serif;font-size:15pt;margin:8px 0 6px}
 .color .name{font-size:11pt;color:#4c5962}
 .line{display:block;margin:4px auto 0;width:100%;fill:#fff;stroke:#222;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
@@ -187,7 +203,7 @@ tbody th{font-weight:700;white-space:nowrap}
 .lesson .tell{font-size:15.5pt}
 .lesson .box p.pray{font-size:15pt}
 .lesson .sec,.lesson .box{margin-bottom:17px}
-.line text{fill:#fff;stroke-width:1.6;font-family:"Sheet Sans";font-weight:700;font-size:38px;text-anchor:middle;letter-spacing:1px}
+.line text{fill:none;stroke-width:1.6;font-family:"Sheet Sans";font-weight:700;font-size:38px;text-anchor:middle;letter-spacing:1px}
 .line text.num{fill:#222;stroke:none;font-size:22px;letter-spacing:0}
 .key{display:flex;justify-content:center;gap:34px;margin:8px 0 2px;font-size:12pt}
 .key span:before{content:"";display:inline-block;width:17px;height:17px;border:2px solid #222;border-radius:50%;margin-right:7px;vertical-align:-3px}
@@ -212,12 +228,16 @@ function buildHtml(pack) {
   });
   const SEASON = sheets.colors({ season: pack.season });
   const firstLesson = 3; // cover, leading, then three pages a song
-  const pages = [];
-  const add = (inner, { cls = "", c = SEASON, lang = "", style = "" } = {}) =>
-    pages.push(`<section class="page ${cls}"${lang ? ` lang="${lang}"` : ""} style="${VARS(c)};${style}">${inner}</section>`);
+  const pages = [], bookmarks = [];
+  // Every page has a bookmark in the PDF, by the name it is added with. The
+  // name is in the HTML too, so changing one changes the fingerprint.
+  const add = (bookmark, inner, { cls = "", c = SEASON, lang = "", style = "" } = {}) => {
+    bookmarks.push(bookmark);
+    pages.push(`<section class="page ${cls}"${lang ? ` lang="${lang}"` : ""} data-bookmark="${esc(bookmark)}" style="${VARS(c)};${style}">${inner}</section>`);
+  };
   const after = firstLesson + list.length * 3;
 
-  add(`<div class="cover"><p class="kick">Stand Kids · A pack for home, class and church</p><h1>${esc(pack.title)}</h1>
+  add(pack.title, `<div class="cover"><p class="kick">Stand Kids · A pack for home, class and church</p><h1>${esc(pack.title)}</h1>
 <p class="sub">${esc(pack.subtitle)}</p>
 <div class="icons" aria-hidden="true">${list.map(({ g }) => icons[g.icon] || "").join("")}</div>
 <table><tbody><tr><th scope="row">Leading a session</th><td>page 2</td></tr>
@@ -226,7 +246,7 @@ ${list.map(({ g }, i) => `<tr><th scope="row">${esc(g.title)}</th><td>pages ${fi
 <div class="foot"><p>Free to print and copy for your family, class or parish. Print at actual size on US Letter paper. Every song is free to watch at <strong>${SITE}/kids/songs</strong></p>
 ${pack.reviewed ? "" : `<p class="draft">${esc(pack.draft)}</p>`}</div></div>`);
 
-  add(`<header class="top"><p class="kick">For the person leading</p><h2 class="big">Leading a session</h2></header>
+  add("Leading a session", `<header class="top"><p class="kick">For the person leading</p><h1>Leading a session</h1></header>
 <div class="sec"><p>Each song has three pages: a <strong>lesson</strong> for you, the <strong>words and motions</strong>, and a <strong>coloring page</strong> to copy. Use one song or all ${COUNT[list.length] || list.length}. The times add up to half an hour; skip whatever doesn’t fit.</p></div>
 <div class="sec"><p class="lab">One session, 30 minutes</p><table><tbody>${pack.session.map(([t, h, d]) => `<tr><td style="white-space:nowrap">${t}</td><th scope="row">${esc(h)}</th><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>
 <div class="sec"><p class="lab">When to use each song</p><table><thead><tr><th scope="col">Day</th>${pack.years.map(y => `<th scope="col">${yearHead(pack, y)}</th>`).join("")}</tr></thead><tbody>${pack.dates.map(([name, rule]) => `<tr><th scope="row">${esc(name)}</th>${pack.years.map(y => `<td>${(pack.weekdays ? weekday : short)(dateOf(rule, y))}</td>`).join("")}</tr>`).join("")}</tbody></table>${pack.datesNote ? `<p class="need">${esc(pack.datesNote)}</p>` : ""}</div>
@@ -234,28 +254,28 @@ ${pack.reviewed ? "" : `<p class="draft">${esc(pack.draft)}</p>`}</div></div>`);
 
   for (const { l, g } of list) {
     const c = lessonColors(l, g);
-    add(`<header class="top"><p class="kick">Lesson · ${esc(g.date)}</p><h2 class="big">${esc(g.title)}</h2></header>
+    add(`${g.title}: lesson`, `<header class="top"><p class="kick">Lesson · ${esc(g.date)}</p><h1>${esc(g.title)}</h1></header>
 <div class="sec"><p class="lab">Tell the story · ${esc(l.ref)}</p><p class="tell">${esc(l.tell)}</p></div>
 <div class="two"><div class="sec"><p class="lab">Talk about it</p><ul>${l.talk.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
 <div class="sec"><p class="lab">Make: ${esc(l.make.title)}</p><p class="need"><strong>You need:</strong> ${esc(l.make.need)}</p><ol>${l.make.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol></div></div>
 <div class="box"><p class="lab">Pray together</p><p class="pray">${esc(l.pray)}</p></div>
 <div class="know"><p class="lab">Good to know</p><p>${esc(l.know)}</p></div>`, { cls: "lesson", c });
-    add(sheets.sheetBody(g, icons), { cls: "sheet", c, style: "--fs:12.5pt" });
-    add(`<h2>${esc(g.title)}</h2>${picture(g.slug)}<p class="cap">${esc(ART[g.slug].caption)}</p><p class="name">Name:</p>`, { cls: l.color ? "color day" : "color", c });
+    add(`${g.title}: words and motions`, sheets.sheetBody(g, icons), { cls: "sheet", c, style: "--fs:12.5pt" });
+    add(`${g.title}: coloring page`, `${outlined(g.title)}${picture(g.slug)}<p class="cap">${esc(ART[g.slug].caption)}</p><p class="name">Name:</p>`, { cls: l.color ? "color day" : "color", c });
   }
 
-  add(`<header class="top"><p class="kick">For the children</p><h2 class="big">${esc(pack.path.title)}</h2></header>
+  add(pack.path.title, `<header class="top"><p class="kick">For the children</p><h1>${esc(pack.path.title)}</h1></header>
 <p>${esc(pack.path.text)}</p>
 <div class="key">${pack.path.key.map(k => `<span>${esc(k)}</span>`).join("")}</div>${pathSvg(pathOf(pack))}<p class="name" style="margin-top:auto">Name:</p>`);
 
-  for (const t of pack.letters) add(`<header class="top"><p class="kick">${esc(t.kicker)}</p><h2 class="big">${esc(t.title || pack.title)}</h2></header>
+  for (const t of pack.letters) add(t.kicker, `<header class="top"><p class="kick">${esc(t.kicker)}</p><h1>${esc(t.title || pack.title)}</h1></header>
 <div class="letter"><p class="hello">${esc(t.hello)}</p>${t.body.map(p => `<p>${esc(p)}</p>`).join("")}
 <div class="box"><p class="lab">${esc(t.listTitle)}</p><ul>${t.list.map(([b, x]) => `<li><strong>${esc(b)}</strong> ${esc(x)}</li>`).join("")}</ul></div>
 <p><strong>${esc(t.sing)}.</strong> ${esc(t.singText)} <strong>${SITE}/kids</strong></p>
 ${t.fields.map(f => `<div class="f"><b>${esc(f)}</b><i></i></div>`).join("")}
 <p style="margin-top:20px">${esc(t.bye)}</p><div class="f"><i></i></div></div>`, { lang: t.lang });
 
-  return { pages: pages.length, html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(pack.title)}: ${esc(pack.subtitle)}</title><style>${css(pack)}</style></head><body>${pages.join("\n")}</body></html>` };
+  return { pages: pages.length, bookmarks, html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(pack.title)}: ${esc(pack.subtitle)}</title><style>${css(pack)}</style></head><body>${pages.join("\n")}</body></html>` };
 }
 
 const sha256 = data => crypto.createHash("sha256").update(data).digest("hex");
@@ -279,15 +299,16 @@ function readFiles(file = FILES_JSON) {
 /**
  * Prints a pack and hands back the PDF, unwritten: its bytes, its page count,
  * the fingerprint of the HTML it was printed from and the type size each song
- * sheet came to. How this prints is in no fingerprint: after a change here,
- * build with --force.
+ * sheet came to. Its bookmarks are put in here, one a page: Chromium's own are
+ * the headings, every verse and chorus of every song among them. How this
+ * prints is in no fingerprint: after a change here, build with --force.
  */
 async function print(browser, pack) {
   const page = await browser.newPage({ viewport: { width: Math.round(7.3 * 96), height: 1000 }, colorScheme: "light" });
   try {
     await page.route(/^https?:/, r => r.abort());
     await page.emulateMedia({ media: "print" });
-    const { html, pages } = buildHtml(pack);
+    const { html, pages, bookmarks } = buildHtml(pack);
     await page.setContent(html, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     // Each song sheet steps its type down until it fits its page, as the
@@ -301,10 +322,11 @@ async function print(browser, pack) {
     });
     const bad = over.filter(([, by]) => by > 0);
     if (bad.length) throw new Error(`${pack.file} runs off the page: ${bad.map(([p, by]) => `page ${p} by ${by}px`).join(", ")}`);
-    const bytes = await page.pdf({ format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true, outline: true });
-    const count = (await require("pdf-lib").PDFDocument.load(bytes)).getPageCount();
+    const pdf = await require("pdf-lib").PDFDocument.load(await page.pdf({ format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true }), { updateMetadata: false });
+    const count = pdf.getPageCount();
     if (count !== pages) throw new Error(`${pack.file}: expected ${pages} pages, got ${count}`);
-    return { bytes, pages, source: sha256(html), sheets: over.filter(o => o[2]).map(o => o[2]) };
+    sheets.addOutline(pdf, bookmarks.map((title, i) => ({ title, page: i + 1 })), { show: false });
+    return { bytes: Buffer.from(await pdf.save()), pages, source: sha256(html), sheets: over.filter(o => o[2]).map(o => o[2]) };
   } finally { await page.close(); }
 }
 

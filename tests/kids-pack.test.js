@@ -6,7 +6,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
-const { PDFDocument } = require("pdf-lib");
+const { PDFDocument, PDFArray, PDFDict, PDFName } = require("pdf-lib");
 const kit = require("../scripts/build-kids-pack.js");
 const { ART } = require("../scripts/kids-pack-art.js");
 const { packLink, build: buildPages } = require("../scripts/build-kids-pages.js");
@@ -67,7 +67,24 @@ const written = dir => fs.readdirSync(dir).filter(f => fs.statSync(path.join(dir
 // The record a build leaves for a pack: the pack as it is now, and the PDF that is in the folder.
 const recordOf = (p, dir) => { const bytes = fs.readFileSync(path.join(dir, p.file)); return { slug: p.slug, file: p.file, pages: kit.buildHtml(p).pages, bytes: bytes.length, sha256: sha256(bytes), source: kit.fingerprint(p) }; };
 const songs = JSON.parse(read("kids/songs.json")).songs;
+const titleOf = slug => songs.find(s => s.slug === slug).title;
 const PAGES = ["kids/church-year.html", "kids/for-grown-ups.html"];
+// A pack's PDF as it is in kids/packs, to read back what was printed.
+const printed = p => PDFDocument.load(fs.readFileSync(path.join(kit.DIR, p.file)), { updateMetadata: false });
+// The pictures a PDF has a description of, for a screen reader: [page, description], in reading order.
+const described = pdf => {
+  const name = PDFName.of, pages = pdf.getPages().map(page => page.ref), found = [];
+  const walk = (ref, page) => {
+    const tag = pdf.context.lookup(ref);
+    if (tag instanceof PDFArray) for (const part of tag.asArray()) walk(part, page);
+    if (!(tag instanceof PDFDict)) return;
+    const on = tag.get(name("Pg")) || page;
+    if (tag.lookup(name("S")) === name("Figure")) found.push([pages.indexOf(on) + 1, tag.has(name("Alt")) ? tag.lookup(name("Alt")).decodeText() : ""]);
+    walk(tag.get(name("K")), on);
+  };
+  walk(pdf.catalog.lookup(name("StructTreeRoot")).get(name("K")));
+  return found;
+};
 let failed = 0;
 async function test(name, fn) {
   try { await fn(); console.log(`✓ ${name}`); } catch (e) { failed++; console.error(`✗ ${name}\n  ${e.message}`); }
@@ -120,6 +137,50 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       assert.strictEqual(entry.pages, 2 + 3 * p.lessons.length + 1 + p.letters.length, p.file);
     }
     assert.deepStrictEqual(files.map(f => f.pages), [26, 26, 17]);
+  });
+  await test("every page of a printed pack has one bookmark, by the name of what is on the page", async () => {
+    for (const p of packs) {
+      const want = [p.title, "Leading a session", ...p.lessons.flatMap(l => ["lesson", "words and motions", "coloring page"].map(part => `${titleOf(l.slug)}: ${part}`)), p.path.title, ...p.letters.map(t => t.kicker)];
+      assert.strictEqual(new Set(want).size, want.length, `${p.slug}: two pages would have the same bookmark`);
+      assert.deepStrictEqual(sheets.outlineOf(await printed(p)), want.map((title, i) => ({ title, page: i + 1 })), `${p.file}: run npm run build:kids-pack -- --force`);
+    }
+    const names = sheets.outlineOf(await printed(christmas)).map(b => b.title);
+    assert.deepStrictEqual([...names.slice(0, 6), ...names.slice(-3)], ["Christmas Season", "Leading a session", "Christmas: lesson", "Christmas: words and motions", "Christmas: coloring page",
+      "St. Stephen: lesson", "My twelve days of Christmas", "A note for home", "Una nota para la casa"]);
+  });
+  await test("every picture is described for someone who cannot see it, with the words written in it, on its own page of the printed pack; and a coloring page has its title once", async () => {
+    for (const [slug, { alt, svg }] of Object.entries(ART)) {
+      // A sentence or more, and nothing in it that would have to be escaped: it goes into the picture's HTML as it is.
+      assert.ok(/^[A-Z][^"<>&]{60,}\.”?$/.test(alt), `${slug}: ${alt}`);
+      for (const [, words] of svg.matchAll(/<text[^>]*>([^<]+)<\/text>/g)) assert.ok(alt.toLowerCase().includes(words.toLowerCase()), `${slug}: “${words}” is written in the picture, and its description does not say so`);
+    }
+    const roads = {
+      "christmas-season": "A winding road of 12 numbered steps, each with its date, from Dec 25 to Jan 5. It ends at a star with the word “Epiphany!” in it.",
+      "lent-holy-week": "A winding road of 40 numbered steps. It ends at a star with the word “Easter!” in it.",
+      "easter-season": "A winding road of 50 numbered steps. It ends at a star with the word “Pentecost!” in it."
+    };
+    for (const p of packs) {
+      const pdf = await printed(p), pages = sheets.pageRuns(pdf);
+      assert.deepStrictEqual(described(pdf), [...p.lessons.map((l, i) => [5 + 3 * i, ART[l.slug].alt]), [3 + 3 * p.lessons.length, roads[p.slug]]], p.file);
+      // Letters outlined with CSS are drawn twice, the inside and then the line: a screen reader said “ChristmasChristmas”. The title is the only type of 36 points.
+      p.lessons.forEach((l, i) => assert.strictEqual(pages[4 + 3 * i].filter(r => Math.round(r.size) === 36).map(r => r.text).join(""), titleOf(l.slug), `${p.file}, page ${5 + 3 * i}`));
+    }
+  });
+  await test("no type in a printed pack is smaller than 8 points, and words too long for the line beside a label go on under the words, not under the label", async () => {
+    const pages = {};
+    for (const p of packs) {
+      pages[p.slug] = sheets.pageRuns(await printed(p));
+      // 8 points comes out of Chromium as 7.995.
+      const small = pages[p.slug].flatMap((runs, i) => runs.filter(r => r.text.trim() && r.size < 7.99).map(r => `page ${i + 1}, ${r.size.toFixed(2)} points: ${r.text}`));
+      assert.deepStrictEqual(small, [], p.file);
+    }
+    // The two questions in the packs that are longer than their line.
+    for (const [p, page, line, rest] of [[christmas, 19, "What gift would you bring to", "Jesus?"], [lent, 4, "What small thing could you give", "up for Lent?"]]) {
+      const [label, start, end] = ["LEADER", line, rest].map(words => pages[p.slug][page - 1].filter(r => r.text.trim() === words).pop());
+      assert.ok(label && start && end, `${p.file}, page ${page}: “${line} ${rest}” is not set as it was`);
+      assert.ok(label.y === start.y && end.y < start.y, `${p.file}, page ${page}: the label and the first line are not on one line`);
+      assert.ok(end.x === start.x && start.x > label.x, `${p.file}, page ${page}: “${rest}” starts at ${end.x.toFixed(1)}, “${line}” at ${start.x.toFixed(1)}`);
+    }
   });
   await test("nothing needs printing: every pack's record and PDF are current and the record is laid out as the build writes it, so building the packs again prints none and writes nothing", () => {
     for (const p of packs) {
@@ -363,7 +424,7 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       assert.deepStrictEqual(state(), was, "the script wrote in kids/packs");
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   });
-  await test("printing a pack asks for Letter paper, the backgrounds, the tags and the outline, hands the PDF back and writes nothing, and refuses a page that runs over and a PDF of another page count", async () => {
+  await test("printing a pack asks for Letter paper, the backgrounds and the tags, hands the PDF back with a bookmark for each page and writes nothing, and refuses a page that runs over and a PDF of another page count", async () => {
     // A pack under a file name of its own, so that a print that did write would leave a new file, and not write over a pack's PDF.
     const p = { ...packs[0], file: "Stand-In-Pack.pdf" }, { pages } = kit.buildHtml(p);
     const blank = async n => { const doc = await PDFDocument.create(); for (let i = 0; i < n; i++) doc.addPage(); return Buffer.from(await doc.save()); };
@@ -372,8 +433,11 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
     const browser = (over, bytes) => ({ newPage: async () => ({ route() {}, emulateMedia() {}, setContent() {}, evaluate: async () => over, pdf: async options => { asked = options; return bytes; }, close() { closed++; } }) });
     const good = await blank(pages), was = fs.readdirSync(kit.DIR).sort();
     try {
-      assert.deepStrictEqual(await kit.print(browser([[1, 0, ""], [4, 0, "12.5pt"]], good), p), { bytes: good, pages, source: kit.fingerprint(p), sheets: ["12.5pt"] });
-      assert.deepStrictEqual(asked, { format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true, outline: true });
+      const { bytes, ...rest } = await kit.print(browser([[1, 0, ""], [4, 0, "12.5pt"]], good), p);
+      assert.deepStrictEqual(rest, { pages, source: kit.fingerprint(p), sheets: ["12.5pt"] });
+      // Chromium's own outline is not asked for: it is the headings, each verse and chorus among them.
+      assert.deepStrictEqual(asked, { format: "Letter", printBackground: true, preferCSSPageSize: true, tagged: true });
+      assert.deepStrictEqual(sheets.outlineOf(await PDFDocument.load(bytes)), kit.buildHtml(p).bookmarks.map((title, i) => ({ title, page: i + 1 })));
       assert.deepStrictEqual(fs.readdirSync(kit.DIR).sort(), was, "print() wrote the PDF itself: the build writes it, once every pack has printed");
       await assert.rejects(kit.print(browser([[8, 0, ""], [9, 429, ""], [12, 3, "8.5pt"]], good), p), { message: `${p.file} runs off the page: page 9 by 429px, page 12 by 3px` });
       await assert.rejects(kit.print(browser([], await blank(pages - 1)), p), { message: `${p.file}: expected ${pages} pages, got ${pages - 1}` });
@@ -626,7 +690,7 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
     // The same red as the Holy Week songs, and not the season's gold.
     assert.deepStrictEqual(red, sheets.colors({ season: "Holy Week" }));
     assert.notDeepStrictEqual(red, gold);
-    const rule = ".color.day h2{-webkit-text-stroke-color:var(--ink)}";
+    const rule = ".color.day h2 text{stroke:var(--ink)}";
     for (const [p, redPages] of [[easter, [12, 13, 14]], [christmas, [6, 7, 8, 12, 13, 14]]]) {
       // The three pages of each song, in order: lesson, song sheet, coloring page.
       const pages = [...kit.buildHtml(p).html.matchAll(/<section class="page ([^"]*)"[^>]*style="([^"]*)"/g)].map(m => [m[1].trim(), m[2]]);

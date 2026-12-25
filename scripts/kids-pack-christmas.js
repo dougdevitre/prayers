@@ -7,7 +7,7 @@
 // is setting the flag to true, adding the pack's slug to RELEASED in
 // tests/kids-pack.test.js, and rebuilding the pack (npm run build:kids-pack)
 // and the pages (npm run build:seo). Every step is in the README, under
-// "Releasing a preview".
+// "Releasing a preview". Released in December 2026.
 //
 // Bible passages are given by reference and told in our own words, never
 // quoted, so there is no translation to license or to check. No script tests
@@ -53,7 +53,7 @@ module.exports = {
   // the Epiphany as the star. The marked steps are the songs' fixed days.
   path: {
     title: "My twelve days of Christmas",
-    text: "Christmas is more than one day. Start at step 1 on Christmas Day, December 25. Each day, do one small thing and color a step: one color for each kind. Missed a day? Just start again. The steps with two rings are days we sing about: Christmas (1), St. Stephen (2), the Holy Innocents (4) and Mary, Mother of God (8). Step 12 is January 5. The star is the Epiphany, January 6, which many parishes keep on a Sunday close by. The Christmas season goes on until the Baptism of the Lord.",
+    text: "Christmas is more than one day. Start at step 1 on Christmas Day, December 25. Each day, do one small thing and color a step: one color for each kind. Missed a day? Just go on from today. The steps with two rings are days we sing about: Christmas (1), St. Stephen (2), the Holy Innocents (4) and Mary, Mother of God (8). Step 12 is January 5. The star is the Epiphany, January 6, which many parishes keep on a Sunday close by. The Christmas season goes on until the Baptism of the Lord.",
     key: ["Sing", "Help", "Welcome"],
     firstDay: "12-25",
     steps: 12, perRow: 4, gap: 193.3, r: 42, rowGap: 180, road: 100, size: 32,
@@ -97,7 +97,7 @@ module.exports = {
     {
       slug: "holy-family",
       ref: "Luke 2:39–40; Luke 2:51–52",
-      tell: "Mary and Joseph took the child Jesus home to the town of Nazareth. There Jesus grew, as every child grows. He became strong and wise, and God’s blessing was with him. He listened to Mary and Joseph and did as they asked. Mary remembered all that happened and kept it in her heart. Year by year Jesus grew taller and wiser. God loved him, and the people around him loved him too.",
+      tell: "Mary and Joseph took the child Jesus home to the town of Nazareth. There Jesus grew, as every child grows. His body grew strong, his mind grew wise, and God was always close to him. He listened to Mary and Joseph and did as they asked. Mary remembered all that happened and kept it in her heart. Year by year Jesus grew taller and wiser. God loved him, and the people around him loved him too.",
       talk: ["What do you think Jesus did to help at home in Nazareth?", "What helps you to grow strong and wise?", "How can we love and help each other in this group?"],
       make: {
         title: "A chain of helping",
@@ -116,7 +116,7 @@ module.exports = {
       // page carry it), so "Good to know" also gives the adult words for a
       // child who asks who the Holy Innocents are, or why it was not safe.
       // Those words keep the rule of the telling, and which words to offer is
-      // a pastoral judgment for the pack's review.
+      // a pastoral judgment.
       ref: "Matthew 2:13–15",
       tell: "One night, God sent an angel to Joseph in a dream. The angel warned him that it was not safe to stay, and told him to take Mary and the child Jesus to the land of Egypt. Joseph got up right away. That very night he set out with Mary and Jesus, and he brought them safely to Egypt. They stayed there until it was safe to go home.",
       talk: ["How did Joseph take care of Mary and Jesus?", "Who is a safe grown-up you can talk to?", "How can we help each other to feel safe and welcome here?"],
@@ -126,12 +126,12 @@ module.exports = {
         steps: ["Fold a sheet of paper in half to make a card.", "On the front, draw a heart or a shining star.", "Inside, draw or write a thank-you for a grown-up who is kind to you. Give it to them when you can."]
       },
       pray: "God, you watched over Jesus, Mary and Joseph on their journey. Watch over every child today. Thank you for the grown-ups who care for us. Jesus, keep all children safe. Amen.",
-      know: "This feast remembers the young children of Bethlehem who were killed by order of King Herod (Matthew 2:16–18); young children do not need the details, so tell only the journey to safety, with the words on this page. Its color is red. The song is gentle on purpose: it is about being safe and loved. If a child asks who the Holy Innocents are, or why it was not safe, “They are children God loves. God kept Jesus safe, and today we pray for every child” is enough. If a child tells you about being hurt or unsafe, follow “Taking care of the children” on page 2."
+      know: "This feast remembers the young children of Bethlehem who were killed by order of King Herod (Matthew 2:16–18); young children do not need the details, so tell only the journey to safety, with the words on this page. Its color is red. The song is gentle on purpose: it is about being safe and loved. If a child asks who the Holy Innocents are, or why it was not safe, “They are children God loves. God kept Jesus safe, and today we pray for every child” is enough. When you talk about safe grown-ups, add this: if one grown-up does not help, tell another. If a child tells you about being hurt or unsafe, follow “Taking care of the children” on page 2."
     },
     {
       slug: "mary-mother-of-god",
       ref: "Luke 2:16–21",
-      tell: "The shepherds hurried to Bethlehem and found Mary and Joseph, and the baby lying in the manger. They told what the angel had said about this child, and everyone who heard it was amazed. Mary kept every word like a treasure and thought about it in her heart. The shepherds went back, praising God. On his eighth day, the baby was named Jesus. The angel had told Mary this name before he was born.",
+      tell: "The shepherds hurried to Bethlehem and found Mary and Joseph, and the baby lying in the manger. They passed on the angel’s news about the baby, and everyone who listened was filled with wonder. Mary kept every word like a treasure and thought about it in her heart. The shepherds went back, praising God. On his eighth day, the baby was named Jesus. The angel had told Mary this name before he was born.",
       talk: ["What do you think Mary remembered about that night?", "What is one good thing you want to keep in your heart?", "What is one hope you have for the new year?"],
       make: {
         title: "A heart to keep",
@@ -160,7 +160,7 @@ module.exports = {
     {
       slug: "baptism-of-the-lord",
       ref: "Matthew 3:13–17",
-      tell: "When Jesus was grown up, he went to the Jordan River, where a man named John was baptizing people. Jesus asked John to baptize him. John was surprised: he thought Jesus should be the one to baptize him! But Jesus said it was the right thing to do, and John agreed. When Jesus came up from the water, the sky opened, and the Spirit of God came down on him like a dove. A voice from heaven said that Jesus was God’s beloved Son, and that God was pleased with him.",
+      tell: "When Jesus was grown up, he went to the Jordan River, where a man named John was baptizing people. Jesus asked John to baptize him. John was surprised: he thought Jesus should be the one to baptize him! But Jesus said it was the right thing to do, and John agreed. As Jesus stepped out of the river, heaven opened above him, and the Holy Spirit came to him like a dove. A voice from heaven said that Jesus was God’s beloved Son, and that God was pleased with him.",
       talk: ["Why do you think John was surprised?", "What do you like about water?", "God called Jesus his beloved Son. How does it feel to hear that you are loved?"],
       make: {
         title: "A river of names",
@@ -168,7 +168,7 @@ module.exports = {
         steps: ["Cut out a paper water drop for each child. An adult can cut for the youngest.", "Put your name on your drop and color it.", "Tape every drop onto the paper river and read out the names. God loves each one."]
       },
       pray: "God, you called Jesus your beloved Son. You know each of us by name, and you love us. Thank you for water and for the gift of baptism. Keep us close to you always. Amen.",
-      know: "The Baptism of the Lord is the last day of the Christmas season, and its color is white. Some children in your group may not be baptized, and some will not know. Do not ask who is, and never sort the group: God loves every child, and every child is welcome here. In the Kid Moment, give a turn to each child who wants one. For “Try this today,” offer everyone a second choice: tell a grown-up the story of Jesus at the river. If a child asks about being baptized, be glad, and suggest they talk with the people who take care of them."
+      know: "The Baptism of the Lord is the last day of the Christmas season, and its color is white. Some children in your group may not be baptized, and some will not know. Do not ask who is, and never sort the group: God loves every child, and every child is welcome here. In the Kid Moment, give a turn to each child who wants one. Tell everyone that humming the chorus, or doing only the motions, is fine too. For “Try this today,” offer everyone a second choice: tell a grown-up the story of Jesus at the river. If a child asks about being baptized, be glad, and suggest they talk with the people who take care of them."
     }
   ],
 

@@ -31,7 +31,7 @@ module.exports = {
   datesNote: "The Ascension is forty days after Easter, on a Thursday. Many places keep it on the following Sunday instead, so check your parish calendar.",
   path: {
     title: "My path to Pentecost",
-    text: "Easter lasts fifty days. Start on Easter Sunday. Each day, do one small thing and color a step: one color for each kind. Missed a day? Just start again. The steps with two rings are the days we sing about: Easter Sunday (1), Divine Mercy Sunday (8), the Ascension (40) and Pentecost (50). If your parish keeps the Ascension on Sunday, that is step 43.",
+    text: "Easter lasts fifty days. Start on Easter Sunday. Each day, do one small thing and color a step: one color for each kind. Missed a day? Just go on from today. The steps with two rings are the days we sing about: Easter Sunday (1), Divine Mercy Sunday (8), the Ascension (40) and Pentecost (50). If your parish keeps the Ascension on Sunday, that is step 43.",
     key: ["Sing", "Forgive", "Share"],
     steps: 50, perRow: 10, gap: 64.4, r: 23, end: "Pentecost!", starR: 92, starInner: 0.68, marks: [1, 8, 40, 50]
   },

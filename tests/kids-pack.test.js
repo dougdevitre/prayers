@@ -1,9 +1,11 @@
 // The season packs as published in kids/packs/ (scripts/build-kids-pack.js):
 // every pack in scripts/kids-packs.js, the released and the preview alike.
 const assert = require("assert");
+const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const { spawnSync } = require("child_process");
 const { PDFDocument } = require("pdf-lib");
 const kit = require("../scripts/build-kids-pack.js");
 const { ART } = require("../scripts/kids-pack-art.js");
@@ -31,6 +33,39 @@ const read = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const { packs } = kit;
 const bySlug = slug => packs.find(p => p.slug === slug);
 const christmas = bySlug("christmas-season"), lent = bySlug("lent-holy-week"), easter = bySlug("easter-season");
+// What a failure says when the packs are not the ones this file expects. Where a pack's flag and RELEASED disagree: which packs, and where the steps are.
+// Where every flag agrees, it is a slug or a file name that differs from PACKS.
+const releaseHelp = () => {
+  const off = packs.filter(p => p.reviewed !== isReleased(p.slug)).map(p => p.slug);
+  return off.length
+    ? `${off.join(", ")}: the reviewed flag in the pack's own file and RELEASED, at the top of tests/kids-pack.test.js, disagree. A release sets both: README, “Releasing a preview”`
+    : "the packs in scripts/kids-packs.js (slug, file) are not the ones PACKS, at the top of tests/kids-pack.test.js, lists";
+};
+// A fingerprint or a hash with its last character changed, or its first, and nothing else.
+const lastChanged = source => source.slice(0, -1) + (source.endsWith("0") ? "1" : "0");
+const firstChanged = source => (source.startsWith("0") ? "1" : "0") + source.slice(1);
+const sha256 = data => crypto.createHash("sha256").update(data).digest("hex");
+// A stand-in for Chromium, for the tests that run the build itself. What it prints for a pack is a few bytes that say which print they are,
+// handed back with the pack's own page count and fingerprint, as the real one does; and it keeps count of what was asked of it.
+function standIn() {
+  const asked = { launched: 0, closed: 0, printed: [] };
+  let prints = 0;
+  return {
+    launch: async () => { asked.launched++; return { close: async () => { asked.closed++; } }; },
+    print: async (browser, pack) => {
+      asked.printed.push(pack.slug);
+      return { bytes: Buffer.from(`${pack.file}, print ${++prints}`), pages: kit.buildHtml(pack).pages, source: kit.fingerprint(pack), sheets: ["12.5pt"] };
+    },
+    // What was asked since the last look.
+    take: () => { const was = { ...asked, printed: [...asked.printed] }; asked.launched = asked.closed = 0; asked.printed.length = 0; return was; }
+  };
+}
+// Every file in a folder is given an old date, so that one written after that shows.
+const OLD = new Date("2001-01-01T00:00:00Z");
+const age = dir => { for (const f of fs.readdirSync(dir)) fs.utimesSync(path.join(dir, f), OLD, OLD); };
+const written = dir => fs.readdirSync(dir).filter(f => fs.statSync(path.join(dir, f)).mtimeMs !== OLD.getTime()).sort();
+// The record a build leaves for a pack: the pack as it is now, and the PDF that is in the folder.
+const recordOf = (p, dir) => { const bytes = fs.readFileSync(path.join(dir, p.file)); return { slug: p.slug, file: p.file, pages: kit.buildHtml(p).pages, bytes: bytes.length, sha256: sha256(bytes), source: kit.fingerprint(p) }; };
 const songs = JSON.parse(read("kids/songs.json")).songs;
 const PAGES = ["kids/church-year.html", "kids/for-grown-ups.html"];
 let failed = 0;
@@ -58,24 +93,256 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
   const files = kit.readFiles();
   await test(`the packs, in church-year order: ${STATES.slice(0, -1).join(", ")}, and ${STATES[STATES.length - 1]}`, () => {
     // RELEASED names real packs, each once, in church-year order; and every flag is as it says.
-    assert.deepStrictEqual(PACKS.map(([slug]) => slug).filter(isReleased), RELEASED);
-    assert.deepStrictEqual(packs.map(p => [p.slug, p.file, p.reviewed]), PACKS.map(([slug, file]) => [slug, file, isReleased(slug)]));
+    assert.deepStrictEqual(PACKS.map(([slug]) => slug).filter(isReleased), RELEASED,
+      `RELEASED, at the top of tests/kids-pack.test.js, names each released pack's slug once, in church-year order (${PACKS.map(([slug]) => slug).join(", ")}): README, “Releasing a preview”`);
+    assert.deepStrictEqual(packs.map(p => [p.slug, p.file, p.reviewed]), PACKS.map(([slug, file]) => [slug, file, isReleased(slug)]), releaseHelp());
     assert.deepStrictEqual(files.map(f => [f.slug, f.file]), packs.map(p => [p.slug, p.file]), "run npm run build:kids-pack");
     assert.deepStrictEqual(fs.readdirSync(kit.DIR).sort(), [...packs.map(p => p.file), "files.json"].sort());
   });
   await test("every PDF is current with its words, pictures, songs and layout", () => {
     for (const p of packs) assert.strictEqual(files.find(f => f.slug === p.slug).source, kit.fingerprint(p), `${p.file}: run npm run build:kids-pack`);
   });
-  await test("every PDF has the recorded size and page count: two pages, three a song, a path and two notes", async () => {
+  await test("every PDF is the one recorded, by size and by hash, and has the recorded page count: two pages, three a song, a path and two notes", async () => {
     for (const p of packs) {
       const entry = files.find(f => f.slug === p.slug);
       const bytes = fs.readFileSync(path.join(kit.DIR, entry.file));
-      assert.strictEqual(bytes.length, entry.bytes, p.file);
-      assert.strictEqual((await PDFDocument.load(bytes)).getPageCount(), entry.pages, p.file);
+      // The page build trusts the record; this is what ties the PDF on disk to it.
+      const remedy = `${p.file}: the PDF is not the one files.json records: run npm run build:kids-pack`;
+      assert.strictEqual(bytes.length, entry.bytes, `${remedy} (${bytes.length} bytes, ${entry.bytes} recorded)`);
+      // A PDF with other words in it can come out at the very same size: the hash is what tells them apart.
+      assert.strictEqual(sha256(bytes), entry.sha256, `${remedy} (it has the recorded size, and other bytes)`);
+      const count = (await PDFDocument.load(bytes)).getPageCount();
+      assert.strictEqual(count, entry.pages, `${remedy} (${count} pages, ${entry.pages} recorded)`);
       assert.strictEqual(kit.buildHtml(p).pages, entry.pages, p.file);
       assert.strictEqual(entry.pages, 2 + 3 * p.lessons.length + 1 + p.letters.length, p.file);
     }
     assert.deepStrictEqual(files.map(f => f.pages), [26, 26, 17]);
+  });
+  await test("nothing needs printing: every pack's record and PDF are current and the record is laid out as the build writes it, so building the packs again prints none and writes nothing", () => {
+    for (const p of packs) {
+      assert.strictEqual(kit.needsPrint(p, files.find(f => f.slug === p.slug), kit.DIR), false,
+        `${p.file} would be printed again: run npm run build:kids-pack and commit the PDF and kids/packs/files.json together`);
+    }
+    // The build writes files.json only when its text would change: this is the text it would write.
+    assert.strictEqual(read("kids/packs/files.json"), JSON.stringify({ files }, null, 2) + "\n", "kids/packs/files.json would be written again: run npm run build:kids-pack");
+  });
+  await test("a pack is printed again exactly when its record or its PDF is behind: no entry, another file's entry, an entry with a part missing, a changed fingerprint, another page count, a missing PDF, a PDF of another size or of the same size with other bytes, or when forced", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stand-kids-pack-"));
+    try {
+      for (const p of packs) {
+        // A record of the pack as it is now, and in the folder the file it records, by size and by hash, under the pack's own name.
+        const blank = Buffer.alloc(2048);
+        const entry = { slug: p.slug, file: p.file, pages: kit.buildHtml(p).pages, bytes: blank.length, sha256: sha256(blank), source: kit.fingerprint(p) };
+        const pdf = path.join(tmp, p.file);
+        assert.strictEqual(kit.needsPrint(p, entry, tmp), true, `${p.slug}: no PDF in the folder`);
+        // The folder asked about is the one looked in: the record of the real PDF, whose file is not in this folder.
+        const real = files.find(f => f.slug === p.slug);
+        assert.strictEqual(kit.needsPrint(p, real, tmp), true, `${p.slug}: the real record, in a folder without the PDF`);
+        fs.writeFileSync(pdf, blank);
+        assert.strictEqual(kit.needsPrint(p, entry, tmp), false, `${p.slug}: current`);
+        assert.strictEqual(kit.needsPrint(p, entry, tmp, false), false, `${p.slug}: current, not forced`);
+        assert.strictEqual(kit.needsPrint(p, entry, tmp, true), true, `${p.slug}: forced`);
+        assert.strictEqual(kit.needsPrint(p, undefined, tmp), true, `${p.slug}: no entry`);
+        assert.strictEqual(kit.needsPrint(p, { ...entry, file: `Other-${p.file}` }, tmp), true, `${p.slug}: the entry names another file`);
+        assert.strictEqual(kit.needsPrint(p, { ...entry, source: "0".repeat(64) }, tmp), true, `${p.slug}: another fingerprint`);
+        assert.strictEqual(kit.needsPrint(p, { ...entry, source: lastChanged(entry.source) }, tmp), true, `${p.slug}: a fingerprint that differs in its last character`);
+        assert.strictEqual(kit.needsPrint(p, { ...entry, source: firstChanged(entry.source) }, tmp), true, `${p.slug}: a fingerprint that differs in its first character`);
+        assert.strictEqual(kit.needsPrint(p, { ...entry, source: kit.fingerprint({ ...p, reviewed: !p.reviewed }) }, tmp), true, `${p.slug}: printed in the other state, preview or released`);
+        // A page count that is not the pack's: the build puts the record right by printing.
+        for (const pages of [entry.pages - 1, entry.pages + 1, 0]) assert.strictEqual(kit.needsPrint(p, { ...entry, pages }, tmp), true, `${p.slug}: ${pages} pages recorded`);
+        // An entry with a part missing records nothing: it is never taken for a current one.
+        for (const part of ["file", "pages", "bytes", "sha256", "source"]) {
+          const { [part]: gone, ...rest } = entry;
+          assert.strictEqual(kit.needsPrint(p, rest, tmp), true, `${p.slug}: an entry with no ${part}`);
+        }
+        // One byte either way: the PDF another Chromium prints is 105 bytes off.
+        for (const size of [entry.bytes - 1, entry.bytes + 1, entry.bytes + 105, 0]) {
+          fs.writeFileSync(pdf, Buffer.alloc(size));
+          assert.strictEqual(kit.needsPrint(p, entry, tmp), true, `${p.slug}: a PDF of ${size} bytes, ${entry.bytes} recorded`);
+        }
+        // The recorded size and other bytes, which is what a PDF with one letter changed can be: one byte differs, the first or the last.
+        for (const at of [0, entry.bytes - 1]) {
+          const other = Buffer.from(blank);
+          other[at] = 1;
+          fs.writeFileSync(pdf, other);
+          assert.strictEqual(kit.needsPrint(p, entry, tmp), true, `${p.slug}: a PDF of the recorded size whose byte ${at} differs`);
+        }
+        fs.writeFileSync(pdf, blank);
+        // And a record of another PDF of that size.
+        assert.strictEqual(kit.needsPrint(p, { ...entry, sha256: lastChanged(entry.sha256) }, tmp), true, `${p.slug}: a hash that differs in its last character`);
+        assert.strictEqual(kit.needsPrint(p, { ...entry, sha256: firstChanged(entry.sha256) }, tmp), true, `${p.slug}: a hash that differs in its first character`);
+        assert.strictEqual(kit.needsPrint(p, entry, tmp), false, `${p.slug}: current again`);
+        fs.rmSync(pdf);
+        assert.strictEqual(kit.needsPrint(p, entry, tmp), true, `${p.slug}: the PDF is gone`);
+      }
+      assert.deepStrictEqual(fs.readdirSync(tmp), [], "asking writes nothing");
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  });
+  await test("the build itself, in a temporary folder with a stand-in for Chromium: a first build prints every pack, the next prints none and writes nothing, a pack that is behind is printed alone while the others keep their PDFs and their entries, a forced build prints all, and entries are found by slug", async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stand-kids-build-"));
+    const dir = path.join(tmp, "packs"), json = path.join(dir, "files.json");
+    const pdf = p => path.join(dir, p.file);
+    try {
+      const chromium = standIn(), lines = [];
+      const build = (options = {}) => kit.build({ dir, launch: chromium.launch, print: chromium.print, log: line => lines.push(line), ...options });
+      const all = packs.map(p => p.slug), everything = [...packs.map(p => p.file), "files.json"].sort();
+      const save = files => fs.writeFileSync(json, JSON.stringify({ files }, null, 2) + "\n");
+      // A first build, where there is no folder yet: every pack, in order, in one browser, closed after; then the PDFs and the record, in the packs' order.
+      await build();
+      assert.deepStrictEqual(chromium.take(), { launched: 1, closed: 1, printed: all });
+      assert.deepStrictEqual(fs.readdirSync(dir).sort(), everything);
+      packs.forEach((p, i) => assert.strictEqual(fs.readFileSync(pdf(p), "utf8"), `${p.file}, print ${i + 1}`));
+      assert.strictEqual(fs.readFileSync(json, "utf8"), JSON.stringify({ files: packs.map(p => recordOf(p, dir)) }, null, 2) + "\n");
+      assert.deepStrictEqual(lines.splice(0), packs.map(p => `Wrote ${path.relative(ROOT, pdf(p))}: ${kit.buildHtml(p).pages} pages, 0 KB${p.reviewed ? "" : ", preview"} (song sheets at 12.5pt)`));
+      // Again: nothing is behind, so no browser is started, nothing is printed and no file is written.
+      age(dir);
+      await build();
+      assert.deepStrictEqual(chromium.take(), { launched: 0, closed: 0, printed: [] });
+      assert.deepStrictEqual(written(dir), []);
+      assert.deepStrictEqual(lines.splice(0), packs.map(p => `· ${p.title}: unchanged → ${path.relative(ROOT, pdf(p))}`));
+      // One pack behind, each way it can be, for each pack in turn: that pack is printed, alone. The others' PDFs are not written,
+      // and their entries are kept as they are, down to a note this build knows nothing of.
+      const BEHIND = {
+        "no entry, as for a new pack": (p, files) => files.filter(f => f.slug !== p.slug),
+        "the record of its other state, as after a release": (p, files) => files.map(f => f.slug === p.slug ? { ...f, source: kit.fingerprint({ ...p, reviewed: !p.reviewed }) } : f),
+        "a wrong page count in its record": (p, files) => files.map(f => f.slug === p.slug ? { ...f, pages: f.pages - 1 } : f),
+        "no PDF": p => fs.rmSync(pdf(p)),
+        "a PDF of the recorded size with other bytes": p => { const bytes = fs.readFileSync(pdf(p)); bytes[0] ^= 1; fs.writeFileSync(pdf(p), bytes); }
+      };
+      for (const p of packs) for (const [why, put] of Object.entries(BEHIND)) {
+        const kept = kit.readFiles(json).map(f => f.slug === p.slug ? f : { ...f, note: `kept: ${p.slug}, ${why}` });
+        save(put(p, kept) || kept);
+        age(dir);
+        await build();
+        assert.deepStrictEqual(chromium.take(), { launched: 1, closed: 1, printed: [p.slug] }, `${p.slug}, ${why}`);
+        assert.deepStrictEqual(written(dir), [p.file, "files.json"].sort(), `${p.slug}, ${why}`);
+        assert.deepStrictEqual(kit.readFiles(json), packs.map(q => q.slug === p.slug ? recordOf(q, dir) : kept.find(f => f.slug === q.slug)), `${p.slug}, ${why}`);
+        assert.strictEqual(lines.splice(0).filter(l => l.startsWith("Wrote ")).length, 1, `${p.slug}, ${why}`);
+      }
+      // Forced: every pack again, though none is behind.
+      age(dir);
+      await build({ force: true });
+      assert.deepStrictEqual(chromium.take(), { launched: 1, closed: 1, printed: all });
+      assert.deepStrictEqual(written(dir), everything);
+      assert.deepStrictEqual(kit.readFiles(json), packs.map(p => recordOf(p, dir)));
+      // An entry is found by its slug, not by its place, and the record is written in the packs' own order:
+      // a list turned round, with an entry for a pack that is no more, prints nothing and is put in order.
+      save([{ slug: "ordinary-time", file: "Ordinary-Time-Pack.pdf", pages: 1, bytes: 1, sha256: "0", source: "0" }, ...kit.readFiles(json).reverse()]);
+      age(dir);
+      await build();
+      assert.deepStrictEqual(chromium.take(), { launched: 0, closed: 0, printed: [] });
+      assert.deepStrictEqual(written(dir), ["files.json"]);
+      assert.deepStrictEqual(kit.readFiles(json), packs.map(p => recordOf(p, dir)));
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  });
+  await test("a build that fails writes nothing: no folder where there was none, and where every pack is current no PDF, not even of the packs that printed before the one that failed, and no files.json; the browser is closed; and where a PDF cannot be written the record is left as it was", async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stand-kids-build-"));
+    const dir = path.join(tmp, "packs");
+    try {
+      const chromium = standIn();
+      const build = (options = {}) => kit.build({ dir, launch: chromium.launch, print: chromium.print, log: () => {}, ...options });
+      // A printer that fails on one pack, as when a page of it runs off.
+      const failsOn = p => async (browser, pack) => { if (pack === p) throw new Error(`${p.file} runs off the page`); return chromium.print(browser, pack); };
+      const before = p => packs.slice(0, packs.indexOf(p)).map(q => q.slug);
+      // A first build whose second pack fails: the first pack had printed, and there is still no folder.
+      await assert.rejects(build({ print: failsOn(packs[1]) }), { message: `${packs[1].file} runs off the page` });
+      assert.deepStrictEqual(chromium.take(), { launched: 1, closed: 1, printed: before(packs[1]) });
+      assert.ok(!fs.existsSync(dir), "a first build that failed left a folder");
+      // Every pack current, then forced with each pack failing in turn: the folder stays byte for byte as it was, and no file in it is written.
+      await build();
+      chromium.take();
+      const state = () => fs.readdirSync(dir).sort().map(f => [f, fs.readFileSync(path.join(dir, f), "utf8")]);
+      const was = state();
+      for (const p of packs) {
+        age(dir);
+        await assert.rejects(build({ force: true, print: failsOn(p) }), { message: `${p.file} runs off the page` }, p.slug);
+        assert.deepStrictEqual(chromium.take(), { launched: 1, closed: 1, printed: before(p) }, p.slug);
+        assert.deepStrictEqual(written(dir), [], `${p.slug}: something was written before the build failed`);
+        assert.deepStrictEqual(state(), was, p.slug);
+      }
+      // Chromium not starting at all: the same.
+      age(dir);
+      await assert.rejects(build({ force: true, launch: async () => { throw new Error("no Chromium here"); } }), { message: "no Chromium here" });
+      assert.deepStrictEqual(chromium.take(), { launched: 0, closed: 0, printed: [] });
+      assert.deepStrictEqual([written(dir), state()], [[], was]);
+      // So the folder is still current: a plain build after all that prints nothing.
+      await build();
+      assert.deepStrictEqual(chromium.take(), { launched: 0, closed: 0, printed: [] });
+      assert.deepStrictEqual(written(dir), []);
+      // A PDF that cannot be written, here because a folder has its name: the record is written last, so it is not written at all.
+      // It stays behind the pack, and the next build prints the pack again.
+      const last = packs[packs.length - 1], json = path.join(dir, "files.json"), record = fs.readFileSync(json, "utf8");
+      fs.rmSync(path.join(dir, last.file));
+      fs.mkdirSync(path.join(dir, last.file));
+      age(dir);
+      await assert.rejects(build());
+      assert.deepStrictEqual(chromium.take(), { launched: 1, closed: 1, printed: [last.slug] });
+      assert.deepStrictEqual([written(dir), fs.readFileSync(json, "utf8")], [[], record]);
+      fs.rmdirSync(path.join(dir, last.file));
+      await build();
+      assert.deepStrictEqual(chromium.take(), { launched: 1, closed: 1, printed: [last.slug] });
+      assert.deepStrictEqual(kit.readFiles(json), packs.map(p => recordOf(p, dir)));
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  });
+  await test("a files.json that cannot be read stops a plain build before it prints, and whoever else reads it, by name and with the way out; a forced build prints every pack and writes it again", async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stand-kids-build-"));
+    const dir = path.join(tmp, "packs"), json = path.join(dir, "files.json");
+    try {
+      const chromium = standIn();
+      const build = (options = {}) => kit.build({ dir, launch: chromium.launch, print: chromium.print, log: () => {}, ...options });
+      // No file at all is an empty list: that is the first build.
+      assert.deepStrictEqual(kit.readFiles(json), []);
+      await build();
+      chromium.take();
+      const good = fs.readFileSync(json, "utf8");
+      // What a merge leaves when two branches printed the same pack, half a file, an empty one, and JSON that is not the list.
+      const conflict = good.replace(/^( +"bytes": \d+,\n)/m, "<<<<<<< HEAD\n$1=======\n      \"bytes\": 1,\n>>>>>>> other\n");
+      assert.ok(conflict.includes("<<<<<<< HEAD") && conflict.includes(">>>>>>> other"));
+      const UNREADABLE = { "a merge's conflict markers": conflict, "half a file": good.slice(0, good.length >> 1), "an empty file": "", "no list": "{}\n", "null": "null\n", "a list of something else": "{\"files\":[null]}\n" };
+      const named = e => e.message.startsWith(`${path.relative(ROOT, json)} cannot be read (`) && e.message.endsWith("): mend it, or write it again with npm run build:kids-pack -- --force");
+      for (const [why, text] of Object.entries(UNREADABLE)) {
+        fs.writeFileSync(json, text);
+        age(dir);
+        assert.throws(() => kit.readFiles(json), named, why);
+        await assert.rejects(build(), named, why);
+        assert.deepStrictEqual(chromium.take(), { launched: 0, closed: 0, printed: [] }, why);
+        assert.deepStrictEqual([written(dir), fs.readFileSync(json, "utf8")], [[], text], why);
+        await build({ force: true });
+        assert.deepStrictEqual(chromium.take(), { launched: 1, closed: 1, printed: packs.map(p => p.slug) }, why);
+        assert.deepStrictEqual(kit.readFiles(json), packs.map(p => recordOf(p, dir)), why);
+      }
+      // The real one is named as the README names it.
+      assert.strictEqual(path.relative(ROOT, path.join(kit.DIR, "files.json")).split(path.sep).join("/"), "kids/packs/files.json");
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  });
+  await test("the command line: --force forces, after npm's -- or kept by npm itself, a plain run forces nothing, and an argument the script does not know stops it before it builds, in the script as npm starts it too", async () => {
+    const ran = [];
+    const run = async options => { ran.push(options); return "built"; };
+    assert.strictEqual(await kit.main([], {}, run), "built");
+    await kit.main(["--force"], {}, run);
+    // npm run build:kids-pack --force, without the --: npm keeps the flag for itself and sets npm_config_force for the script.
+    await kit.main([], { npm_config_force: "true" }, run);
+    await kit.main(["--force"], { npm_config_force: "true" }, run);
+    await kit.main([], { npm_config_force: "false" }, run);
+    await kit.main([], { npm_config_force: "" }, run);
+    assert.deepStrictEqual(ran.splice(0), [{ force: false }, { force: true }, { force: true }, { force: true }, { force: false }, { force: false }]);
+    const refusal = unknown => ({ message: `build-kids-pack does not know ${unknown}: its one option is --force, as in npm run build:kids-pack -- --force` });
+    for (const argv of [["--froce"], ["-f"], ["force"], ["--force=true"], ["--Force"], ["--force", "--froce"], ["--froce", "--force"]]) {
+      await assert.rejects(kit.main(argv, {}, run), refusal(argv.filter(arg => arg !== "--force").join(" ")), JSON.stringify(argv));
+      await assert.rejects(kit.main(argv, { npm_config_force: "true" }, run), refusal(argv.filter(arg => arg !== "--force").join(" ")), JSON.stringify(argv));
+    }
+    assert.deepStrictEqual(ran, [], "a build was started with an argument the script does not know");
+    // The script itself, started as npm run build:kids-pack -- --froce starts it: the misspelt flag reaches it, and it stops with status 1 before it
+    // builds, saying which argument and what to write instead. It is given no Chromium to find, so a script that built all the same could print nothing.
+    const env = { ...process.env, CHROMIUM_PATH: path.join(os.tmpdir(), "stand-kids-no-chromium") };
+    delete env.npm_config_force;
+    const state = () => fs.readdirSync(kit.DIR).sort().map(f => [f, fs.statSync(path.join(kit.DIR, f)).mtimeMs, sha256(fs.readFileSync(path.join(kit.DIR, f)))]);
+    const was = state();
+    const typo = spawnSync(process.execPath, [path.join(ROOT, "scripts", "build-kids-pack.js"), "--froce"], { cwd: ROOT, env, encoding: "utf8" });
+    assert.strictEqual(typo.status, 1, `${typo.stdout}${typo.stderr}`);
+    assert.strictEqual(typo.stdout, "");
+    assert.ok(typo.stderr.includes(refusal("--froce").message), typo.stderr);
+    assert.deepStrictEqual(state(), was, "the script wrote in kids/packs");
   });
   await test("every song of a pack's seasons has a lesson and a picture, in order, and no song is in two packs", () => {
     for (const p of packs) {
@@ -446,7 +713,7 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       // One note for every pack, so a preview reads the same whichever season it is.
       assert.strictEqual(p.draft, lent.draft, p.slug);
     }
-    assert.deepStrictEqual(packs.filter(p => !p.reviewed).map(p => p.slug), PREVIEWS);
+    assert.deepStrictEqual(packs.filter(p => !p.reviewed).map(p => p.slug), PREVIEWS, releaseHelp());
   });
   await test("the site links to a pack exactly when it has been reviewed", () => {
     for (const p of packs) {
@@ -455,7 +722,7 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       assert.strictEqual(packLink({ ...p, reviewed: false }), "");
     }
   });
-  await test("the page build stops, before it writes a page, when a released pack's PDF is behind its words: a preview, a released pack behind and a released pack current, for every pack", () => {
+  await test("the page build stops, before it writes a kids page, when files.json is behind a released pack: a preview, a released pack behind and a released pack current, for every pack", () => {
     const site = read("kids/index.html").match(/<link rel="canonical" href="([^"]+)\/kids" \/>/)[1];
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stand-kids-pages-"));
     let made = 0;
@@ -474,6 +741,7 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       assert.strictEqual(paths.length, songs.length + 5);
       assert.strictEqual(Object.keys(pages).length, paths.length);
       for (const [rel, html] of Object.entries(pages)) assert.strictEqual(html, read(rel), `${rel}: run npm run build:seo`);
+      const own = [];
       for (const p of packs) {
         const entry = files.find(f => f.slug === p.slug), others = files.filter(f => f.slug !== p.slug);
         const preview = { ...p, reviewed: false }, released = { ...p, reviewed: true };
@@ -484,24 +752,39 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
           buildPages({ SITE_URL: site, packs: list(preview), files: record, out: dir });
           for (const page of PAGES) assert.ok(!written(dir)[page].includes(p.file), `${p.slug}, a preview, is linked from ${page}`);
         }
-        // Released, with files.json behind: no entry, a PDF that is still the preview, or words changed since it was printed.
-        const reworded = { ...released, lessons: released.lessons.map((l, i) => i ? l : { ...l, pray: `${l.pray} Amen.` }) };
-        assert.notStrictEqual(kit.fingerprint(preview), kit.fingerprint(released), p.slug);
-        assert.notStrictEqual(kit.fingerprint(reworded), kit.fingerprint(released), p.slug);
-        for (const [why, pack, record] of [
-          ["no entry", released, others],
-          ["the PDF is still the preview", released, [...others, { ...entry, source: kit.fingerprint(preview) }]],
-          ["the words changed after the PDF was made", reworded, [...others, { ...entry, source: kit.fingerprint(released) }]]]) {
+        // Released, with files.json behind: the build stops, names the pack and the command, and has written nothing under its folder.
+        const stops = (why, options) => {
           const dir = out();
-          assert.throws(() => buildPages({ SITE_URL: site, packs: list(pack), files: record, out: dir }),
+          assert.throws(() => buildPages({ SITE_URL: site, out: dir, ...options }),
             { message: `kids/packs/files.json is behind ${p.file}: run npm run build:kids-pack` }, `${p.slug}, ${why}`);
           assert.deepStrictEqual(fs.readdirSync(dir), [], `${p.slug}, ${why}: the build wrote something before it stopped`);
+        };
+        const reword = pack => ({ ...pack, lessons: pack.lessons.map((l, i) => i ? l : { ...l, pray: `${l.pray} Amen.` }) });
+        const reworded = reword(released);
+        assert.notStrictEqual(kit.fingerprint(preview), kit.fingerprint(released), p.slug);
+        assert.notStrictEqual(kit.fingerprint(reworded), kit.fingerprint(released), p.slug);
+        // No entry, a record that is still the preview's, words changed since the record was made, or a fingerprint one character off.
+        stops("no entry", { packs: list(released), files: others });
+        stops("the record is still the preview's", { packs: list(released), files: [...others, { ...entry, source: kit.fingerprint(preview) }] });
+        stops("the words changed after the record was made", { packs: list(reworded), files: [...others, { ...entry, source: kit.fingerprint(released) }] });
+        stops("a fingerprint that differs in its last character", { packs: list(released), files: [...others, { ...entry, source: lastChanged(kit.fingerprint(released)) }] });
+        stops("an entry with no fingerprint", { packs: list(released), files: [...others, { ...entry, source: undefined }] });
+        // An empty list, which is what the build reads when files.json is missing. This pack is the only one released, so it is the one named.
+        stops("an empty list of files", { packs: packs.map(q => q.slug === p.slug ? released : { ...q, reviewed: false }), files: [] });
+        // A pack released today, by the two ways in that npm run build:seo itself uses: the builder's own list of packs, and files.json as the builder reads it.
+        // Each is tried with the other given, and into a temporary folder. Both left to the builder at once, writing into the site itself, is the one call
+        // npm run build:seo makes, and no test here can make it behind: that would take a copy of the whole site.
+        if (p.reviewed) {
+          stops("the builder's own list of packs, with its entry missing", { files: others });
+          stops("files.json as the builder reads it, with the words changed", { packs: list(reword(p)) });
+          own.push(p.slug);
         }
         // Released and current: built, and both pages link it.
         const dir = out();
         buildPages({ SITE_URL: site, packs: list(released), files: [...others, { ...entry, source: kit.fingerprint(released) }], out: dir });
         for (const page of PAGES) assert.ok(written(dir)[page].includes(`href="/kids/packs/${p.file}" download`), `${p.slug}, released, is not linked from ${page}`);
       }
+      assert.deepStrictEqual(own, RELEASED, "the builder's own list and its own files.json are tried for every pack released today");
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   });
   await test("no page of the site, the sitemap included, names a pack that is still a preview", () => {

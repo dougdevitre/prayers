@@ -170,7 +170,7 @@ ${shareBlock({ url, title, text: shareText, label: shareLabel, card, cardAlt: im
 // A printable season pack (scripts/kids-packs.js), on its season's section of
 // the church year page and on the grown-ups page, once its text has been
 // reviewed (`reviewed` in the pack's own file). Until then no page links it,
-// and build() stops if a reviewed pack's PDF has not been rebuilt since.
+// and build() stops if kids/packs/files.json is behind a reviewed pack.
 const packLink = p => p.reviewed
   ? `<p class="sheet-link"><a class="pill-button" href="/kids/packs/${p.file}" download><span aria-hidden="true">⤓</span> Download the ${esc(p.title)} pack (PDF)</a></p>`
   : "";
@@ -236,10 +236,15 @@ ${rows}
 // `packs`, `files` and `out` are the tests' way in: the list of packs,
 // kids/packs/files.json's list, and the folder the pages are written under.
 function build({ SITE_URL, packs = PACKS, files = readFiles(), out = ROOT }) {
-  // A reviewed pack is offered only as it was printed: files.json has to
-  // record the pack as it is now (scripts/build-kids-pack.js). A flag set
-  // without a rebuild would link a PDF that still says Preview on every page,
-  // so the build stops here, before any page is written.
+  // A reviewed pack is linked only if its record is current: the fingerprint
+  // kids/packs/files.json holds for it has to be the pack's as it is now
+  // (scripts/build-kids-pack.js). A flag set without a rebuild would link a
+  // PDF that still says Preview on every page, so the build stops here,
+  // before any kids page is written. npm run build:seo calls this after its
+  // own pages and before the sitemap, so the day pages and the others have
+  // been written again by then. The check reads the record, not the PDF:
+  // tests/kids-pack.test.js ties each PDF to its record, by size, hash and
+  // page count.
   for (const p of packs.filter(p => p.reviewed)) {
     const f = files.find(x => x.slug === p.slug);
     if (!f || f.source !== fingerprint(p)) throw new Error(`kids/packs/files.json is behind ${p.file}: run npm run build:kids-pack`);

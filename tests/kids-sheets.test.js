@@ -4,7 +4,7 @@
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
-const { PDFDocument, PDFDict, PDFName } = require("pdf-lib");
+const { PDFDocument, PDFDict, PDFName, decodePDFRawStream } = require("pdf-lib");
 const kit = require("../scripts/build-kids-sheets.js");
 const pack = require("../scripts/build-kids-pack.js");
 
@@ -217,15 +217,83 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
       const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
       assert.ok(icons[g.icon], `${g.slug}: no icon`);
       assert.ok(style.includes(disc), `${g.slug}: the icon has no disc`);
-      // The disc is the one rule the page adds after the CSS it shares with the season packs, so no later rule undoes it.
+      // After the CSS it shares with the season packs the page adds a few rules of its own, and nothing after them.
       assert.ok(style.includes(kit.CSS), `${g.slug}: the shared CSS is not in the page`);
-      assert.strictEqual(style.slice(style.indexOf(kit.CSS) + kit.CSS.length).trim(), disc, `${g.slug}: what the page adds to the shared CSS`);
+      assert.strictEqual(style.slice(style.indexOf(kit.CSS) + kit.CSS.length), kit.SHEET_CSS, `${g.slug}: what the page adds to the shared CSS`);
       assert.ok(html.includes(`<div class="icon" aria-hidden="true">${icons[g.icon]}</div>`), `${g.slug}: the icon is not in the header`);
       // The disc is far darker than the header's tint, in color and in gray alike.
       assert.ok(contrast(kit.ICON_DISC, kit.colors(g).soft) >= 7, g.slug);
     }
+    // Of those rules the disc is the only one about the icon, so no other undoes it.
+    assert.deepStrictEqual(kit.SHEET_CSS.split("\n").filter(rule => rule.includes("icon")), [disc]);
     // A season pack nests the shared CSS under its own page and gives the song sheets it prints the same disc there.
     for (const p of pack.packs) assert.ok(pack.buildHtml(p).html.includes(`.sheet .icon svg{background:${kit.ICON_DISC};border-radius:50%}`), `${p.file}: its song sheets have no disc`);
+  });
+  // A leader's sheet as printed, and the pieces of text on it in the order they were drawn: a label, a row of words, a motion.
+  const printed = s => PDFDocument.load(fs.readFileSync(path.join(kit.DIR, s.file)), { updateMetadata: false });
+  const pieces = async s => kit.pageRuns(await printed(s)).flat().filter(r => r.text.trim());
+  await test("nothing on a leader's sheet is printed smaller than 8 points: not a label, and not the footer", async () => {
+    for (const s of of("sheet")) {
+      const on = await pieces(s);
+      for (const words of ["TODAY WE LEARNED", "Page"]) assert.ok(on.some(r => r.text.trim() === words), `${s.file}: “${words}” is not on it as it was`);
+      // 8 points comes out of Chromium as 7.995.
+      assert.deepStrictEqual(on.filter(r => r.size < 7.99).map(r => `${r.size.toFixed(2)} points: ${r.text}`), [], s.file);
+    }
+  });
+  await test("on a leader's sheet the words stand beside their label (“Leader”, “Kids”), and a direction where there are no words; too long for that line, they go on beside the label, never under it and never one word alone: every such line of every song", async () => {
+    const joined = rows => esc(rows.map(r => r.text).join("")).replace(/\s+/g, "");
+    let lines = 0, long = 0;
+    for (const s of of("sheet")) {
+      const on = await pieces(s);
+      for (const [, who, words, direction] of s.html.matchAll(/<span class="who">([^<]+)<\/span><span class="t">([^<]*)<\/span>(?:<span class="m">([^<]+)<\/span>)?/g)) {
+        const at = `${s.file}, ${who}: ${words || direction}`, all = (words || direction).replace(/\s+/g, ""), rows = [];
+        while (on.length && on[0].text !== who.toUpperCase()) on.shift();
+        const label = on.shift();
+        assert.ok(label, `${at}: no label`);
+        // One piece of text for each row they take.
+        while (on.length && joined(rows) !== all) rows.push(on.shift());
+        assert.ok(joined(rows) === all, `${at}: not there after the label`);
+        assert.ok(rows[0].y === label.y, `${at}: not on the label's line`);
+        // The label's own column is 40 points wide, and nothing else starts in it.
+        for (const r of rows) assert.ok(r.x > label.x + 40, `${at}: “${r.text}” starts under the label`);
+        // Words start at one left edge. A direction in an opener keeps to the right edge, as every motion there.
+        if (words) for (const r of rows) assert.ok(r.x === rows[0].x, `${at}: “${r.text}” starts at ${r.x.toFixed(1)}, the words at ${rows[0].x.toFixed(1)}`);
+        lines++;
+        if (rows.length === 1) continue;
+        long++;
+        for (const r of rows) assert.ok(/\S\s+\S/.test(r.text), `${at}: “${r.text}” is alone on its row`);
+      }
+    }
+    assert.ok(lines > 150 && long > 15, `${lines} lines with a label, ${long} of them longer than a row`);
+  });
+  await test("no letter of a leader's sheet is cut off at the side: every piece of text is drawn in an area that reaches 2.5 points past the text on both sides, and the hook of a last f or the tail of a first j needs less than 2", async () => {
+    for (const s of of("sheet")) {
+      const drawn = Buffer.from(decodePDFRawStream((await printed(s)).getPage(0).node.Contents()).decode()).toString("latin1");
+      const scale = Number(drawn.match(/^([\d.]+) 0 0 -[\d.]+ 0 792 cm/)[1]);
+      // Where the text stands: from its first letters at the left to the end of the header's box, which is as wide as the text.
+      const box = drawn.match(/([\d.]+) 0 0 [\d.]+ ([\d.]+) [\d.]+ cm\s+[\d. ]+RG [\d. ]+rg\s+\/G\d+ gs\s+([\d.]+) 0 ([\d.]+) [\d.]+ re\s+f/).slice(1).map(Number);
+      const left = Math.min(...(await pieces(s)).map(r => r.x)), right = (box[1] + (box[2] + box[3]) * box[0]) * scale;
+      assert.ok(right - left > 500, `${s.file}: text from ${left.toFixed(1)} to ${right.toFixed(1)}`);
+      // The area in force at each piece of text (BT): the page's own, or a smaller one set inside it and dropped again (q, Q).
+      const kept = [];
+      let area = [0, 612], texts = 0;
+      for (const [, x, wide, step] of drawn.matchAll(/([\d.]+) [\d.]+ ([\d.]+) [\d.]+ re\s+W\*? n|(?<=^|\s)(q|Q|BT)(?=\s)/g)) {
+        if (step === "q") kept.push(area);
+        else if (step === "Q") area = kept.pop();
+        else if (step !== "BT") area = [Math.max(area[0], x * scale), Math.min(area[1], (Number(x) + Number(wide)) * scale)];
+        else {
+          texts++;
+          assert.ok(area[0] <= left - 2.5 && area[1] >= right + 2.5, `${s.file}: text from ${left.toFixed(1)} to ${right.toFixed(1)}, printed from ${area[0].toFixed(1)} to ${area[1].toFixed(1)}`);
+        }
+      }
+      assert.ok(texts > 40, `${s.file}: ${texts} pieces of text`);
+    }
+  });
+  await test("a leader's sheet is tagged for a screen reader: the song's name is its heading, and each verse, chorus and moment has one under it", async () => {
+    for (const s of of("sheet")) {
+      assert.ok(s.html.includes(`<h1>${esc(songs.find(g => g.slug === s.slug).title)}</h1>`), `${s.file}: its heading is not the song's name`);
+      assert.deepStrictEqual(kit.tagsOf(await printed(s)).map(t => t.tag).filter(t => /^H\d$/.test(t)), ["H1", ...s.html.match(/<h2>/g).map(() => "H2")], s.file);
+    }
   });
   await test("the planner lists all 33 songs in church-year order, with what the data holds and no more", () => {
     const html = of("planner")[0].html;

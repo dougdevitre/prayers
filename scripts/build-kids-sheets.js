@@ -3,9 +3,10 @@
 //   <slug>.pdf          the leader's sheet: words with each motion beside its
 //                       line, the lesson and "try this". One Letter page where
 //                       it fits (two where it can't): the type starts at
-//                       12.5pt and steps down, never below 9.5pt; a song too
-//                       long for that gets two pages at 11pt. A chorus sung
-//                       again with the same words collapses to one line.
+//                       12.5pt and steps down, never below 9.5pt, and no
+//                       label below 8pt; a song too long for that gets two
+//                       pages at 11pt. A chorus sung again with the same
+//                       words collapses to one line.
 //   choir/<slug>.pdf    the choir edition, for singers: words only, large
 //                       type (16pt down to 12pt, then two pages), who sings
 //                       each line, and every chorus written out in full each
@@ -60,6 +61,10 @@ const FONTS = `
 
 // The leader's sheet. The season pack nests these rules under its own page
 // (scripts/build-kids-pack.js), so the fonts and the page box are kept apart.
+// Everything is sized in rem, which is the song's type size, and that steps
+// down to fit the page. Nothing goes under SMALLEST: "Leader" and "Kids" are
+// printed at it on every sheet, and so is the footer.
+const SMALLEST = "8pt";
 const CSS = `
 *{box-sizing:border-box;margin:0;padding:0}
 html{font-size:var(--fs,11pt)}
@@ -99,7 +104,7 @@ h1{font-family:"Sheet Serif",serif;font-weight:600;font-size:2.35rem;line-height
 .call .ln .t{font-weight:400;font-family:"Sheet Serif",serif;font-size:.98rem}
 .call .ln{display:block;border:0}
 .call .ln .m{display:block;text-align:left}
-`;
+`.replace(/font-size:([\d.]+rem)/g, `font-size:max(${SMALLEST},$1)`);
 
 // The three small marks are drawn, not typed: the embedded type has no star,
 // sparkle or turning arrow, and a typed one prints in whatever face the
@@ -175,15 +180,38 @@ ${body}</body></html>`;
 // the choir book's cover and in the season packs. On the pale tint alone it
 // all but disappears.
 const ICON_DISC = "#132a3a";
-// The leader's sheet takes the disc as a rule of its own page, not in CSS. A
-// season pack nests CSS under its page and gives the song sheets it prints
-// the disc there (scripts/build-kids-pack.js), so a rule here leaves the
-// packs as they are. The icon's box keeps its size: nothing else moves.
-const SHEET_ICON_CSS = `.icon svg{background:${ICON_DISC};border-radius:50%}
+// The rules of the leader's own page, not in CSS. A season pack nests CSS under
+// its page and has its own rules there for the song sheets it prints
+// (scripts/build-kids-pack.js), so a rule here leaves the packs as they are.
+//
+// The disc: the icon's box keeps its size, so nothing else moves.
+//
+// Chromium cuts off what reaches past the page's margins: at the right edge
+// the hook of a last italic f ("hug yourself"), at the left the tail of a
+// first j ("just like him"). So the margins stop 4px short of the text on both
+// sides, and all of it, footer included, stands where it would without this.
+//
+// Beside a label ("Leader", "Kids") stand its words or, where it has none, its
+// direction, and when they are too long for the line they go on beside the
+// label, never under it. In a Kid Moment or a Big Finish that is a grid. In a
+// verse or an opener it is the most room they may take: the line less the
+// label, its 4px margin and the 10px gap. There a motion that finds no room
+// after the words goes to the next line, and a direction keeps to the right
+// edge, as every motion does. Words that break do so near the middle, and none
+// is left alone.
+const SHEET_CSS = `.icon svg{background:${ICON_DISC};border-radius:50%}
+@page{margin-left:calc(.6in - 4px);margin-right:calc(.6in - 4px);@bottom-left{padding-left:4px}@bottom-right{padding-right:4px}}
+body{margin:0 4px}
+.who{min-width:5em}
+.who+.t:empty{display:none}
+.call .ln:has(.who){display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:0}
+.call .ln .m{grid-column:2;margin-left:0}
+.blk .who+.t,.blk .who+.t:empty+.m{max-width:calc(100% - 14px - 5*max(${SMALLEST},.62rem))}
+.who+.t,.who+.t:empty+.m{text-wrap:balance}
 `;
 
 function html(g, icons) {
-  return doc(`${g.title}: words and motions`, pageCss("Kids Songs · The Church Year") + CSS + SHEET_ICON_CSS, sheetBody(g, icons), VARS(colors(g)));
+  return doc(`${g.title}: words and motions`, pageCss("Kids Songs · The Church Year", { foot: footType(SMALLEST) }) + CSS + SHEET_CSS, sheetBody(g, icons), VARS(colors(g)));
 }
 
 // ---- The choir edition: the words a singer needs, large, and nothing else.
@@ -620,6 +648,30 @@ function outlineOf(pdf) {
   }
   return out;
 }
+/**
+ * The tags of a PDF, what a screen reader goes by, in reading order as
+ * [{ tag, page, alt }]: "H1" for a page's title, "Figure" for a picture and so
+ * on; the page it starts on, counted from 1; and a picture's description. []
+ * for a PDF that has none.
+ */
+function tagsOf(pdf) {
+  const { PDFName, PDFDict, PDFArray } = require("pdf-lib");
+  const name = PDFName.of, pages = pdf.getPages().map(p => p.ref), out = [];
+  // Hands back the page a tag is on: the one it names, or the first one named inside it.
+  const walk = ref => {
+    const tag = pdf.context.lookup(ref);
+    if (tag instanceof PDFArray) return tag.asArray().map(walk).find(Boolean);
+    if (!(tag instanceof PDFDict)) return undefined;
+    const kind = tag.lookup(name("S")), entry = { tag: kind ? kind.decodeText() : "", alt: tag.has(name("Alt")) ? tag.lookup(name("Alt")).decodeText() : "" };
+    if (kind) out.push(entry);
+    const inside = walk(tag.get(name("K"))), page = tag.get(name("Pg")) || inside;
+    entry.page = pages.indexOf(page) + 1;
+    return page;
+  };
+  const root = pdf.catalog.lookup(name("StructTreeRoot"));
+  if (root instanceof PDFDict) walk(root.get(name("K")));
+  return out;
+}
 const bookmarks = book => [{ title: "Contents", page: BOOK_FRONT }, ...book.songs.map(s => ({ title: `${s.n}. ${s.title}`, page: s.start }))];
 
 /** Prints the choir book from the choir sheets a build has just fitted. */
@@ -697,7 +749,7 @@ async function build() {
   const browser = await require("playwright").chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const files = [];
   try {
-    // 8.5in less the side margins, at 96px an inch: the width a portrait sheet prints at, so lines break on screen where they will on paper.
+    // 8.5in less the side margins, at 96px an inch: the width a choir sheet prints at, so its lines, which are counted on screen, break there as they will on paper.
     const page = await browser.newPage({ viewport: { width: Math.round((8.5 - 1.2) * 96), height: 1000 }, colorScheme: "light" });
     await page.route(/^https?:/, r => r.abort());
     await page.emulateMedia({ media: "print" });
@@ -709,7 +761,8 @@ async function build() {
       for (const { pages, sizes, fewestWraps } of FIT[s.kind]) {
         for (const size of sizes) {
           await page.evaluate(v => document.documentElement.style.setProperty("--fs", `${v}pt`), size);
-          const bytes = await page.pdf({ printBackground: true, preferCSSPageSize: true });
+          // The leader's sheets are tagged for a screen reader, as the season packs are: the title and each verse and chorus are headings.
+          const bytes = await page.pdf({ printBackground: true, preferCSSPageSize: true, tagged: s.kind === "sheet" });
           const count = (await PDFDocument.load(bytes)).getPageCount();
           if (count > pages) continue;
           const wraps = fewestWraps ? await page.evaluate(wrapped) : 0;
@@ -733,6 +786,6 @@ async function build() {
   }
 }
 
-module.exports = { CSS, CHOIR_CSS, ICON_DISC, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, footType, pageCss, PLANNER_FILE, PLANNER_YEAR, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, addOutline, outlineOf, pageRuns, pageTexts, esc, colors, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles };
+module.exports = { CSS, SHEET_CSS, CHOIR_CSS, SMALLEST, ICON_DISC, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, footType, pageCss, PLANNER_FILE, PLANNER_YEAR, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, addOutline, outlineOf, tagsOf, pageRuns, pageTexts, esc, colors, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles };
 
 if (require.main === module) build().catch(e => { console.error(e); process.exit(1); });

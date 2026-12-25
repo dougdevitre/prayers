@@ -6,7 +6,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
-const { PDFDocument, PDFArray, PDFDict, PDFName } = require("pdf-lib");
+const { PDFDocument, PDFName } = require("pdf-lib");
 const kit = require("../scripts/build-kids-pack.js");
 const { ART } = require("../scripts/kids-pack-art.js");
 const { packLink, build: buildPages } = require("../scripts/build-kids-pages.js");
@@ -72,19 +72,7 @@ const PAGES = ["kids/church-year.html", "kids/for-grown-ups.html"];
 // A pack's PDF as it is in kids/packs, to read back what was printed.
 const printed = p => PDFDocument.load(fs.readFileSync(path.join(kit.DIR, p.file)), { updateMetadata: false });
 // The pictures a PDF has a description of, for a screen reader: [page, description], in reading order.
-const described = pdf => {
-  const name = PDFName.of, pages = pdf.getPages().map(page => page.ref), found = [];
-  const walk = (ref, page) => {
-    const tag = pdf.context.lookup(ref);
-    if (tag instanceof PDFArray) for (const part of tag.asArray()) walk(part, page);
-    if (!(tag instanceof PDFDict)) return;
-    const on = tag.get(name("Pg")) || page;
-    if (tag.lookup(name("S")) === name("Figure")) found.push([pages.indexOf(on) + 1, tag.has(name("Alt")) ? tag.lookup(name("Alt")).decodeText() : ""]);
-    walk(tag.get(name("K")), on);
-  };
-  walk(pdf.catalog.lookup(name("StructTreeRoot")).get(name("K")));
-  return found;
-};
+const described = pdf => sheets.tagsOf(pdf).filter(t => t.tag === "Figure").map(t => [t.page, t.alt]);
 let failed = 0;
 async function test(name, fn) {
   try { await fn(); console.log(`✓ ${name}`); } catch (e) { failed++; console.error(`✗ ${name}\n  ${e.message}`); }
@@ -174,7 +162,22 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       const pdf = await printed(p), pages = sheets.pageRuns(pdf);
       assert.deepStrictEqual(described(pdf), [...p.lessons.map((l, i) => [5 + 3 * i, ART[l.slug].alt]), [3 + 3 * p.lessons.length, roads[p.slug]]], p.file);
       // Letters outlined with CSS are drawn twice, the inside and then the line: a screen reader said “ChristmasChristmas”. The title is the only type of 36 points.
-      p.lessons.forEach((l, i) => assert.strictEqual(pages[4 + 3 * i].filter(r => Math.round(r.size) === 36).map(r => r.text).join(""), titleOf(l.slug), `${p.file}, page ${5 + 3 * i}`));
+      // Nothing but the build and this places it, so a slip could cut it off at the top: its letters stand 729 points up the page.
+      p.lessons.forEach((l, i) => {
+        const title = pages[4 + 3 * i].filter(r => Math.round(r.size) === 36);
+        assert.strictEqual(title.map(r => r.text).join(""), titleOf(l.slug), `${p.file}, page ${5 + 3 * i}`);
+        for (const r of title) assert.ok(Math.abs(r.y - 729) < 0.5, `${p.file}, page ${5 + 3 * i}: the title stands at ${r.y.toFixed(1)}`);
+      });
+    }
+  });
+  await test("a screen reader finds a heading on every page of a printed pack: one first-level heading, or on a coloring page its title, a second-level one", async () => {
+    for (const p of packs) {
+      const tags = sheets.tagsOf(await printed(p)), coloring = p.lessons.map((l, i) => 5 + 3 * i);
+      const headings = Array.from({ length: kit.buildHtml(p).pages }, (_, i) => tags.filter(t => t.page === i + 1 && /^H\d$/.test(t.tag)).map(t => t.tag));
+      headings.forEach((on, i) => {
+        if (coloring.includes(i + 1)) assert.deepStrictEqual(on, ["H2"], `${p.file}, page ${i + 1}`);
+        else assert.ok(on[0] === "H1" && on.lastIndexOf("H1") === 0, `${p.file}, page ${i + 1}: ${on.join(", ") || "no heading"}`);
+      });
     }
   });
   await test("no type in a printed pack is smaller than 8 points, and in a Kid Moment a question too long for the line beside its label goes on under its words, not under the label", async () => {
@@ -185,7 +188,7 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       const small = pages[p.slug].flatMap((runs, i) => runs.filter(r => r.text.trim() && r.size < 7.99).map(r => `page ${i + 1}, ${r.size.toFixed(2)} points: ${r.text}`));
       assert.deepStrictEqual(small, [], p.file);
     }
-    // The two Kid Moments in the packs with a question longer than its line. In a verse or an opener the words may start again under the label, as on the single sheets.
+    // The two Kid Moments in the packs with a question longer than its line. In a verse or an opener of a pack the words may start again under the label; on the single sheets they no longer do.
     for (const [p, page, line, rest] of [[christmas, 19, "What gift would you bring to", "Jesus?"], [lent, 4, "What small thing could you give", "up for Lent?"]]) {
       const [label, start, end] = ["LEADER", line, rest].map(words => pages[p.slug][page - 1].filter(r => r.text.trim() === words).pop());
       assert.ok(label && start && end, `${p.file}, page ${page}: “${line} ${rest}” is not set as it was`);

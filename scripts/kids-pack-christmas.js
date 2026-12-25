@@ -131,7 +131,7 @@ module.exports = {
     {
       slug: "mary-mother-of-god",
       ref: "Luke 2:16–21",
-      tell: "The shepherds hurried to Bethlehem and found Mary and Joseph, and the baby lying in the manger. They passed on the angel’s news about the baby, and everyone who listened was filled with wonder. Mary kept every word like a treasure and thought about it in her heart. The shepherds went back, praising God. On his eighth day, the baby was named Jesus. The angel had told Mary this name before he was born.",
+      tell: "The shepherds hurried to Bethlehem and found Mary and Joseph, and the baby lying in the manger. They shared the angel’s news about the baby, and everyone who listened was filled with wonder. Mary did not want to forget a word of it. She kept it safe in her heart. The shepherds went back, praising God. On his eighth day, the baby was named Jesus. The angel had told Mary this name before he was born.",
       talk: ["What do you think Mary remembered about that night?", "What is one good thing you want to keep in your heart?", "What is one hope you have for the new year?"],
       make: {
         title: "A heart to keep",

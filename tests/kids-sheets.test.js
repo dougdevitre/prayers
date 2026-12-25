@@ -7,6 +7,7 @@ const path = require("path");
 const { PDFDocument, PDFDict, PDFName, decodePDFRawStream } = require("pdf-lib");
 const kit = require("../scripts/build-kids-sheets.js");
 const pack = require("../scripts/build-kids-pack.js");
+const { twice } = require("./repeats.js");
 
 const ROOT = path.join(__dirname, "..");
 const read = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -294,8 +295,6 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
   });
   await test("a song says one thing under its title and another under “Today we learned”, on its web page and on its leader's sheet, and neither says a word, or a few, twice in a row", () => {
     const plain = words => words.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-    const twice = words => (/(?<!\p{L})(\p{L}+(?: \p{L}+)*)\P{L}+\1(?!\p{L})/iu.exec(words) || [""])[0];
-    assert.deepStrictEqual(["about protecting children. Children can always tell", "Courage and generosity to people in need."].map(twice), ["children. Children", ""]);
     const sheets = new Map(of("sheet").map(s => [s.slug, s.html]));
     for (const g of songs) {
       assert.notStrictEqual(plain(g.lesson), plain(g.take), `${g.slug}: ${g.lesson}`);

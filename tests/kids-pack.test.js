@@ -11,6 +11,7 @@ const kit = require("../scripts/build-kids-pack.js");
 const { ART } = require("../scripts/kids-pack-art.js");
 const { packLink, build: buildPages } = require("../scripts/build-kids-pages.js");
 const sheets = require("../scripts/build-kids-sheets.js");
+const { twice, echoes } = require("./repeats.js");
 
 // The packs released so far: the one place these tests say it. The first
 // test's name, the flags it expects and the list of previews all come from
@@ -743,17 +744,20 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       assert.ok(html.includes(`<section class="page " lang="es"`) && html.includes(es.title), p.slug);
     }
   });
-  await test("no list of supplies and no idea for home says a word, or a few, twice in a row, and no idea begins with its label's word in another form", () => {
+  await test("no list of supplies and no idea for home says a word, or a few, twice in a row, and no idea begins with its label's word in another regular form", () => {
     // Punctuation between the two changes nothing: “blue paper, paper”, and “Sing.” before “Sing a carol”. Two things that rightly meet so, such as green paper and paper cups, go in another order.
-    const twice = words => (/(?<!\p{L})(\p{L}+(?: \p{L}+)*)\P{L}+\1(?!\p{L})/iu.exec(words) || [""])[0];
-    assert.deepStrictEqual(["blue paper, paper, tape", "Sing. Sing a carol", "A strip of blue paper, blue paper", "Paper, crayons, glue, yellow paper", "Paper strips, tape"].map(twice),
-      ["paper, paper", "Sing. Sing", "blue paper, blue paper", "", ""]);
-    // “Cantar. Canten un villancico” is one verb twice, in two forms: they share their first four letters.
-    const echo = ([label, words]) => words.toLowerCase().startsWith(label.toLowerCase().replace(/\P{L}/gu, "").slice(0, 4));
-    assert.deepStrictEqual([["Cantar.", "Canten un villancico"], ["Cantar.", "Elijan un villancico"], ["Dar.", "Aparten algo"]].map(echo), [true, false, false]);
+    assert.deepStrictEqual(["blue paper, paper, tape", "Sing. Sing a carol", "A strip of blue paper, blue paper", "protecting children. Children can tell", "tell a safe grown-up. Grown-up friends listen"].map(twice),
+      ["paper, paper", "Sing. Sing", "blue paper, blue paper", "children. Children", "grown-up. Grown-up"]);
+    for (const good of ["Paper, crayons, glue, yellow paper", "Paper strips, tape", "Holy, holy, holy! God is love", "Alleluia, alleluia! Jesus is alive"]) assert.strictEqual(twice(good), "", good);
+    // The second idea of each label is another verb, however like the first it begins.
+    for (const [label, same, other] of [["Cantar.", "Canten un villancico", "Elijan un villancico"], ["Cantar.", "¡Canten juntos!", "Cambien la letra"], ["Acoger.", "Acojan a alguien", "Acompañen a alguien"],
+      ["Rezar.", "Recen juntos", "Reserven un rato"], ["Ayunar.", "Ayunen un día", "Ayuden a alguien"], ["Orar.", "Oren juntos", "Ordenen la mesa"], ["Dar.", "Den algo", "Digan gracias"],
+      ["Give.", "Giving a toy away", "Put aside a toy"], ["Pray.", "Prayers at bedtime", "Practice a prayer"]]) {
+      assert.deepStrictEqual([echoes([label, same]), echoes([label, other])], [true, false], `${label} ${same} / ${other}`);
+    }
     for (const p of packs) {
       for (const l of p.lessons) assert.strictEqual(twice(l.make.need), "", `${p.slug}, ${l.slug}: ${l.make.need}`);
-      for (const t of p.letters) for (const idea of t.list) assert.ok(!twice(idea.join(" ")) && !echo(idea), `${p.slug}, ${t.lang}: ${idea.join(" ")}`);
+      for (const t of p.letters) for (const idea of t.list) assert.ok(!twice(idea.join(" ")) && !echoes(idea), `${p.slug}, ${t.lang}: ${idea.join(" ")}`);
     }
   });
   await test("the Christmas lessons tell the children only what is theirs to hear", () => {

@@ -4,7 +4,7 @@
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
-const { PDFDocument, PDFDict, PDFName } = require("pdf-lib");
+const { PDFDocument, PDFDict, PDFName, decodePDFRawStream } = require("pdf-lib");
 const kit = require("../scripts/build-kids-sheets.js");
 const pack = require("../scripts/build-kids-pack.js");
 
@@ -229,24 +229,22 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     // A season pack nests the shared CSS under its own page and gives the song sheets it prints the same disc there.
     for (const p of pack.packs) assert.ok(pack.buildHtml(p).html.includes(`.sheet .icon svg{background:${kit.ICON_DISC};border-radius:50%}`), `${p.file}: its song sheets have no disc`);
   });
-  // The leader's sheets as printed, to read back what is on them.
-  const printed = new Map();
-  for (const s of of("sheet")) printed.set(s, await PDFDocument.load(fs.readFileSync(path.join(kit.DIR, s.file)), { updateMetadata: false }));
-  // The pieces of text on a sheet, in the order they were drawn: a label, a row of words, a motion.
-  const pieces = s => kit.pageRuns(printed.get(s)).flat().filter(r => r.text.trim());
-  await test("nothing on a leader's sheet is printed smaller than 8 points: not a label, and not the footer", () => {
-    for (const s of printed.keys()) {
-      const on = pieces(s);
+  // A leader's sheet as printed, and the pieces of text on it in the order they were drawn: a label, a row of words, a motion.
+  const printed = s => PDFDocument.load(fs.readFileSync(path.join(kit.DIR, s.file)), { updateMetadata: false });
+  const pieces = async s => kit.pageRuns(await printed(s)).flat().filter(r => r.text.trim());
+  await test("nothing on a leader's sheet is printed smaller than 8 points: not a label, and not the footer", async () => {
+    for (const s of of("sheet")) {
+      const on = await pieces(s);
       for (const words of ["TODAY WE LEARNED", "Page"]) assert.ok(on.some(r => r.text.trim() === words), `${s.file}: “${words}” is not on it as it was`);
       // 8 points comes out of Chromium as 7.995.
       assert.deepStrictEqual(on.filter(r => r.size < 7.99).map(r => `${r.size.toFixed(2)} points: ${r.text}`), [], s.file);
     }
   });
-  await test("on a leader's sheet the words stand beside their label (“Leader”, “Kids”), and a direction where there are no words; too long for that line, they go on beside the label and not under it: every such line of every song", () => {
+  await test("on a leader's sheet the words stand beside their label (“Leader”, “Kids”), and a direction where there are no words; too long for that line, they go on beside the label, never under it and never one word alone: every such line of every song", async () => {
     const joined = rows => esc(rows.map(r => r.text).join("")).replace(/\s+/g, "");
     let lines = 0, long = 0;
-    for (const s of printed.keys()) {
-      const on = pieces(s);
+    for (const s of of("sheet")) {
+      const on = await pieces(s);
       for (const [, who, words, direction] of s.html.matchAll(/<span class="who">([^<]+)<\/span><span class="t">([^<]*)<\/span>(?:<span class="m">([^<]+)<\/span>)?/g)) {
         const at = `${s.file}, ${who}: ${words || direction}`, all = (words || direction).replace(/\s+/g, ""), rows = [];
         while (on.length && on[0].text !== who.toUpperCase()) on.shift();
@@ -261,13 +259,27 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
         // Words start at one left edge. A direction in an opener keeps to the right edge, as every motion there.
         if (words) for (const r of rows) assert.ok(r.x === rows[0].x, `${at}: “${r.text}” starts at ${r.x.toFixed(1)}, the words at ${rows[0].x.toFixed(1)}`);
         lines++;
-        if (rows.length > 1) long++;
+        if (rows.length === 1) continue;
+        long++;
+        for (const r of rows) assert.ok(/\S\s+\S/.test(r.text), `${at}: “${r.text}” is alone on its row`);
       }
     }
     assert.ok(lines > 150 && long > 15, `${lines} lines with a label, ${long} of them longer than a row`);
   });
-  await test("a leader's sheet is tagged for a screen reader: the song's name is its heading, and each verse, chorus and moment has one under it", () => {
-    for (const [s, pdf] of printed) assert.deepStrictEqual(kit.tagsOf(pdf).map(t => t.tag).filter(t => /^H\d$/.test(t)), ["H1", ...s.html.match(/<h2>/g).map(() => "H2")], s.file);
+  await test("no letter of a leader's sheet is cut off at the side: the area Chromium prints reaches 3 points past the text, and the hook of a last f or the tail of a first j less than 2", async () => {
+    for (const s of of("sheet")) {
+      const drawn = Buffer.from(decodePDFRawStream((await printed(s)).getPage(0).node.Contents()).decode()).toString("latin1");
+      const scale = Number(drawn.match(/^([\d.]+) 0 0 -[\d.]+ 0 792 cm/)[1]), areas = [...drawn.matchAll(/([\d.]+) [\d.]+ ([\d.]+) [\d.]+ re\s+W n/g)].map(m => [m[1] * scale, (Number(m[1]) + Number(m[2])) * scale]);
+      // The text stands 43.2 points (.6in) in from both sides of a page 612 points wide.
+      const left = Math.min(...areas.map(a => a[0])), right = Math.max(...areas.map(a => a[1]));
+      assert.ok(left <= 43.2 - 2.5 && right >= 612 - 43.2 + 2.5, `${s.file}: printed from ${left.toFixed(1)} to ${right.toFixed(1)}`);
+    }
+  });
+  await test("a leader's sheet is tagged for a screen reader: the song's name is its heading, and each verse, chorus and moment has one under it", async () => {
+    for (const s of of("sheet")) {
+      assert.ok(s.html.includes(`<h1>${esc(songs.find(g => g.slug === s.slug).title)}</h1>`), `${s.file}: its heading is not the song's name`);
+      assert.deepStrictEqual(kit.tagsOf(await printed(s)).map(t => t.tag).filter(t => /^H\d$/.test(t)), ["H1", ...s.html.match(/<h2>/g).map(() => "H2")], s.file);
+    }
   });
   await test("the planner lists all 33 songs in church-year order, with what the data holds and no more", () => {
     const html = of("planner")[0].html;

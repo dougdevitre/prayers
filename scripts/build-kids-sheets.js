@@ -62,8 +62,8 @@ const FONTS = `
 // The leader's sheet. The season pack nests these rules under its own page
 // (scripts/build-kids-pack.js), so the fonts and the page box are kept apart.
 // Everything is sized in rem, which is the song's type size, and that steps
-// down to fit the page. The small labels ("Leader", "Today we learned") step
-// down with it and stop at SMALLEST, and the footer is printed at that size.
+// down to fit the page. Nothing goes under SMALLEST: "Leader" and "Kids" are
+// printed at it on every sheet, and so is the footer.
 const SMALLEST = "8pt";
 const CSS = `
 *{box-sizing:border-box;margin:0;padding:0}
@@ -186,14 +186,22 @@ const ICON_DISC = "#132a3a";
 //
 // The disc: the icon's box keeps its size, so nothing else moves.
 //
+// Chromium cuts off what reaches past the page's margins: at the right edge
+// the hook of a last italic f ("hug yourself"), at the left the tail of a
+// first j ("just like him"). So the margins stop 4px short of the text on both
+// sides, and all of it, footer included, stands where it would without this.
+//
 // Beside a label ("Leader", "Kids") stand its words or, where it has none, its
-// direction, and when they are too long for the line they go on under their
-// own start, never under the label. In a Kid Moment or a Big Finish that is a
-// grid. In a verse or an opener it is the most room they may take: the line
-// less the label, its 4px margin and the 10px gap, so a motion that finds no
-// room after the words still goes to the next line. Words that break do so
-// near the middle, and none is left alone.
+// direction, and when they are too long for the line they go on beside the
+// label, never under it. In a Kid Moment or a Big Finish that is a grid. In a
+// verse or an opener it is the most room they may take: the line less the
+// label, its 4px margin and the 10px gap. There a motion that finds no room
+// after the words goes to the next line, and a direction keeps to the right
+// edge, as every motion does. Words that break do so near the middle, and none
+// is left alone.
 const SHEET_CSS = `.icon svg{background:${ICON_DISC};border-radius:50%}
+@page{margin-left:calc(.6in - 4px);margin-right:calc(.6in - 4px);@bottom-left{padding-left:4px}@bottom-right{padding-right:4px}}
+body{margin:0 4px}
 .who{min-width:5em}
 .who+.t:empty{display:none}
 .call .ln:has(.who){display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:0}

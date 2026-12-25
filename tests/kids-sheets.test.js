@@ -292,6 +292,20 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     for (const [season, list] of lists) assert.strictEqual(list, songs.filter(g => g.season === season)
       .map(g => `<li><a href="/kids/songs/${g.slug}">${esc(g.title)}</a>${day(g) && ` <span>${esc(day(g))}</span>`}</li>`).join(""), `/kids/church-year, ${season} (run npm run build:seo)`);
   });
+  await test("a song says one thing under its title and another under “Today we learned”, on its web page and on its leader's sheet, and neither says a word, or a few, twice in a row", () => {
+    const plain = words => words.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const twice = words => (/(?<!\p{L})(\p{L}+(?: \p{L}+)*)\P{L}+\1(?!\p{L})/iu.exec(words) || [""])[0];
+    assert.deepStrictEqual(["about protecting children. Children can always tell", "Courage and generosity to people in need."].map(twice), ["children. Children", ""]);
+    const sheets = new Map(of("sheet").map(s => [s.slug, s.html]));
+    for (const g of songs) {
+      assert.notStrictEqual(plain(g.lesson), plain(g.take), `${g.slug}: ${g.lesson}`);
+      for (const words of [g.lesson, g.take]) assert.strictEqual(twice(words), "", `${g.slug}: ${words}`);
+      for (const [at, html, shown] of [
+        [`/kids/songs/${g.slug} (run npm run build:seo)`, read(`kids/songs/${g.slug}.html`), /<p class="song-lesson">(.*?)<\/p>.*<p class="section-kicker">Today we learned<\/p><p class="take-line">(.*?)<\/p>/s],
+        [`the leader's sheet of ${g.slug}`, sheets.get(g.slug), /<p class="lesson">(.*?)<\/p>.*<b>Today we learned<\/b><p>(.*?)<\/p>/s]
+      ]) assert.deepStrictEqual((shown.exec(html) || []).slice(1), [esc(g.lesson), esc(g.take)], at);
+    }
+  });
   await test("nothing on a leader's sheet is printed smaller than 8 points: not a label, and not the footer", async () => {
     for (const s of of("sheet")) {
       const on = await pieces(s);

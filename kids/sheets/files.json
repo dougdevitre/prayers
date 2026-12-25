@@ -186,8 +186,8 @@
       "slug": "easter-sunday",
       "pages": 1,
       "type": 12.5,
-      "bytes": 63036,
-      "source": "795a34074dc7212bc16f8f9f48cfb060a40d56a476381a4c3cdc2e191e6c4966"
+      "bytes": 62230,
+      "source": "2fb23cc6ed919eefbfc97fbfc1c2d266be86fa812d8935ca7f210e44b80924b4"
     },
     {
       "file": "divine-mercy-sunday.pdf",
@@ -483,8 +483,8 @@
       "slug": "easter-sunday",
       "pages": 1,
       "type": 15,
-      "bytes": 35556,
-      "source": "d8c0c431fdb3a61e4582ad4f9674c70e90116ea80ceb15189c7cf6ea1ff7d6aa"
+      "bytes": 35117,
+      "source": "223d1e57f73fa61c46487342091db56e5b77586b97b0d1265564120cb85704e9"
     },
     {
       "file": "choir/divine-mercy-sunday.pdf",
@@ -609,8 +609,8 @@
       "slug": "choir-book",
       "pages": 39,
       "type": 10.25,
-      "bytes": 1235807,
-      "source": "943d828973885dacf034affe35a80df3c3413b5ac13e630c68185cf45b335380"
+      "bytes": 1235364,
+      "source": "c22ee1e896304b559e58a1fc0c4fca5aef8bed2199bdba68d3d4d3c94afbff54"
     }
   ]
 }

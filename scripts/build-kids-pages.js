@@ -29,7 +29,7 @@ const { prayerBook } = require("../prayerbook.js");
 const { audioManifest } = require("../audio-manifest.js");
 const PACKS = require("./kids-packs.js");
 const { readFiles, fingerprint } = require("./build-kids-pack.js");
-const { PLANNER_FILE, BOOK_FILE } = require("./build-kids-sheets.js");
+const { PLANNER_FILE, BOOK_FILE, seasonAndDay } = require("./build-kids-sheets.js");
 const { shareLinks, shareIcons: ICON } = require("../share.js");
 
 const KIDS_MEDIA = "https://prayers-kids-media.vercel.app";
@@ -325,7 +325,7 @@ ${r.songs.map(songCard).join("\n")}
       description: clip(`A sing-along song for children for ${g.title} (${g.date}): ${g.lesson} With captions, lyrics and hand motions.`, 160),
       main: `      <article class="devotional song-page">
         <p class="eyebrow"><a href="/kids/songs">Songs</a></p>
-        <div class="title-row"><div><p class="day-number">Song ${g.n} · ${seasonPill(g.season)} · ${esc(g.date)}</p><h1>${esc(g.title)}</h1></div></div>
+        <div class="title-row"><div><p class="day-number">Song ${g.n} · ${seasonAndDay(g).map((words, i) => i ? esc(words) : seasonPill(words)).join(" · ")}</p><h1>${esc(g.title)}</h1></div></div>
         <p class="song-lesson">${esc(g.lesson)}</p>
         <figure class="song-video">
           <video controls preload="none" playsinline width="1280" height="720" poster="/kids/posters/${g.slug}.jpg">

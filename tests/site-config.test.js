@@ -74,7 +74,7 @@ const siteHeaders = Object.fromEntries(vercel.headers.find(h => h.source === "/(
     // Every PDF the kids' area publishes gets exactly one download rule, the nested ones too.
     const dir = path.join(ROOT, "kids", "sheets");
     const pdfs = [...fs.readdirSync(dir).map(f => `/kids/sheets/${f}`), ...fs.readdirSync(path.join(dir, "choir")).map(f => `/kids/sheets/choir/${f}`)].filter(f => f.endsWith(".pdf"));
-    assert.strictEqual(pdfs.length, 69);
+    assert.strictEqual(pdfs.length, 70);
     // The season packs too, the previews among them: a pack that no page links yet is still not for search engines.
     const packs = fs.readdirSync(path.join(ROOT, "kids", "packs")).filter(f => f.endsWith(".pdf")).map(f => `/kids/packs/${f}`).sort();
     assert.deepStrictEqual(packs, ["/kids/packs/Christmas-Season-Pack.pdf", "/kids/packs/Easter-Season-Pack.pdf", "/kids/packs/Lent-and-Holy-Week-Pack.pdf"]);
@@ -84,7 +84,7 @@ const siteHeaders = Object.fromEntries(vercel.headers.find(h => h.source === "/(
       assert.ok(rules[0].headers.some(h => h.key === "Content-Disposition" && h.value === "attachment"), p);
       assert.ok(rules[0].headers.some(h => h.key === "X-Robots-Tag" && h.value === "noindex"), p);
     }
-    assert.ok(pdfs.includes("/kids/sheets/Choir-Book.pdf") && pdfs.includes("/kids/sheets/Song-Planner.pdf") && pdfs.includes("/kids/sheets/Kids-Songs-Flyer.pdf") && pdfs.includes("/kids/sheets/choir/christmas.pdf"));
+    assert.ok(pdfs.includes("/kids/sheets/Choir-Book.pdf") && pdfs.includes("/kids/sheets/Song-Planner.pdf") && pdfs.includes("/kids/sheets/Kids-Songs-Flyer.pdf") && pdfs.includes("/kids/sheets/Kids-Songs-Bulletin-Insert.pdf") && pdfs.includes("/kids/sheets/choir/christmas.pdf"));
     // Pages and the build's record are not downloads.
     for (const p of ["/kids/sheets/files.json", "/kids/songs/christmas", "/kids/for-grown-ups", "/kids/sheets/choir"]) assert.deepStrictEqual(rulesFor(p), [], p);
   });

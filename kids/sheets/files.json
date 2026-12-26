@@ -681,6 +681,16 @@
       "source": "656b4ae53b714a3e7da8b3857ff558333f89ebd174e14e6392f2b19a296f0336"
     },
     {
+      "file": "Kids-Songs-Bulletin-Insert.pdf",
+      "kind": "insert",
+      "slug": "kids-songs-bulletin-insert",
+      "pages": 1,
+      "type": 11,
+      "bytes": 72533,
+      "sha256": "2c48b9d7a967d282c61bd8d45294735816162c058365fb92bd24278737169ed7",
+      "source": "e9841c35f245117b02be34ccff3ebfc59fd3f78b3910a8905bfdd860239b2b5b"
+    },
+    {
       "file": "Choir-Book.pdf",
       "kind": "book",
       "slug": "choir-book",

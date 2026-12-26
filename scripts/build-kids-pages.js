@@ -29,7 +29,7 @@ const { prayerBook } = require("../prayerbook.js");
 const { audioManifest } = require("../audio-manifest.js");
 const PACKS = require("./kids-packs.js");
 const { readFiles, fingerprint } = require("./build-kids-pack.js");
-const { PLANNER_FILE, FLYER_FILE, BOOK_FILE, seasonAndDay } = require("./build-kids-sheets.js");
+const { PLANNER_FILE, FLYER_FILE, INSERT_FILE, BOOK_FILE, seasonAndDay } = require("./build-kids-sheets.js");
 const { shareLinks, shareIcons: ICON } = require("../share.js");
 
 const KIDS_MEDIA = "https://prayers-kids-media.vercel.app";
@@ -428,8 +428,11 @@ ${packs.some(p => p.reviewed) ? `      <section class="landing-section">
         ${packLink(p)}`).join("\n        ")}
       </section>\n` : ""}      <section class="landing-section">
         <h2 class="section-kicker">Share the songs with families</h2>
-        <p>A flyer to hand out or pin up, on one page: a code that opens the songs, all 33 with their days, and a line for the name of your church or school. Type the name in before printing, or write it by hand. You are welcome to print as many as you need.</p>
+        <p>Two things to print, each with a code that opens the songs and a line for the name of your church or school. Type the name in before printing, or write it by hand. You are welcome to print as many as you need.</p>
+        <p>The flyer is one page to hand out or pin up. It lists all 33 songs with their days.</p>
         <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${FLYER_FILE}" download><span aria-hidden="true">⤓</span> Download the flyer (PDF)</a></p>
+        <p>The bulletin insert is a half sheet with a wheel of the church year for children to color. It comes two to a page, with a line to cut along, and has no dates on it, so it fits any Sunday.</p>
+        <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${INSERT_FILE}" download><span aria-hidden="true">⤓</span> Download the bulletin insert (PDF)</a></p>
       </section>
       <section class="landing-section">
         <h2 class="section-kicker">Prayer for you, too</h2>

@@ -178,20 +178,29 @@ function faultsOnPage() {
   return out;
 }
 
-/** Prints the flyer in `page`, a Playwright page, with its form field, typed in black like the words beside it. Throws, saying what, if the page does not hold it all. */
-async function print(page, html) {
+/**
+ * Prints a page that has form fields, its `html` set in `page`, a Playwright
+ * page: this flyer's, and the bulletin insert's (scripts/build-kids-insert.js).
+ * What is typed into a field prints in black, like the words beside it. Throws,
+ * naming `file` and what `faults` found in the browser, if the page does not
+ * hold it all.
+ */
+async function printForm(page, html, file, faults) {
   await page.setContent(html, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
-  const faults = await page.evaluate(faultsOnPage);
-  if (faults.length) throw new Error(`${FLYER_FILE}: ${faults.join("; ")}`);
+  const found = await page.evaluate(faults);
+  if (found.length) throw new Error(`${file}: ${found.join("; ")}`);
   const fields = await page.evaluate(() => [...document.querySelectorAll("[data-field]")].map(el => {
     const r = el.getBoundingClientRect(), d = el.dataset;
     return { page: 0, name: d.field, kind: d.kind, tip: d.tip, size: Number(d.size), hit: { x: r.left, y: r.top, w: r.width, h: r.height } };
   }));
   const bytes = await page.pdf({ printBackground: true, preferCSSPageSize: true, tagged: true });
   const pdf = await PDFDocument.load(await addFields(bytes, fields), { updateMetadata: false });
-  for (const [i, field] of pdf.getForm().getFields().entries()) field.acroField.setDefaultAppearance(`0 g /Helvetica ${fields[i].size} Tf`);
+  for (const field of pdf.getForm().getFields()) field.acroField.setDefaultAppearance(`0 g /Helvetica ${fields.find(f => f.name === field.getName()).size} Tf`);
   return Buffer.from(await pdf.save({ useObjectStreams: false, updateFieldAppearances: false }));
 }
 
-module.exports = { TYPE, TITLE, ADDRESS, SHARED, SUNDAY, dayOf, buildHtml, print };
+/** Prints the flyer in `page`. */
+const print = (page, html) => printForm(page, html, FLYER_FILE, faultsOnPage);
+
+module.exports = { TYPE, TITLE, ADDRESS, SHARED, SUNDAY, dayOf, codeSvg, buildHtml, printForm, print };

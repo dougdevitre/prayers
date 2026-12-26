@@ -1,4 +1,4 @@
-// Printed song sheets for the kids' area, five kinds, all under kids/sheets/:
+// Printed song sheets for the kids' area, six kinds, all under kids/sheets/:
 //
 //   <slug>.pdf          the leader's sheet: words with each motion beside its
 //                       line, the lesson and "try this". One Letter page where
@@ -15,6 +15,9 @@
 //                       the music: number, title, day, tune, length, lesson.
 //   Kids-Songs-Flyer.pdf  one page to hand to families: a scan code, and all
 //                       33 songs with their days (scripts/build-kids-flyer.js).
+//   Kids-Songs-Bulletin-Insert.pdf  a half sheet for the Sunday bulletin, two
+//                       to a page: a wheel of the church year to color and the
+//                       same scan code (scripts/build-kids-insert.js).
 //   Choir-Book.pdf      every choir sheet in one file, in church-year order: a
 //                       cover, a contents page, then each song on a new page
 //                       at the type size of its own sheet, with one run of
@@ -34,8 +37,8 @@
 // printed from, so tests/kids-sheets.test.js can tell when one is out of date.
 // The fingerprint is of the HTML and of nothing else. A new Chromium, or a
 // change to how a PDF is printed (FIT, printSheet(), buildBook() and
-// addOutline() below, print() in scripts/build-kids-flyer.js, addFields() in
-// scripts/workbook-form.js), leaves it as it is, so a plain build prints
+// addOutline() below, printForm() in scripts/build-kids-flyer.js, addFields()
+// in scripts/workbook-form.js), leaves it as it is, so a plain build prints
 // nothing: build with --force after either.
 
 const crypto = require("crypto");
@@ -433,6 +436,10 @@ ${r.songs.map(row).join("\n")}</tbody>`).join("\n")}</table>
 
 // ---- The flyer: one page to hand to families (scripts/build-kids-flyer.js).
 const FLYER_FILE = "Kids-Songs-Flyer.pdf";
+// ---- The bulletin insert: a half sheet, two to a page (scripts/build-kids-insert.js).
+const INSERT_FILE = "Kids-Songs-Bulletin-Insert.pdf";
+// Both are laid out and printed by scripts of their own, each on one page.
+const OWN = { flyer: "./build-kids-flyer.js", insert: "./build-kids-insert.js" };
 
 // ---- Shared by everything below.
 const DIR = path.join(ROOT, "kids", "sheets");
@@ -754,7 +761,8 @@ function sources() {
     ...songs.map(g => ({ kind: "sheet", slug: g.slug, file: `${g.slug}.pdf`, html: html(g, icons) })),
     ...songs.map(g => ({ kind: "choir", slug: g.slug, file: `choir/${g.slug}.pdf`, html: choirHtml(g, icons) })),
     { kind: "planner", slug: "song-planner", file: PLANNER_FILE, html: plannerHtml(songs) },
-    { kind: "flyer", slug: "kids-songs-flyer", file: FLYER_FILE, html: require("./build-kids-flyer.js").buildHtml(songs, icons) }
+    { kind: "flyer", slug: "kids-songs-flyer", file: FLYER_FILE, html: require(OWN.flyer).buildHtml(songs, icons) },
+    { kind: "insert", slug: "kids-songs-bulletin-insert", file: INSERT_FILE, html: require(OWN.insert).buildHtml(songs) }
   ];
 }
 /** files.json's list ([] before the first build). One left with a merge's conflict markers, say, stops whoever reads it, by name and with the way out. */
@@ -809,7 +817,7 @@ async function printSheet(page, s) {
 const startChromium = () => require("playwright").chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 
 /** Prints one source, whatever its kind: { bytes, pages, type }. */
-const printOne = async (page, s) => s.kind === "flyer" ? { bytes: await require("./build-kids-flyer.js").print(page, s.html), pages: 1, type: require("./build-kids-flyer.js").TYPE } : printSheet(page, s);
+const printOne = async (page, s) => OWN[s.kind] ? { bytes: await require(OWN[s.kind]).print(page, s.html), pages: 1, type: require(OWN[s.kind]).TYPE } : printSheet(page, s);
 
 /**
  * Prints every PDF that is not what files.json records (every PDF, with
@@ -854,7 +862,7 @@ async function build({ force = false, dir = DIR, launch = startChromium, print =
   }
   const text = JSON.stringify({ files }, null, 2) + "\n";
   if (!fs.existsSync(json) || fs.readFileSync(json, "utf8") !== text) fs.writeFileSync(json, text);
-  for (const kind of ["sheet", "choir", "planner", "flyer", "book"]) {
+  for (const kind of ["sheet", "choir", "planner", "flyer", "insert", "book"]) {
     const list = files.filter(f => f.kind === kind), now = list.filter(f => printed.has(f.file));
     log(`${kind}: ${list.length} PDF${list.length === 1 ? "" : "s"}, ${now.length || "none"} printed${now.length ? ` (${now.map(f => `${f.slug}:${f.type}pt${f.pages > 1 ? `/${f.pages}pp` : ""}`).join(" ")})` : ""}`);
   }
@@ -867,6 +875,6 @@ async function main(argv = process.argv.slice(2), env = process.env, run = build
   return run({ force: argv.includes("--force") || env.npm_config_force === "true" });
 }
 
-module.exports = { CSS, LABEL_CSS, ROOM, ROOM_CSS, SHEET_CSS, CHOIR_CSS, SMALLEST, ICON_DISC, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, footType, pageCss, PLANNER_FILE, PLANNER_YEAR, FLYER_FILE, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, addOutline, outlineOf, tagsOf, pageRuns, pageTexts, esc, colors, seasonAndDay, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, monthDay, sources, fingerprint, readFiles, build, main };
+module.exports = { CSS, LABEL_CSS, ROOM, ROOM_CSS, SHEET_CSS, CHOIR_CSS, SMALLEST, ICON_DISC, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, footType, pageCss, PLANNER_FILE, PLANNER_YEAR, FLYER_FILE, INSERT_FILE, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, addOutline, outlineOf, tagsOf, pageRuns, pageTexts, esc, colors, seasonAndDay, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, monthDay, sources, fingerprint, readFiles, build, main };
 
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

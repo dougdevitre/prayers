@@ -1,6 +1,7 @@
-// "Coming up" on /kids: picks the song for the next feast (or today's) from
-// the calendar the page carries as JSON, and the season we are in, using the
-// visitor's own date. The page works without it: the section stays hidden.
+// The season we are in, under the title of /kids, and "Coming up": the songs
+// for the next feasts (or today's), from the calendar the page carries as JSON,
+// using the visitor's own date. The page works without it: the line stays empty
+// and the section hidden.
 (function () {
   "use strict";
   var data = document.getElementById("kids-calendar");
@@ -51,17 +52,22 @@
     }
     return null;
   }
+  // The bulletin insert asks which season it is, so this answers with the names on its wheel (PARTS in scripts/build-kids-insert.js). Two parts of the wheel are Ordinary Time: the name says which, by the part before it.
   function season() {
-    var y = today.getFullYear(), xmas = new Date(y, 11, 25);
-    if (today >= advent1(y) && today < xmas) return "Advent";
-    if (today >= xmas) return "Christmas";
+    // A Sunday, and Christmas, begin the evening before: here at three, when families come for the first Mass. Not Easter: Holy Saturday stays in Holy Week.
+    var tomorrow = add(today, 1), christmasEve = tomorrow.getMonth() === 11 && tomorrow.getDate() === 25;
+    var saturday = tomorrow.getDay() === 0 && +tomorrow !== +easter(tomorrow.getFullYear());
+    var day = new Date().getHours() >= 15 && (saturday || christmasEve) ? tomorrow : today, y = day.getFullYear(), xmas = new Date(y, 11, 25);
+    if (day >= advent1(y) && day < xmas) return "Advent";
+    if (day >= xmas) return "Christmas";
     var ep = new Date(y, 0, 6), bap = add(ep, 7 - ep.getDay());
-    if (today <= bap) return "Christmas";
+    if (day <= bap) return "Christmas";
     var E = easter(y);
-    if (today >= add(E, -46) && today < add(E, -7)) return "Lent";
-    if (today >= add(E, -7) && today < E) return "Holy Week";
-    if (today >= E && today <= add(E, 49)) return "Easter";
-    return "Ordinary Time";
+    if (day >= add(E, -46) && day < add(E, -7)) return "Lent";
+    if (day >= add(E, -7) && day < E) return "Holy Week";
+    if (day >= E && day < add(E, 49)) return "Easter";
+    if (+day === +add(E, 49)) return "Pentecost";
+    return "Ordinary Time, after " + (day < E ? "Christmas" : "Pentecost");
   }
   function when(d) {
     var n = Math.round((d - today) / DAY);
@@ -78,7 +84,7 @@
   var first = upcoming[0], now = season();
 
   var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-  box.querySelector(".this-week-season").textContent = "Now in the church year: " + now;
+  document.getElementById("season-now").textContent = "Now in the church year:\n" + now;
   var grid = box.querySelector(".kid-grid");
   upcoming.slice(0, 3).forEach(function (x, i) {
     var a = el("a", "kid-card" + (i === 0 ? " kid-card-next" : ""));

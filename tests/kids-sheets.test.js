@@ -537,12 +537,12 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
   });
 
   // kids/now.js as /kids runs it, on a day of the year: the season it names, and the cards under “Coming up”, as [slug, when].
-  const nowCode = read("kids/now.js"), calendar = /<script type="application\/json" id="kids-calendar">(.*?)<\/script>/s.exec(read("kids/index.html"))[1];
-  const now = day => {
+  const nowCode = read("kids/now.js"), hub = read("kids/index.html"), calendar = /<script type="application\/json" id="kids-calendar">(.*?)<\/script>/s.exec(hub)[1];
+  const now = (day, hour = 9) => {
     const el = () => ({ kids: [], appendChild(c) { this.kids.push(c); } }), grid = el(), season = el();
-    const box = { hidden: true, querySelector: s => s === ".kid-grid" ? grid : season };
-    const Day = class extends Date { constructor(...a) { super(...(a.length ? a : [day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 9])); } };
-    vm.runInNewContext(nowCode, { Date: Day, document: { getElementById: id => id === "kids-calendar" ? { textContent: calendar } : box, createElement: el } });
+    const box = { hidden: true, querySelector: s => s === ".kid-grid" && hub.includes('class="kid-grid"') ? grid : null }, ids = { "kids-calendar": { textContent: calendar }, "season-now": season, "this-week": box };
+    const Day = class extends Date { constructor(...a) { super(...(a.length ? a : [day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), hour])); } };
+    vm.runInNewContext(nowCode, { Date: Day, document: { getElementById: id => hub.includes(` id="${id}"`) && ids[id] || null, createElement: el } });
     return box.hidden ? { cards: [] } : { season: season.textContent, cards: grid.kids.map(a => [a.href.replace("/kids/songs/", ""), a.kids[1].kids[0].textContent]) };
   };
   // Where a printed page's links go, and anything in the file that would run or fetch by itself.
@@ -661,31 +661,41 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     for (const p of PARTS) {
       const said = SEASONS[p.name === "Pentecost" ? "Easter" : p.name].color.toLowerCase().replace("violet", "purple"), [season, day] = said.split(", red at pentecost");
       assert.strictEqual(list(colors(p)), p.name === "Pentecost" && day !== undefined ? "red" : season, p.name);
+      // Each word stands in its own part: Easter has the first two thirds of its place, Pentecost the last.
+      const [middle, half] = p.name === "Easter" ? [232.5, 30] : p.name === "Pentecost" ? [277.5, 15] : [p.at, 22.5];
+      for (const [color, x, y] of p.colors) assert.ok(Math.abs((Math.atan2(x, -y) * 180 / Math.PI - middle + 900) % 360 - 180) < half && Math.hypot(x, y) > 39 && Math.hypot(x, y) < 135, `${p.name}: “${color}” stands in another part`);
     }
+    // Holy Week's colors in the order of its days, from the middle out, each in its own band.
+    const edges = [39, ...[...html.matchAll(/A(78|110) \1 0 0 0/g)].map(m => +m[1]), 135], holy = PARTS[names.indexOf("Holy Week")].colors;
+    assert.strictEqual(edges.length, 4);
+    holy.forEach(([color, , y], i) => assert.ok(y - 9 > edges[i] && y < edges[i + 1], `Holy Week: “${color}” is not in band ${i + 1}`));
     // The wheel in words, for whoever cannot see it: the same parts in the same order, and no color out of place.
     const alt = [...html.matchAll(/ role="img" aria-label="([^"]*)"/g)].map(m => m[1]), all = ["purple", "white", "gold", "green", "red"];
     assert.ok(alt.length === 2 && alt[0] === alt[1]);
     const told = alt[0].split(new RegExp(`(${[...new Set(names)].join("|")}): `)).slice(1);
     assert.deepStrictEqual(told.filter((_, i) => i % 2 === 0), names);
     PARTS.forEach((p, i) => assert.deepStrictEqual(all.filter(c => new RegExp(`\\b${c}\\b`).test(told[2 * i + 1])).sort(), [...new Set(colors(p))].sort(), p.name));
-    // “The first one teaches these colors to the tune of …”
+    // “Learn these colors in “The Church Year Song,” to the tune of …”
     const sung = songs[0].sheet.flatMap(b => b.rows.map(r => r.t)).join(" ").toLowerCase();
     assert.deepStrictEqual([...new Set(PARTS.flatMap(colors))].filter(c => !sung.includes(c)), []);
-    assert.ok(songs[0].tune === "Twinkle, Twinkle, Little Star" && html.includes(`to the tune of <i>${songs[0].tune}</i>`));
+    assert.ok(songs[0].tune === "Twinkle, Twinkle, Little Star" && html.includes(`Learn these colors in “${songs[0].title},” to the tune of <i>${songs[0].tune}</i>`));
     // Nothing on it goes out of date.
     const words = html.slice(html.indexOf("<main>")).replace(/<svg class="drawing".*?<\/svg>|<[^>]*>/gs, " ");
     assert.ok(!/\b(19|20)\d\d\b|\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/.test(words), "a date");
   });
-  await test("“Which season is it? Scan to see.”: on every Sunday of the fourteen years from 2027, and every day of the first, /kids names a season by its name on the wheel", () => {
-    const names = insert.PARTS.map(p => `Now in the church year: ${p.name}`), seen = new Set();
+  await test("“Which season is it? Scan to see.”: on every Sunday of the fourteen years from 2027, and every day of the first, /kids names the part of the wheel we are in, a Sunday's from the evening before", () => {
+    assert.ok(hub.includes('<script src="/kids/now.js" defer></script>'), "/kids does not run now.js");
+    // Two parts share a name: the page says which, by the part before it.
+    const names = insert.PARTS.map((p, i, all) => `Now in the church year:\n${p.name}${p.name === "Ordinary Time" ? `, after ${all[i - 1].name}` : ""}`), seen = new Set();
     for (let day = new Date(Date.UTC(2027, 0, 1)); day.getUTCFullYear() < 2041; day = new Date(day.getTime() + 864e5)) {
       if (day.getUTCFullYear() > 2027 && day.getUTCDay()) continue;
       const { season } = now(day);
       assert.ok(names.includes(season), `${day.toISOString().slice(0, 10)}: ${season}`);
       seen.add(season);
     }
-    // Pentecost is one day, the last of Easter.
-    assert.deepStrictEqual([...seen].sort(), [...new Set(names)].filter(n => !n.endsWith("Pentecost")).sort());
+    assert.deepStrictEqual([...seen].sort(), [...names].sort());
+    for (const [day, hour, name] of [["2026-12-24", 14, "Advent"], ["2026-12-24", 15, "Christmas"], ["2027-03-20", 17, "Holy Week"], ["2027-03-27", 21, "Holy Week"], ["2027-05-15", 17, "Pentecost"], ["2027-11-27", 17, "Advent"], ["2027-11-27", 9, "Ordinary Time, after Pentecost"]])
+      assert.strictEqual(now(new Date(`${day}T00:00:00Z`), hour).season, `Now in the church year:\n${name}`, `${day}, ${hour}:00`);
   });
   await test("the insert as printed is one landscape Letter page of two copies alike, read out once, with nothing smaller than 10.9 points, one field for a name shown on both, and links to the kids pages alone", async () => {
     const pdf = await PDFDocument.load(fs.readFileSync(path.join(kit.DIR, kit.INSERT_FILE)), { updateMetadata: false });
@@ -703,8 +713,8 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     // The same words in the same places, half a page apart.
     assert.deepStrictEqual(right.map(r => [r.text, Math.round(r.x - 396), Math.round(r.y)]), left.map(r => [r.text, Math.round(r.x), Math.round(r.y)]));
     const words = bare(left.map(r => r.text).join(""));
-    for (const said of ["Color the church year Color it all today, or begin with the season we are in now.", "Scan for 33 free songs prayers.dougdevitre.org/kids Short sing-along videos for children. The first one teaches these colors to the tune of Twinkle, Twinkle, Little Star. No sign-in, no ads and nothing collected. Shared with you by From Stand, a free Christian prayer companion on the web",
-      "The church year starts here.", "For white, leave the paper bare.", "Which season is it? Scan to see.", "No gold? Yellow will do.", "Jesus"]) assert.ok(words.includes(bare(said)), `“${said}” is not printed`);
+    for (const said of ["Color the church year Color it all, or begin with the church season we are in now.", "Scan for 33 free songs prayers.dougdevitre.org/kids Sing-along videos for children. Learn these colors in “The Church Year Song,” to the tune of Twinkle, Twinkle, Little Star. No sign-in, no ads and nothing collected. Shared with you by From Stand, a free Christian prayer companion on the web",
+      "The church year starts here.", "For white, leave it blank.", "Which season is it? Scan to see.", "No gold? Use yellow.", "Jesus"]) assert.ok(words.includes(bare(said)), `“${said}” is not printed`);
     // Size 0: the app a name is typed in fits it to the rule, and shows it on both copies, beside the label.
     const fields = pdf.getForm().getFields(), widgets = fields[0].acroField.getWidgets().map(w => w.getRectangle());
     assert.deepStrictEqual(fields.map(f => [f.getName(), f.constructor.name, f.acroField.getWidgets().length]), [["shared-by", "PDFTextField", 2]]);

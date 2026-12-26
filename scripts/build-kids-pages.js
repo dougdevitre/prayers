@@ -272,12 +272,12 @@ function build({ SITE_URL, packs = PACKS, files = readFiles(), out = ROOT }) {
     main: `      <section class="landing-hero kids-hero">
         <p class="eyebrow">For children, families and classrooms</p>
         <h1>Sing and pray through the church year</h1>
+        <p class="season-now" id="season-now"></p>
         <p class="landing-lead">Thirty-three short songs, one for each season and feast, with the words on screen and a hand motion for every line. And the first prayers every child learns, ready to listen to.</p>
         <div class="hero-actions"><a class="complete-button" href="/kids/songs">Watch the songs</a><a class="pill-button" href="/kids/prayers">First prayers</a></div>
       </section>
       <section class="landing-section this-week" id="this-week" hidden>
         <h2 class="section-kicker">Coming up</h2>
-        <p class="this-week-season"></p>
         <div class="kid-grid"></div>
       </section>
       <script type="application/json" id="kids-calendar">${JSON.stringify(songs.map(g => ({ slug: g.slug, title: g.title, date: g.date, season: g.season, lesson: g.lesson }))).replace(/</g, "\\u003c")}</script>
@@ -407,7 +407,7 @@ ${SEASON_ORDER.map(s => {
         <h2 class="section-kicker">How to lead a song</h2>
         <div class="feature-grid">
           <div class="feature-card"><h3>Pick the feast</h3><p>Songs are in church-year order. The <a href="/kids/church-year">church year page</a> lists which songs go with which season.</p></div>
-          <div class="feature-card"><h3>Teach the motions first</h3><p>Every song page has the words with a motion for each line. Practise two or three lines before you press play.</p></div>
+          <div class="feature-card"><h3>Teach the motions first</h3><p>Every song page has the words with a motion for each line. Practice two or three lines before you press play.</p></div>
           <div class="feature-card"><h3>Read the cues</h3><p>On screen, “Your turn” means the children answer, “Leader” is the grown-up’s line, and “Everyone” sings together.</p></div>
           <div class="feature-card"><h3>Print the words</h3><p>Every song page has a PDF of the words and motions to hand out. Printing the page itself works too: the menu and video drop away.</p></div>
           <div class="feature-card"><h3>Captions on</h3><p>Captions are on by default, so the words show even on a TV or projector. Turn them off with the CC button.</p></div>
@@ -426,12 +426,12 @@ ${packs.some(p => p.reviewed) ? `      <section class="landing-section">
         <h2 class="section-kicker">Ready to print</h2>
         ${packs.filter(p => p.reviewed).map(p => `<p>${esc(p.subtitle)}, with a note to send home in English and Spanish.</p>
         ${packLink(p)}`).join("\n        ")}
-      </section>\n` : ""}      <section class="landing-section">
+      </section>\n` : ""}      <section class="landing-section" id="share">
         <h2 class="section-kicker">Share the songs with families</h2>
-        <p>Two things to print, each with a code that opens the songs and a line for the name of your church or school. Type the name in before printing, or write it by hand. You are welcome to print as many as you need.</p>
+        <p>Two things to print, each with a code that opens the songs and a line for the name of your church or school. Type the name in before printing, or write it by hand. You are welcome to print as many as you need. The songs follow the Roman Catholic calendar, with its feasts of Mary and the saints.</p>
         <p>The flyer is one page to hand out or pin up. It lists all 33 songs with their days.</p>
         <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${FLYER_FILE}" download><span aria-hidden="true">⤓</span> Download the flyer (PDF)</a></p>
-        <p>The bulletin insert is a half sheet with a wheel of the church year for children to color. It comes two to a page, with a line to cut along, and has no dates on it, so it fits any Sunday.</p>
+        <p>The bulletin insert is a half sheet with a wheel of the church year for children to color. It comes two to a page, with a line to cut along, and has no dates on it, so it fits any Sunday. Type the name on one half and it shows on both. Print it on white paper, so that white stays white.</p>
         <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${INSERT_FILE}" download><span aria-hidden="true">⤓</span> Download the bulletin insert (PDF)</a></p>
       </section>
       <section class="landing-section">

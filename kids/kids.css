@@ -7,10 +7,10 @@
 .kids-hero .landing-lead{font-size:1.15rem;max-width:40em}
 .kids .hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
 .kids .hero-actions .complete-button{width:auto;padding:15px 26px;border-radius:999px}
-.kids .pill-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:800;font-size:.95rem;text-decoration:none;transition:border-color .15s ease,background .15s ease}
+.kids .pill-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:1.5px solid var(--line);border-radius:24px;background:transparent;color:var(--ink);font:inherit;font-weight:800;font-size:.95rem;text-decoration:none;transition:border-color .15s ease,background .15s ease}
 .kids .pill-button:hover,.kids .pill-button:focus-visible{border-color:var(--gold);background:var(--gold-soft)}
 
-.season-pill{display:inline-block;padding:4px 14px;border-radius:999px;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;vertical-align:middle}
+.season-pill{display:inline-block;padding:4px 14px;border-radius:22px;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;vertical-align:middle}
 .season-violet{background:var(--season-violet)}
 .season-gold{background:var(--season-gold);color:#132a3a}
 .season-green{background:var(--season-green)}
@@ -71,6 +71,7 @@
 .season-songs a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700}
 .season-songs span{padding-bottom:6px;color:var(--muted);font-size:.85rem}
 .kids-footer .footer-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+.kids-footer p a{color:inherit}
 .kids .eyebrow a{color:inherit;display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 
 .this-week[hidden]{display:none}
@@ -94,7 +95,7 @@
 
 /* songs index */
 .season-jump,.prayer-jump{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px auto 0;max-width:46em}
-.season-jump{margin:22px 28px 0}
+.season-jump{max-width:none;margin:22px max(28px,(100% - 46em)/2) 0}
 .season-jump .season-pill{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;text-decoration:none}
 .season-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0;font-size:1rem}
 .season-count{color:var(--muted);font-weight:700;font-size:.9rem;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -136,8 +137,7 @@
   .song-nav{grid-template-columns:1fr}
   .song-nav-next{grid-column:auto}
   .song-nav-card img{width:84px}
-  .season-jump{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:18px 10px 0;padding-bottom:6px}
-  .season-jump .season-pill{flex:none}
+  .season-jump{justify-content:flex-start;margin:18px 10px 0}
 }
 @media (prefers-reduced-motion:reduce){.kid-tile,.kid-card{transition:none}.kid-tile:hover,.kid-card:hover{transform:none}}
 @media print{

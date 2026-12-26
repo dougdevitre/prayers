@@ -1,11 +1,15 @@
 // The printed song sheets as published in kids/sheets/ (scripts/build-kids-sheets.js):
-// a leader's sheet and a choir edition for each song, the song planner, and
-// the choir book that gathers every choir edition into one file.
+// a leader's sheet and a choir edition for each song, the song planner, the
+// flyer for families (scripts/build-kids-flyer.js), and the choir book that
+// gathers every choir edition into one file.
 const assert = require("assert");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
+const vm = require("vm");
 const { PDFDocument, PDFDict, PDFName, decodePDFRawStream } = require("pdf-lib");
 const kit = require("../scripts/build-kids-sheets.js");
+const flyer = require("../scripts/build-kids-flyer.js");
 const pack = require("../scripts/build-kids-pack.js");
 const { twice } = require("./repeats.js");
 
@@ -56,11 +60,12 @@ const luminance = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 
 const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
 
 (async () => {
-  await test("every song has a leader's sheet and a choir edition, and there is one planner", () => {
+  await test("every song has a leader's sheet and a choir edition, and there is one planner and one flyer", () => {
     assert.strictEqual(songs.length, 33);
     assert.deepStrictEqual(of("sheet").map(s => s.file), songs.map(g => `${g.slug}.pdf`));
     assert.deepStrictEqual(of("choir").map(s => s.file), songs.map(g => `choir/${g.slug}.pdf`));
     assert.deepStrictEqual(of("planner").map(s => s.file), [kit.PLANNER_FILE]);
+    assert.deepStrictEqual(of("flyer").map(s => s.file), [kit.FLYER_FILE]);
     assert.deepStrictEqual(files.map(f => f.file), [...sources.map(s => s.file), kit.BOOK_FILE], REBUILD);
   });
   await test("every PDF is current with the words, the layout and the type it was printed from", () => {
@@ -69,10 +74,49 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     // The choir book is printed from the choir sheets as they were fitted: their words, type sizes and pages.
     assert.strictEqual(entry(kit.BOOK_FILE).source, kit.bookSource(files).source, `${kit.BOOK_FILE}: ${REBUILD}`);
   });
+  await test("the build, in a temporary copy with a stand-in for Chromium: on this tree it prints and writes nothing; what is behind is printed alone and recorded, the choir book from the sizes now fitted; a build that stops leaves all as it was; and a record that cannot be read is written again by a forced build", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kids-sheets-")), json = path.join(dir, "files.json"), at = f => path.join(dir, f);
+    try {
+      fs.cpSync(kit.DIR, dir, { recursive: true });
+      let made = [], n = 0;
+      const record = () => JSON.parse(fs.readFileSync(json, "utf8")).files, of = f => record().find(x => x.file === f);
+      const state = () => files.map(f => kit.fingerprint(fs.readFileSync(at(f.file)))).join() + fs.readFileSync(json, "utf8");
+      const page = { route: async () => {}, emulateMedia: async () => {} }, launch = async () => ({ newPage: async () => page, close: async () => {} });
+      const print = async (p, s) => { made.push(s.file); return { bytes: Buffer.from(`${s.file}, print ${++n}`), pages: 1, type: 12 }; };
+      const bind = async (p, list) => { made.push(kit.BOOK_FILE); return { bytes: Buffer.from(`the book, print ${++n}, ${list.filter(f => f.kind === "choir").map(f => f.type).join()}`), pages: 35, type: 10 }; };
+      const run = async (more = {}) => { made = []; await kit.build({ dir, launch, print, bind, log: () => {}, ...more }); return made; };
+      const clean = state();
+      assert.deepStrictEqual(await run({ launch: () => { throw new Error(`a PDF would be printed again: ${REBUILD}`); } }), []);
+      assert.strictEqual(state(), clean, "a build with nothing to print writes something");
+      // Behind: a PDF that is gone, one of the same size with a byte changed, and one whose source has changed.
+      fs.rmSync(at("christmas.pdf"));
+      const bytes = fs.readFileSync(at(kit.PLANNER_FILE)); bytes[bytes.length - 9] ^= 1; fs.writeFileSync(at(kit.PLANNER_FILE), bytes);
+      fs.writeFileSync(json, fs.readFileSync(json, "utf8").replace(of("choir/easter-sunday.pdf").source, "0".repeat(64)));
+      const others = record().filter(f => !["christmas.pdf", kit.PLANNER_FILE, "choir/easter-sunday.pdf", kit.BOOK_FILE].includes(f.file));
+      assert.deepStrictEqual(await run(), ["christmas.pdf", "choir/easter-sunday.pdf", kit.PLANNER_FILE, kit.BOOK_FILE]);
+      assert.deepStrictEqual(record().filter(f => others.some(o => o.file === f.file)), others);
+      assert.deepStrictEqual(record().map(f => f.file), files.map(f => f.file));
+      for (const f of record()) assert.deepStrictEqual([f.bytes, f.sha256], [fs.statSync(at(f.file)).size, kit.fingerprint(fs.readFileSync(at(f.file)))], f.file);
+      assert.strictEqual(of("choir/easter-sunday.pdf").type, 12);
+      assert.ok(fs.readFileSync(at(kit.BOOK_FILE), "utf8").includes(record().filter(f => f.kind === "choir").map(f => f.type).join()), "the book is not at the sizes now fitted");
+      assert.strictEqual(of(kit.BOOK_FILE).source, kit.bookSource(record()).source);
+      // Forced: every one. Stopped on the way: nothing written.
+      const whole = state();
+      await assert.rejects(run({ force: true, bind: async () => { throw new Error("stopped"); } }), /stopped/);
+      assert.strictEqual(state(), whole);
+      assert.strictEqual((await run({ force: true })).length, files.length);
+      fs.writeFileSync(json, "<<<<<<< HEAD\n");
+      await assert.rejects(run(), /files\.json cannot be read .* -- --force/s);
+      assert.strictEqual((await run({ force: true })).length, files.length);
+      const asked = async (argv, env = {}) => { let got; await kit.main(argv, env, async o => { got = o; }); return got.force; };
+      assert.deepStrictEqual([await asked([]), await asked(["--force"]), await asked([], { npm_config_force: "true" })], [false, true, true]);
+      await assert.rejects(kit.main(["--forse"], {}, async () => {}), /does not know --forse/);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
   await test("every PDF has the recorded size and page count, and no other PDF sits beside them", async () => {
     for (const f of files) {
       const bytes = fs.readFileSync(path.join(kit.DIR, f.file));
-      assert.strictEqual(bytes.length, f.bytes, `${f.file}: ${REBUILD}`);
+      assert.deepStrictEqual([bytes.length, kit.fingerprint(bytes)], [f.bytes, f.sha256], `${f.file} is not the PDF recorded: ${REBUILD}`);
       assert.strictEqual((await PDFDocument.load(bytes)).getPageCount(), f.pages, f.file);
     }
     const onDisk = [...fs.readdirSync(kit.DIR), ...fs.readdirSync(path.join(kit.DIR, "choir")).map(f => `choir/${f}`)].filter(f => f.endsWith(".pdf")).sort();
@@ -85,6 +129,7 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
       assert.ok(f.pages >= 1 && f.pages <= 2, `${f.file}: ${f.pages} pages`);
       if (f.kind === "sheet") assert.ok(f.type >= 9.5, `${f.file}: ${f.type}pt`);
       if (f.kind === "choir") assert.ok(f.type >= 12, `${f.file}: ${f.type}pt`);
+      if (f.kind === "flyer") assert.ok(f.type >= 11 && f.pages === 1, `${f.file}: ${f.type}pt, ${f.pages} pages`);
     }
   });
   await test("every sheet and every share card is set in the embedded type under its own names, never a bare Sans or Serif", () => {
@@ -103,10 +148,15 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
   });
   await test("every PDF, the season packs too, draws with the embedded type alone", async () => {
     const all = [...files.map(f => path.join(kit.DIR, f.file)), ...pack.readFiles().map(f => path.join(pack.DIR, f.file))];
-    // 68 sheets and the three season packs.
-    assert.strictEqual(all.length, 71);
+    // 69 sheets and the three season packs.
+    assert.strictEqual(all.length, 72);
     for (const file of all) {
-      const fonts = await fontsIn(file);
+      let fonts = await fontsIn(file);
+      // The flyer has one more, which prints nothing by itself: the one a name typed into its form is set in.
+      if (file.endsWith(kit.FLYER_FILE)) {
+        assert.ok(fonts.includes("Helvetica"), "the flyer's form has no type to be filled in with");
+        fonts = fonts.filter(f => f !== "Helvetica");
+      }
       assert.ok(fonts.length > 0, file);
       for (const f of fonts) assert.ok(/^Source(Sans3|Serif4)-/.test(f), `${path.relative(ROOT, file)}: drawn with ${f}`);
     }
@@ -457,8 +507,8 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     assert.ok(html.includes("size:11in 8.5in"));
   });
   await test("the planner's dates for the days that move are counted from Easter, and labelled with their year", () => {
-    assert.strictEqual(kit.PLANNER_YEAR, 2027);
-    const day = slug => kit.movedDate(songs.find(g => g.slug === slug));
+    // The rules, on the dates of 2027.
+    const day = slug => kit.movedDate(songs.find(g => g.slug === slug), 2027);
     const iso = d => d.toISOString().slice(0, 10);
     assert.deepStrictEqual(["ash-wednesday", "palm-sunday", "holy-thursday", "good-friday", "holy-saturday", "easter-sunday", "divine-mercy-sunday", "ascension", "pentecost", "trinity-sunday", "corpus-christi"].map(s => iso(day(s))),
       ["2027-02-10", "2027-03-21", "2027-03-25", "2027-03-26", "2027-03-27", "2027-03-28", "2027-04-04", "2027-05-06", "2027-05-16", "2027-05-23", "2027-05-27"]);
@@ -467,9 +517,122 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     assert.deepStrictEqual(["ash-wednesday", "palm-sunday", "holy-thursday", "good-friday", "holy-saturday", "ascension", "pentecost", "corpus-christi"].map(s => day(s).getUTCDay()), [3, 0, 4, 5, 6, 4, 0, 4]);
     // A day with a date of its own is left as the data words it.
     for (const slug of ["christmas", "st-patrick", "st-joseph", "holy-family", "christ-the-king"]) assert.strictEqual(day(slug), null, slug);
-    const html = of("planner")[0].html;
-    assert.strictEqual((html.match(/<small>2027: /g) || []).length, 11);
-    assert.ok(html.includes("<small>2027: February 10</small>") && html.includes("Dates marked 2027"));
+    // And as printed, for the year the planner is made for.
+    const html = of("planner")[0].html, year = kit.PLANNER_YEAR, moved = songs.filter(g => kit.movedDate(g));
+    assert.ok(moved.length >= 11);
+    assert.deepStrictEqual([...html.matchAll(/<small>([^<]*)<\/small>/g)].map(m => m[1]),
+      moved.map(g => `${year}: ${kit.movedDate(g).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}`));
+    assert.ok(html.includes(`Dates marked ${year}`));
+  });
+  await test("the dates the planner and the flyer print are not over, and none of the year before is still to come", () => {
+    // The last is Corpus Christi, by June 24 of any year, or the Sunday after it.
+    const year = kit.PLANNER_YEAR, last = y => flyer.SUNDAY["corpus-christi"](y).getTime();
+    for (let y = 2024; y < 2100; y++) assert.ok(last(y) < Date.UTC(y, 6, 1), String(y));
+    assert.ok(Date.now() < Date.UTC(year, 6, 1), `the dates of ${year} are over: set PLANNER_YEAR to ${year + 1} in scripts/build-kids-sheets.js, then ${REBUILD}`);
+    assert.ok(Date.now() > last(year - 1), `PLANNER_YEAR is ${year}, and the dates of ${year - 1} are not over yet`);
+  });
+
+  // ---- The flyer.
+  // Its songs as the page lists them: [slug, title, day, whether the day has a star].
+  const listed = html => [...html.matchAll(/<li><a href="https:\/\/prayers\.dougdevitre\.org\/kids\/songs\/([^"]+)">([^<]*)<\/a> <span class="day">([^<]*)(<sup>\*<\/sup>)?<\/span><\/li>/g)].map(m => [m[1], m[2], m[3], Boolean(m[4])]);
+  await test("the flyer lists all 33 songs in church-year order, under their seasons, each with a link to its page", () => {
+    const html = of("flyer")[0].html, rows = listed(html);
+    assert.deepStrictEqual(rows.map(r => r.slice(0, 2)), songs.map(g => [g.slug, esc(g.title)]));
+    for (const [slug] of rows) assert.ok(fs.existsSync(path.join(ROOT, `kids/songs/${slug}.html`)), slug);
+    const seasons = [...html.matchAll(/<h3[^>]*>([^<]*) <span>([^<]*)<\/span><\/h3>\s*<ul>(.*?)<\/ul>/gs)];
+    assert.deepStrictEqual(seasons.map(m => [m[1], m[2], listed(m[3]).length]), [["Start here", "learn every season’s color", 1], ["Advent", "violet, or purple", 3], ["Christmas", "white and gold", 7], ["Ordinary Time", "winter, green", 2],
+      ["Lent", "violet, or purple", 3], ["Holy Week", "red, violet and white", 4], ["Easter", "white and gold, red at Pentecost", 4], ["Ordinary Time", "summer and fall, green", 9]]);
+    // A circle to fill in beside every song, and no more.
+    assert.deepStrictEqual([...html.matchAll(/<g fill="#fff"[^>]*>(.*?)<\/g>/gs)].map(m => m[1].split("<circle").length - 1), seasons.map(m => listed(m[3]).length));
+  });
+  await test("on the flyer a day that moves with Easter is a date marked with its year, any other day is in the song's own words, and the three feasts many parishes keep on a Sunday have a star and those Sundays", () => {
+    const html = flyer.buildHtml(songs, JSON.parse(read("kids/card-icons.json")), 2027);
+    const dates = { "ash-wednesday": "February 10", "palm-sunday": "March 21", "holy-thursday": "March 25", "good-friday": "March 26", "holy-saturday": "March 27", "easter-sunday": "March 28", "divine-mercy-sunday": "April 4",
+      "ascension": "May 6", "pentecost": "May 16", "trinity-sunday": "May 23", "corpus-christi": "May 27" };
+    assert.deepStrictEqual(listed(html).map(r => r[2]), songs.map(g => dates[g.slug] ? `${dates[g.slug]}, 2027` : g.date));
+    // St. Joseph moves off a Sunday of Lent, as on the planner.
+    assert.strictEqual(flyer.dayOf(songs.find(g => g.slug === "st-joseph"), 2028), "March 20, 2028");
+    assert.deepStrictEqual(listed(html).filter(r => r[3]).map(r => r[0]), ["epiphany", "ascension", "corpus-christi"]);
+    assert.ok(html.includes('<p class="dates">* In many parishes: January 3, May 9, May 30. <br>These and the 2027 dates change every year.</p>'));
+    for (let y = 2024; y < 2100; y++) {
+      const [epiphany, ascension, corpus] = ["epiphany", "ascension", "corpus-christi"].map(slug => flyer.SUNDAY[slug](y));
+      // The Sunday from January 2 to 8, and for the other two the one after their Thursday.
+      assert.deepStrictEqual([epiphany.getUTCFullYear(), epiphany.getUTCMonth(), epiphany.getUTCDay()], [y, 0, 0], String(y));
+      assert.ok(epiphany.getUTCDate() >= 2 && epiphany.getUTCDate() <= 8, String(y));
+      for (const [slug, sunday] of [["ascension", ascension], ["corpus-christi", corpus]]) assert.strictEqual(sunday - kit.movedDate(songs.find(g => g.slug === slug), y), 3 * 864e5, `${slug} ${y}`);
+    }
+  });
+  await test("under “Coming up” /kids has a song as today's on the day the flyer prints for it, and on the Sunday it gives for a feast many parishes keep then, and no longer on the day after", () => {
+    // kids/now.js as the page runs it, on a day of the year: the cards under “Coming up”, as [slug, when].
+    const code = read("kids/now.js"), calendar = /<script type="application\/json" id="kids-calendar">(.*?)<\/script>/s.exec(read("kids/index.html"))[1];
+    const coming = day => {
+      const el = () => ({ kids: [], appendChild(c) { this.kids.push(c); } }), grid = el(), season = el();
+      const box = { hidden: true, querySelector: s => s === ".kid-grid" ? grid : season };
+      const Day = class extends Date { constructor(...a) { super(...(a.length ? a : [day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 9])); } };
+      vm.runInNewContext(code, { Date: Day, document: { getElementById: id => id === "kids-calendar" ? { textContent: calendar } : box, createElement: el } });
+      return box.hidden ? [] : grid.kids.map(a => [a.href.replace("/kids/songs/", ""), a.kids[1].kids[0].textContent]);
+    };
+    const later = (day, n) => new Date(day.getTime() + n * 864e5);
+    for (let y = 2027; y < 2041; y++) {
+      const year = d => new Date(`${d}, ${y} UTC`);
+      const days = songs.flatMap(g => [kit.movedDate(g, y) || (/^[A-Z][a-z]+ \d+$/.test(g.date) ? year(g.date) : null), flyer.SUNDAY[g.slug] && flyer.SUNDAY[g.slug](y)].filter(Boolean).map(d => [g.slug, d]));
+      assert.ok(days.length >= 30);
+      for (const [slug, day] of days) assert.ok(coming(day).some(c => c[0] === slug && c[1] === "Today"), `${slug}, ${day.toISOString().slice(0, 10)}: ${JSON.stringify(coming(day))}`);
+      for (const slug of Object.keys(flyer.SUNDAY)) {
+        const last = [flyer.SUNDAY[slug](y), slug === "epiphany" ? year("January 6") : kit.movedDate(songs.find(g => g.slug === slug), y)].sort((a, b) => b - a)[0];
+        assert.ok(!coming(later(last, 1)).some(([s]) => s === slug), `${slug} ${y}: still there on the day after`);
+      }
+      // The last days of a year look ahead into the next.
+      assert.ok(coming(year("December 31")).some(c => c.join() === "mary-mother-of-god,Tomorrow"), `December 31, ${y}: ${JSON.stringify(coming(year("December 31")))}`);
+    }
+  });
+  await test("the flyer's code opens the kids pages, and is drawn square for square", () => {
+    const html = of("flyer")[0].html, [, alt, data] = /<img alt="([^"]*)" src="data:image\/svg\+xml;base64,([^"]+)">/.exec(html);
+    assert.strictEqual(alt, "Scan code that opens prayers.dougdevitre.org/kids");
+    const svg = Buffer.from(data, "base64").toString(), { modules } = require("qrcode").create("https://prayers.dougdevitre.org/kids", { errorCorrectionLevel: "M" });
+    assert.ok(svg.includes(`viewBox="0 0 ${modules.size} ${modules.size}"`) && svg.includes('fill="#000"'));
+    const drawn = Array.from({ length: modules.size }, () => Array(modules.size).fill(0));
+    for (const m of svg.matchAll(/M(\d+) (\d+)h(\d+)v1H(\d+)z/g)) for (let x = +m[1]; x < +m[1] + +m[3]; x++) drawn[+m[2]][x]++;
+    assert.deepStrictEqual(drawn, Array.from({ length: modules.size }, (_, y) => Array.from({ length: modules.size }, (_, x) => modules.get(y, x) ? 1 : 0)));
+    // The page round it: four squares clear on every side.
+    const square = 156 / modules.size, at = name => Number(new RegExp(`\\.${name}\\{[^}]*?margin-top:([\\d.]+)pt`).exec(html)[1]);
+    assert.ok(/\.scan\{[^}]*grid-template-columns:156pt 1fr;gap:23\.5pt/.test(html) && 23.5 >= 4 * square && at("year") >= 4 * square && 39.6 >= 4 * square);
+  });
+  await test("the flyer as printed is one Letter page a screen reader can follow, with nothing smaller than 10.5 points, one field for a name, and links to these pages alone", async () => {
+    const pdf = await PDFDocument.load(fs.readFileSync(path.join(kit.DIR, kit.FLYER_FILE)), { updateMetadata: false });
+    const { width, height } = pdf.getPage(0).getSize();
+    assert.deepStrictEqual([pdf.getPageCount(), Math.round(width), Math.round(height)], [1, 612, 792]);
+    assert.strictEqual(pdf.getTitle(), "Children’s songs for the church year");
+    assert.strictEqual(pdf.catalog.lookup(PDFName.of("Lang")).decodeText(), "en");
+    const tags = kit.tagsOf(pdf), count = tag => tags.filter(t => t.tag === tag).length;
+    assert.deepStrictEqual([count("H1"), count("H2"), count("H3"), count("Figure")], [1, 2, 8, 1]);
+    assert.strictEqual(tags.find(t => t.tag === "Figure").alt, "Scan code that opens prayers.dougdevitre.org/kids");
+    // Chrome's viewer reads aloud and copies in the order the page is drawn, whatever its tags say.
+    const drawn = kit.pageTexts(pdf)[0], rows = listed(of("flyer")[0].html).map(([, title, day, star]) => `${title}${day}${star ? "*" : ""}`.replace(/\s+/g, ""));
+    assert.deepStrictEqual(rows.filter(r => !drawn.includes(r)), [], "a song drawn apart from its day");
+    assert.ok(drawn.indexOf("*Inmanyparishes") > drawn.indexOf(rows.at(-1)), "the notes are drawn before the songs");
+    for (const run of kit.pageRuns(pdf)[0]) assert.ok(run.size >= 10.49, `“${run.text}” is ${run.size.toFixed(2)} points`);
+    const fields = pdf.getForm().getFields();
+    assert.deepStrictEqual(fields.map(f => [f.getName(), f.constructor.name, f.acroField.getWidgets().length]), [["shared-by", "PDFTextField", 1]]);
+    assert.strictEqual(fields[0].acroField.dict.lookup(PDFName.of("TU")).decodeText(), "Shared with you by: the name of your church or school");
+    assert.strictEqual(fields[0].acroField.getDefaultAppearance(), "0 g /Helvetica 11 Tf", "a name is typed in another size or not in black");
+    // The field stands beside its label, and the words a reader goes by are read from the page itself: the address most of all, for whoever cannot scan the code.
+    const runs = kit.pageRuns(pdf)[0], label = runs.find(r => r.text.trim() === "Shared with you by"), box = fields[0].acroField.getWidgets()[0].getRectangle();
+    assert.ok(label && box.x > label.x && box.y < label.y && label.y < box.y + box.height, "the field is not beside its label");
+    const bare = s => s.replace(/\s+/g, "").replace(/ʼ/g, "’"), words = bare(runs.map(r => r.text).join("")), [, tune] = /such as <i>([^<]*)<\/i>/.exec(of("flyer")[0].html);
+    for (const said of ["Children’s songs for the church year", "Scan to watch and sing prayers.dougdevitre.org/kids 33 videos in English, two to three minutes each.", "Words on screen, and hand motions under each video.", "At home: after each song, fill in its circle.", "To print: words and motions, or words only, on each song’s page; this flyer, and lessons with coloring pages for"]) assert.ok(words.includes(bare(said)), `“${said}” is not printed`);
+    assert.ok(songs.every(g => [2, 3].includes(Math.round(g.duration / 60))), "the songs' length");
+    assert.ok(songs.some(g => g.tune === tune), `no song is sung to “${tune}”`);
+    const links = [], actions = [];
+    for (const [, obj] of pdf.context.enumerateIndirectObjects()) {
+      if (!(obj instanceof PDFDict)) continue;
+      for (const key of ["JS", "AA", "OpenAction", "XFA", "EmbeddedFiles"]) if (obj.has(PDFName.of(key))) actions.push(key);
+      const a = obj.lookup(PDFName.of("A")) instanceof PDFDict ? obj.lookup(PDFName.of("A")) : obj;
+      if (a.lookup(PDFName.of("URI"))) links.push(a.lookup(PDFName.of("URI")).decodeText());
+    }
+    assert.deepStrictEqual(actions, []);
+    // The kids pages twice: from the code and from the address printed beside it.
+    assert.deepStrictEqual(links.sort(), [...Array(2).fill("https://prayers.dougdevitre.org/kids"), ...songs.map(g => `https://prayers.dougdevitre.org/kids/songs/${g.slug}`)].sort());
   });
   await test("the choir book has all 33 songs in church-year order, each as its own choir sheet prints it", () => {
     const book = kit.bookSource(files);
@@ -520,7 +683,7 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     // Bookmarks: the contents page, then one for each song, on its first page.
     assert.deepStrictEqual(kit.outlineOf(pdf), [{ title: "Contents", page: kit.BOOK_FRONT }, ...book.songs.map((s, i) => ({ title: `${songs[i].n}. ${songs[i].title}`, page: s.start }))]);
   });
-  await test("each song page links both editions, and the grown-ups page links the planner and the choir book", () => {
+  await test("each song page links both editions, and the grown-ups page links the planner, the choir book and the flyer", () => {
     for (const g of songs) {
       const page = read(`kids/songs/${g.slug}.html`);
       // The two files share a name, so the choir edition is saved under one of its own.
@@ -531,6 +694,8 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     assert.ok(grown.includes(`href="/kids/sheets/${kit.BOOK_FILE}" download`), "run npm run build:seo");
     const section = grown.slice(grown.indexOf("For music directors and choirs")).split("</section>")[0];
     assert.ok(section.includes(kit.PLANNER_FILE) && section.includes(kit.BOOK_FILE), "both are offered under For music directors and choirs");
+    const share = grown.slice(grown.indexOf("Share the songs with families")).split("</section>")[0];
+    assert.ok(share.includes(`href="/kids/sheets/${kit.FLYER_FILE}" download`), "the flyer is offered under Share the songs with families (run npm run build:seo)");
   });
   if (failed) { console.error(`${failed} failed`); process.exit(1); }
 })();

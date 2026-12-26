@@ -4,6 +4,7 @@
 // (scripts/build-kids-insert.js), and the choir book that gathers every choir
 // edition into one file.
 const assert = require("assert");
+const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -684,7 +685,9 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     assert.ok(!/\b(19|20)\d\d\b|\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/.test(words), "a date");
   });
   await test("“Which season is it? Scan to see.”: on every Sunday of the fourteen years from 2027, and every day of the first, /kids names the part of the wheel we are in, a Sunday's from the evening before", () => {
-    assert.ok(hub.includes('<script src="/kids/now.js" defer></script>'), "/kids does not run now.js");
+    // By the address of the script as it is: the app's service worker would hand a returning visitor an older one.
+    const version = crypto.createHash("sha256").update(nowCode).digest("hex").slice(0, 8);
+    assert.ok(hub.includes(`<script src="/kids/now.js?${version}" defer></script>`), "/kids does not run now.js as it is (run npm run build:seo)");
     // Two parts share a name: the page says which, by the part before it.
     const names = insert.PARTS.map((p, i, all) => `Now in the church year:\n${p.name}${p.name === "Ordinary Time" ? `, after ${all[i - 1].name}` : ""}`), seen = new Set();
     for (let day = new Date(Date.UTC(2027, 0, 1)); day.getUTCFullYear() < 2041; day = new Date(day.getTime() + 864e5)) {
@@ -694,7 +697,7 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
       seen.add(season);
     }
     assert.deepStrictEqual([...seen].sort(), [...names].sort());
-    for (const [day, hour, name] of [["2026-12-24", 14, "Advent"], ["2026-12-24", 15, "Christmas"], ["2027-03-20", 17, "Holy Week"], ["2027-03-27", 21, "Holy Week"], ["2027-05-15", 17, "Pentecost"], ["2027-11-27", 17, "Advent"], ["2027-11-27", 9, "Ordinary Time, after Pentecost"]])
+    for (const [day, hour, name] of [["2026-12-24", 14, "Advent"], ["2026-12-24", 15, "Christmas"], ["2027-01-10", 9, "Christmas"], ["2027-01-11", 9, "Ordinary Time, after Christmas"], ["2027-02-09", 9, "Ordinary Time, after Christmas"], ["2027-02-10", 9, "Lent"], ["2027-03-20", 9, "Lent"], ["2027-03-20", 17, "Holy Week"], ["2027-03-27", 21, "Holy Week"], ["2027-03-28", 9, "Easter"], ["2027-05-15", 9, "Easter"], ["2027-05-15", 17, "Pentecost"], ["2027-05-17", 9, "Ordinary Time, after Pentecost"], ["2027-11-27", 9, "Ordinary Time, after Pentecost"], ["2027-11-27", 17, "Advent"]])
       assert.strictEqual(now(new Date(`${day}T00:00:00Z`), hour).season, `Now in the church year:\n${name}`, `${day}, ${hour}:00`);
   });
   await test("the insert as printed is one landscape Letter page of two copies alike, read out once, with nothing smaller than 10.9 points, one field for a name shown on both, and links to the kids pages alone", async () => {

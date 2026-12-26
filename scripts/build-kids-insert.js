@@ -162,6 +162,9 @@ function faultsOnPage() {
   for (const t of wheel(".jesus")) if (corners(t).some(p => Math.hypot(p.x, p.y) > 32)) out.push(`“${t.textContent}” is too long for the middle of the wheel`);
   const holds = (pane, p) => shape(pane).isPointInFill(p.matrixTransform(new DOMMatrix().rotate(-turn(pane))));
   for (const t of wheel(".colors text")) if (!wheel(".panes use").some(pane => corners(t).every(p => holds(pane, p)))) out.push(`“${t.textContent}” runs out of its part of the wheel`);
+  // Nor may two of the colors stand over each other.
+  const colors = wheel(".colors text").map(t => [t.textContent, ...corners(t)]);
+  colors.forEach(([word, a, , , b], n) => { for (const [other, c, , , d] of colors.slice(0, n)) if (a.x < d.x && c.x < b.x && a.y < d.y && c.y < b.y) out.push(`“${word}” runs over “${other}” in the wheel`); });
   // Each name on the rim: where its middle is, and how far it reaches to either side.
   const names = wheel(".names textPath").map(path => {
     const t = path.parentElement, radius = Number(/A([\d.]+)/.exec(shape(path).getAttribute("d"))[1]);

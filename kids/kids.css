@@ -75,8 +75,10 @@
 .kids .eyebrow a{color:inherit;display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 
 .this-week[hidden]{display:none}
+/* Room between a section's heading and the cards or tiles under it. */
+.kids .landing-section h2.section-kicker{margin-bottom:12px}
 /* Its two lines keep their room until now.js fills them, so nothing below them moves. */
-.season-now{min-height:3.4em;margin:10px 0 0;font-weight:700;white-space:pre-line}
+.season-now{min-height:3.4em;margin:10px 0 0;font-size:1rem;font-weight:700;white-space:pre-line}
 .kid-card-next{border-color:var(--gold)}
 .sheet-link{margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:10px}
 .print-only{display:none}
@@ -89,7 +91,7 @@
 /* hub: the featured song */
 .kid-feature{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);overflow:hidden;border-radius:var(--kid-radius);background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;box-shadow:var(--shadow);transition:transform .15s ease,border-color .15s ease}
 .kid-feature:hover,.kid-feature:focus-visible{transform:translateY(-3px);border-color:var(--gold)}
-.kid-feature img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:16/9;background:#132a3a}
+.kid-feature img{display:block;width:100%;height:100%;object-fit:contain;aspect-ratio:16/9;background:#132a3a}
 .kid-feature .kid-card-body{justify-content:center;padding:22px 26px}
 .kid-feature-title{font-family:Georgia,serif;font-size:1.8rem;line-height:1.15}
 .kid-feature-cta{margin-top:10px;align-self:flex-start;padding:8px 16px;border-radius:999px;background:var(--gold);color:var(--on-gold);font-weight:800;font-size:.9rem}

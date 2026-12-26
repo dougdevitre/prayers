@@ -23,6 +23,7 @@
 // Run by scripts/build-day-pages.js (npm run build:seo), which adds the paths
 // it returns to the sitemap.
 
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { prayerBook } = require("../prayerbook.js");
@@ -264,9 +265,10 @@ function build({ SITE_URL, packs = PACKS, files = readFiles(), out = ROOT }) {
   };
   fs.mkdirSync(path.join(out, "kids", "songs"), { recursive: true });
 
-  // /kids
+  // /kids. Its script has an address of its own for each version, worked out from what is in it. For whoever has opened the app, the service worker (sw.js) keeps every script and hands out its old copy once more after a change: a new page with an old script would show neither the season nor "Coming up".
+  const now = fs.readFileSync(path.join(ROOT, "kids", "now.js"), "utf8").replace(/\r\n/g, "\n");
   write("/kids", shell({
-    site, relPath: "/kids", current: "/kids", image: hubImage, script: "/kids/now.js", imageAlt: "Kids songs for the church year",
+    site, relPath: "/kids", current: "/kids", image: hubImage, script: `/kids/now.js?${crypto.createHash("sha256").update(now).digest("hex").slice(0, 8)}`, imageAlt: "Kids songs for the church year",
     title: "Kids — songs and prayers for the church year — Stand",
     description: "Free sing-along songs and first prayers for children: 33 songs for the church year with captions and hand motions, and prayers to listen to.",
     main: `      <section class="landing-hero kids-hero">
@@ -431,7 +433,7 @@ ${packs.some(p => p.reviewed) ? `      <section class="landing-section">
         <p>Two things to print, each with a code that opens the songs and a line for the name of your church or school. Type the name in before printing, or write it by hand. You are welcome to print as many as you need. The songs follow the Roman Catholic calendar, with its feasts of Mary and the saints.</p>
         <p>The flyer is one page to hand out or pin up. It lists all 33 songs with their days.</p>
         <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${FLYER_FILE}" download><span aria-hidden="true">⤓</span> Download the flyer (PDF)</a></p>
-        <p>The bulletin insert is a half sheet with a wheel of the church year for children to color. It comes two to a page, with a line to cut along, and has no dates on it, so it fits any Sunday. Type the name on one half and it shows on both. Print it on white paper, so that white stays white.</p>
+        <p>The bulletin insert is a half sheet with a wheel of the church year for children to color. It comes two to a page, with a line to cut along, and has no dates on it, so it fits any Sunday. Type the name on one half and it shows on both. Print it on white paper: the white parts are left blank.</p>
         <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${INSERT_FILE}" download><span aria-hidden="true">⤓</span> Download the bulletin insert (PDF)</a></p>
       </section>
       <section class="landing-section">

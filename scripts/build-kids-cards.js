@@ -20,22 +20,23 @@ const font = f => `data:font/woff;base64,${fs.readFileSync(path.join(ROOT, "font
 const SEASON = { "All seasons": "#24506a", "Advent": "#6b4c9a", "Christmas": "#f1c879", "Ordinary Time": "#1e7a49",
   "Lent": "#6b4c9a", "Holy Week": "#b3302e", "Easter": "#f1c879" };
 
+// Not "Sans" and "Serif": those collide with the generic families.
 const CSS = `
-@font-face{font-family:Serif;src:url(${font("source-serif-4-latin-600-normal.woff")});font-weight:600}
-@font-face{font-family:Serif;src:url(${font("source-serif-4-latin-400-italic.woff")});font-style:italic}
-@font-face{font-family:Sans;src:url(${font("source-sans-3-latin-400-normal.woff")});font-weight:400}
-@font-face{font-family:Sans;src:url(${font("source-sans-3-latin-700-normal.woff")});font-weight:700}
+@font-face{font-family:"Card Serif";src:url(${font("source-serif-4-latin-600-normal.woff")});font-weight:600}
+@font-face{font-family:"Card Serif";src:url(${font("source-serif-4-latin-400-italic.woff")});font-style:italic}
+@font-face{font-family:"Card Sans";src:url(${font("source-sans-3-latin-400-normal.woff")});font-weight:400}
+@font-face{font-family:"Card Sans";src:url(${font("source-sans-3-latin-700-normal.woff")});font-weight:700}
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;overflow:hidden}
 .c{position:relative;width:1200px;height:630px;background:#173246;color:#f7f4ec;
-  font-family:Sans;display:grid;grid-template-columns:1fr 360px;gap:44px;align-items:center;padding:64px 70px 96px}
+  font-family:"Card Sans";display:grid;grid-template-columns:1fr 360px;gap:44px;align-items:center;padding:64px 70px 96px}
 .band{position:absolute;left:0;right:0;top:0;height:14px}
 .glow{display:none}
 .k{display:inline-flex;align-items:center;gap:12px;padding:8px 20px 8px 12px;border-radius:999px;background:rgba(13,27,36,.55);
   font-weight:700;font-size:24px;letter-spacing:.06em;text-transform:uppercase;color:#efe1be}
 .k i{width:22px;height:22px;border-radius:50%;border:3px solid #f7f4ec}
-h1{font-family:Serif;font-weight:600;line-height:1.04;letter-spacing:-.01em;margin:26px 0 18px;color:#fff}
-p{font-family:Serif;font-style:italic;font-size:31px;line-height:1.35;color:#efe1be}
+h1{font-family:"Card Serif";text-wrap:balance;font-weight:600;line-height:1.04;letter-spacing:-.01em;margin:26px 0 18px;color:#fff}
+p{font-family:"Card Serif";text-wrap:balance;font-style:italic;font-size:31px;line-height:1.35;color:#efe1be}
 .disc{width:360px;height:360px;border-radius:50%;background:rgba(247,244,236,.12);display:grid;place-items:center;position:relative}
 .disc svg{width:320px;height:320px}
 .foot{position:absolute;left:70px;right:70px;bottom:36px;display:flex;align-items:center;justify-content:space-between;font-size:23px;font-weight:700;color:#efe1be}

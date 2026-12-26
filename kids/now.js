@@ -74,7 +74,7 @@
     a.href = "/kids/songs/" + x.g.slug;
     var img = el("img"); img.src = "/kids/posters/" + x.g.slug + ".jpg"; img.width = 640; img.height = 360; img.alt = ""; img.decoding = "async";
     var body = el("span", "kid-card-body");
-    body.appendChild(el("span", "kid-card-meta", (i === 0 ? "Coming up · " : "") + when(x.d)));
+    body.appendChild(el("span", "kid-card-meta", when(x.d)));
     body.appendChild(el("span", "kid-card-title", x.g.title));
     body.appendChild(el("span", "kid-card-text", x.g.lesson));
     a.appendChild(img); a.appendChild(body); grid.appendChild(a);

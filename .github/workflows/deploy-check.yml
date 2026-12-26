@@ -45,3 +45,9 @@ jobs:
       - name: Tell search engines what changed
         continue-on-error: true
         run: node scripts/indexnow.js https://prayers.dougdevitre.org
+      # The kids' song videos play from a host of their own, outside this
+      # checkout. One that is missing or cut short there fails this check too.
+      # Last, so that it does not keep the search engines from hearing about
+      # the pages.
+      - name: Every song video is there and whole
+        run: node scripts/verify-videos.js

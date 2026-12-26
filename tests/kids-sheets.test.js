@@ -87,7 +87,7 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
       if (f.kind === "choir") assert.ok(f.type >= 12, `${f.file}: ${f.type}pt`);
     }
   });
-  await test("every sheet is set in the embedded type under its own names, never a bare Sans or Serif", () => {
+  await test("every sheet and every share card is set in the embedded type under its own names, never a bare Sans or Serif", () => {
     const book = kit.bookSource(files);
     for (const s of [...sources, { file: `${kit.BOOK_FILE}, cover and contents`, html: book.front }, { file: `${kit.BOOK_FILE}, a song`, html: book.songs[0].html }, ...pack.packs.map(p => ({ file: `the season pack ${p.file}`, html: pack.buildHtml(p).html }))]) {
       const families = [...s.html.matchAll(/font-family:\s*([^;}]+)/g)].map(m => m[1].trim());
@@ -96,6 +96,10 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
       for (const face of ["Sheet Sans", "Sheet Serif"]) assert.ok(s.html.includes(`@font-face{font-family:"${face}";`), `${s.file}: ${face} is not embedded`);
       assert.ok(!/font:[^;}]*\b(Helvetica|Arial)\b/.test(s.html), `${s.file}: a system font`);
     }
+    // A card is a picture, so its type is read from the script that draws it.
+    const cards = [...read("scripts/build-kids-cards.js").matchAll(/font-family:\s*([^;}]+)/g)].map(m => m[1]);
+    assert.ok(cards.length > 5, "scripts/build-kids-cards.js");
+    for (const f of cards) assert.ok(/^"Card (Sans|Serif)"$/.test(f), `the share cards: font-family:${f}`);
   });
   await test("every PDF, the season packs too, draws with the embedded type alone", async () => {
     const all = [...files.map(f => path.join(kit.DIR, f.file)), ...pack.readFiles().map(f => path.join(pack.DIR, f.file))];
@@ -447,7 +451,7 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
       const row = html.slice(html.indexOf(`<tr data-song="${g.slug}"`)).split("</tr>")[0];
       for (const part of [`>${g.n}<`, esc(g.title), esc(g.date), esc(g.tune), esc(g.lesson)]) assert.ok(row.includes(part), `${g.slug}: ${part}`);
     }
-    assert.deepStrictEqual([...html.matchAll(/<th scope="col">([^<]*)<\/th>/g)].map(m => m[1]), ["", "Song", "Day", "Tune", "Length", "What it teaches"]);
+    assert.deepStrictEqual([...html.matchAll(/<th scope="col">([^<]*)<\/th>/g)].map(m => m[1]), ["", "Song", "Day", "Tune", "Length", "What it is about"]);
     assert.ok(!/\b(key of|tempo|bpm|vocal range)\b/i.test(html.slice(html.indexOf("<body"))));
     assert.ok(html.includes("How to use this:") && html.includes(`${kit.SITE}/kids/songs`));
     assert.ok(html.includes("size:11in 8.5in"));

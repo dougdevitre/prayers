@@ -245,7 +245,7 @@ ${list.map(({ g }, i) => `<tr><th scope="row">${esc(g.title)}</th><td>pages ${fi
 <div class="foot"><p>Free to print and copy for your family, class or parish. Print at actual size on US Letter paper. Every song is free to watch at <strong>${SITE}/kids/songs</strong></p>
 ${pack.reviewed ? "" : `<p class="draft">${esc(pack.draft)}</p>`}</div></div>`);
 
-  add("Leading a session", `<header class="top"><p class="kick">For the person leading</p><h1>Leading a session</h1></header>
+  add("Leading a session", `<header class="top"><p class="kick">Before you start</p><h1>Leading a session</h1></header>
 <div class="sec"><p>Each song has three pages: a <strong>lesson</strong> for you, the <strong>words and motions</strong>, and a <strong>coloring page</strong> to copy. Use one song or all ${COUNT[list.length] || list.length}. The times add up to half an hour; skip whatever doesn’t fit.</p></div>
 <div class="sec"><p class="lab">One session, 30 minutes</p><table><tbody>${pack.session.map(([t, h, d]) => `<tr><td style="white-space:nowrap">${t}</td><th scope="row">${esc(h)}</th><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>
 <div class="sec"><p class="lab">When to use each song</p><table><thead><tr><th scope="col">Day</th>${pack.years.map(y => `<th scope="col">${yearHead(pack, y)}</th>`).join("")}</tr></thead><tbody>${pack.dates.map(([name, rule]) => `<tr><th scope="row">${esc(name)}</th>${pack.years.map(y => `<td>${(pack.weekdays ? weekday : short)(dateOf(rule, y))}</td>`).join("")}</tr>`).join("")}</tbody></table>${pack.datesNote ? `<p class="need">${esc(pack.datesNote)}</p>` : ""}</div>

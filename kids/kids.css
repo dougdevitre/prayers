@@ -31,11 +31,11 @@
 .kid-card-body{display:flex;flex-direction:column;gap:4px;padding:14px 16px 18px}
 .kid-card-meta{color:var(--gold-text);font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .kid-card-title{font-family:Georgia,serif;font-size:1.3rem;line-height:1.2}
-.kid-card-text{color:var(--muted);font-size:.92rem;line-height:1.45}
+.kid-card-text{color:var(--muted);font-size:.92rem;line-height:1.45;text-wrap:balance}
 
 .song-page h1{font-size:clamp(2.4rem,7vw,4.6rem)}
 .song-page .day-number{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.song-lesson{font:italic 1.3rem/1.5 Georgia,serif;margin:0 0 22px}
+.song-lesson{font:italic 1.3rem/1.5 Georgia,serif;margin:0 0 22px;text-wrap:balance}
 .song-video{margin:0 0 30px}
 .song-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:var(--kid-radius);background:#132a3a}
 .song-video video::cue{font-size:1.1em;background:rgba(13,27,36,.82);color:#f7f4ec}

@@ -42,8 +42,8 @@
       "slug": "christmas",
       "pages": 1,
       "type": 12.5,
-      "bytes": 63924,
-      "source": "80662fa8d7211ae1e0be81597c40c28e419b3b1a6e1eec9774b530e4200a4e62"
+      "bytes": 64097,
+      "source": "865e6f4b0ba4a540db5d01edf6dad53ed0b3caec8855f6a64f4acd30a71ed859"
     },
     {
       "file": "st-stephen.pdf",
@@ -60,8 +60,8 @@
       "slug": "holy-family",
       "pages": 1,
       "type": 12.5,
-      "bytes": 64931,
-      "source": "bc84dbd1e7256ffb47e5145dfafd76bf9a2590a6e9a6b2fa564f60144593e14e"
+      "bytes": 65219,
+      "source": "8b92b44831bce5b717611078470681721fe9e873c23570b48f4a45cb2680775a"
     },
     {
       "file": "holy-innocents.pdf",
@@ -87,8 +87,8 @@
       "slug": "epiphany",
       "pages": 1,
       "type": 12.25,
-      "bytes": 63681,
-      "source": "bf06714ea4be7892b76511c0de4ecbdbb0ad19ae231c5718dd2d3451ff38206e"
+      "bytes": 63852,
+      "source": "f57a0da537526348ad4a9a720069b9c42593d854a6b409b43726ac9d474fd6c0"
     },
     {
       "file": "baptism-of-the-lord.pdf",
@@ -114,8 +114,8 @@
       "slug": "candlemas",
       "pages": 1,
       "type": 12.5,
-      "bytes": 62634,
-      "source": "a44b5348460942c90305f7da783f08a218683511fece3d6db910f416211bfaeb"
+      "bytes": 62811,
+      "source": "3dad77ad55393a07fc719530f72b10270a25b0033047bea5c40658c72682b8ff"
     },
     {
       "file": "ash-wednesday.pdf",
@@ -150,8 +150,8 @@
       "slug": "palm-sunday",
       "pages": 1,
       "type": 10.75,
-      "bytes": 65119,
-      "source": "096dd41f8202b007581101c57672a0ee1e776e7c3f146da089fd35fdeb8e7663"
+      "bytes": 65197,
+      "source": "53ddcbb0ad8ce715473c55e6a63e991a00bd15b0e22d8518edf854a2072018bd"
     },
     {
       "file": "holy-thursday.pdf",
@@ -213,8 +213,8 @@
       "slug": "pentecost",
       "pages": 1,
       "type": 12.25,
-      "bytes": 61616,
-      "source": "d35a3ee20de05bf830ddaff70419754dbc913e0bc69a8742272951a47901b020"
+      "bytes": 61638,
+      "source": "dd74f7c055572e2c58ae294f4101baad4ea6b395a20e5b9164fc14d4636fb54d"
     },
     {
       "file": "trinity-sunday.pdf",
@@ -231,8 +231,8 @@
       "slug": "corpus-christi",
       "pages": 1,
       "type": 12.5,
-      "bytes": 60667,
-      "source": "0716d8c5aad728cd2fdeb86a0a492203dac53bc384b31441e84bfb7139f7ba28"
+      "bytes": 60999,
+      "source": "9edf40904638e59f3dfe4de0ab4f0e5773008004cc6cbdd5f7c2cb2ce1c039df"
     },
     {
       "file": "sts-peter-and-paul.pdf",
@@ -249,8 +249,8 @@
       "slug": "assumption-of-mary",
       "pages": 1,
       "type": 12.5,
-      "bytes": 61846,
-      "source": "1b5506d42d6695d68f487465b3139f59abe03d764e64e56823117a2368d47f5d"
+      "bytes": 61857,
+      "source": "27ca92ef3fed46283ac36017f6cbe9d4700387b720890b2278edcd56850ec5bd"
     },
     {
       "file": "guardian-angels.pdf",
@@ -294,8 +294,8 @@
       "slug": "christ-the-king",
       "pages": 1,
       "type": 12.5,
-      "bytes": 63340,
-      "source": "ab53502f7f143b975888b6f3a93d67ec9e1b7a75bbd95257fabe2a3a6f001b10"
+      "bytes": 63486,
+      "source": "bf951797a13e7df84705edd2d16a31dc7674f7cb9ea01384e1e73c86076e57d9"
     },
     {
       "file": "choir/the-church-year-song.pdf",
@@ -600,8 +600,8 @@
       "slug": "song-planner",
       "pages": 2,
       "type": 9.5,
-      "bytes": 47895,
-      "source": "21ea0743218efb7e25c27b56f30a1cff0275fbf5ebbae40eefa1312a84932506"
+      "bytes": 48387,
+      "source": "b5d35bd52ae52dc099407762300572c870b4ff47df8fb779f0f31a2b40f72295"
     },
     {
       "file": "Choir-Book.pdf",

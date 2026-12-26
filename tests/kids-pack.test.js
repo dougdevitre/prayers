@@ -744,20 +744,24 @@ const forChildren = l => [l.tell, ...l.talk, l.make.title, l.make.need, ...l.mak
       assert.ok(html.includes(`<section class="page " lang="es"`) && html.includes(es.title), p.slug);
     }
   });
-  await test("no list of supplies and no idea for home says a word, or a few, twice in a row, and no idea begins with its label's word in another regular form", () => {
+  await test("no list of supplies and no idea for home says a word, or a few, twice in a row, and no idea begins with its label's verb again, in another form", () => {
     // Punctuation between the two changes nothing: “blue paper, paper”, and “Sing.” before “Sing a carol”. Two things that rightly meet so, such as green paper and paper cups, go in another order.
-    assert.deepStrictEqual(["blue paper, paper, tape", "Sing. Sing a carol", "A strip of blue paper, blue paper", "protecting children. Children can tell", "tell a safe grown-up. Grown-up friends listen"].map(twice),
-      ["paper, paper", "Sing. Sing", "blue paper, blue paper", "children. Children", "grown-up. Grown-up"]);
-    for (const good of ["Paper, crayons, glue, yellow paper", "Paper strips, tape", "Holy, holy, holy! God is love", "Alleluia, alleluia! Jesus is alive"]) assert.strictEqual(twice(good), "", good);
-    // The second idea of each label is another verb, however like the first it begins.
-    for (const [label, same, other] of [["Cantar.", "Canten un villancico", "Elijan un villancico"], ["Cantar.", "¡Canten juntos!", "Cambien la letra"], ["Acoger.", "Acojan a alguien", "Acompañen a alguien"],
-      ["Rezar.", "Recen juntos", "Reserven un rato"], ["Ayunar.", "Ayunen un día", "Ayuden a alguien"], ["Orar.", "Oren juntos", "Ordenen la mesa"], ["Dar.", "Den algo", "Digan gracias"],
-      ["Give.", "Giving a toy away", "Put aside a toy"], ["Pray.", "Prayers at bedtime", "Practice a prayer"]]) {
-      assert.deepStrictEqual([echoes([label, same]), echoes([label, other])], [true, false], `${label} ${same} / ${other}`);
-    }
+    assert.deepStrictEqual(["blue paper, paper, tape", "Sing. Sing a carol", "A strip of blue paper, blue paper", "protecting children. Children can tell", "tell a safe grown-up. Grown-up friends listen", "Saints are holy. Holy people love God"].map(twice),
+      ["paper, paper", "Sing. Sing", "blue paper, blue paper", "children. Children", "grown-up. Grown-up", "holy. Holy"]);
+    for (const good of ["Paper, crayons, glue, yellow paper", "Paper strips, tape", "A pom-pom each, glue", "Holy, holy, holy! God is love", "¡Aleluya! ¡Aleluya!"]) assert.strictEqual(twice(good), "", good);
+    // For each label, an idea that begins with its verb again, and one that begins with another word, however like it.
+    for (const [lang, label, again, other] of [
+      ["es", "Cantar.", "Canten un villancico", "Elijan un villancico"], ["es", "Cantar.", "¡Canten juntos!", "Cambien la letra"], ["es", "Orar.", "Oremos juntos", "Ordenen la mesa"], ["es", "Dar.", "Denle un abrazo a alguien", "Digan gracias"],
+      ["es", "Dar.", "Darle algo a alguien", "De una canasta, saquen un nombre"], ["es", "Ayunar.", "Ayunen un día", "Ayuden a alguien"], ["es", "Acoger.", "Acojan a alguien", "Acompañen a alguien"], ["es", "Rezar.", "Recen juntos", "Recuerden a alguien"],
+      ["es", "Practicar.", "Practiquen un canto", "Preparen un canto"], ["es", "Vencer.", "Venzan el mal con el bien", "Vengan a misa"], ["es", "Distinguir.", "Distingan el bien", "Digan la verdad"], ["es", "Reunirse.", "Reúnanse a la mesa", "Regalen una sonrisa"],
+      ["en", "Give.", "Giving a toy away", "Put aside a toy"], ["en", "Fasting.", "Fast from one treat", "Choose one treat"], ["en", "Pray.", "Prayers at bedtime", "Practice a prayer"], ["en", "Care.", "Caring for a pet", "Carry a bag for someone"]
+    ]) assert.deepStrictEqual([echoes([label, again], lang), echoes([label, other], lang)], [true, false], `${label} ${again} / ${other}`);
     for (const p of packs) {
-      for (const l of p.lessons) assert.strictEqual(twice(l.make.need), "", `${p.slug}, ${l.slug}: ${l.make.need}`);
-      for (const t of p.letters) for (const idea of t.list) assert.ok(!twice(idea.join(" ")) && !echoes(idea), `${p.slug}, ${t.lang}: ${idea.join(" ")}`);
+      for (const l of p.lessons) assert.ok(l.make.need && !twice(l.make.need), `${p.slug}, ${l.slug}: ${l.make.need}`);
+      for (const t of p.letters) {
+        assert.strictEqual(t.list.length, 3, `${p.slug}, ${t.lang}: ${t.listTitle}`);
+        for (const idea of t.list) assert.ok(!twice(idea.join(" ")) && !echoes(idea, t.lang), `${p.slug}, ${t.lang}: ${idea.join(" ")}`);
+      }
     }
   });
   await test("the Christmas lessons tell the children only what is theirs to hear", () => {

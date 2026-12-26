@@ -206,7 +206,7 @@ module.exports = {
       ],
       listTitle: "Tres cosas pequeñas para probar en casa",
       list: [
-        ["Cantar.", "Canten un villancico en familia antes de comer o al acostarse."],
+        ["Cantar.", "Elijan un villancico para compartir en familia antes de comer o al acostarse."],
         ["Ayudar.", "Hagan una pequeña tarea por alguien antes de que nadie se lo pida."],
         ["Acoger.", "Saluden a una persona nueva o inviten a alguien a jugar."]
       ],

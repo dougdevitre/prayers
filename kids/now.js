@@ -40,8 +40,13 @@
   function next(g) {
     var y = today.getFullYear();
     for (var k = 0; k < 2; k++) {
-      var d = feastIn(g.date, y + k), wait = d && (7 - d.getDay()) % 7;
+      var d = feastIn(g.date, y + k), palm = add(easter(y + k), -7);
+      // St. Joseph moves off a Sunday of Lent to Monday, and out of Holy Week to the day before Palm Sunday, as on the flyer.
+      if (g.slug === "st-joseph") d = d >= palm ? add(palm, -1) : d.getDay() ? d : add(d, 1);
+      var wait = d && (7 - d.getDay()) % 7;
       if (d && d < today && wait <= (TO_SUNDAY[g.slug] || 0)) d = add(d, wait);
+      // Epiphany's Sunday, from January 2 to 8, can also come before the day itself.
+      if (g.slug === "epiphany" && today.getDay() === 0 && d > today && d <= add(today, 4)) d = today;
       if (d && d >= today) return d;
     }
     return null;

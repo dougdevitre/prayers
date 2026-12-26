@@ -50,7 +50,7 @@ const SEASONS = {
   "Ordinary Time": { cls: "green", color: "Green", about: "The growing season. Green like plants, because this is when we grow in faith, day by day." },
   "Lent": { cls: "violet", color: "Violet", about: "Forty days to say sorry, give to others and pray. We make room in our hearts for Jesus." },
   "Holy Week": { cls: "red", color: "Red, violet and white", about: "The most important week of the year: Jesus’ last supper, his death on the cross and the quiet wait." },
-  "Easter": { cls: "gold", color: "White and gold", about: "Jesus rose again! Fifty days of alleluias, ending with the Holy Spirit at Pentecost." }
+  "Easter": { cls: "gold", color: "White and gold, red at Pentecost", about: "Jesus rose again! Fifty days of alleluias, ending with the Holy Spirit at Pentecost." }
 };
 // The church year in order, for the seasons page.
 const SEASON_ORDER = ["Advent", "Christmas", "Ordinary Time", "Lent", "Holy Week", "Easter"];

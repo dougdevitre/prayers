@@ -541,7 +541,7 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     for (const [slug] of rows) assert.ok(fs.existsSync(path.join(ROOT, `kids/songs/${slug}.html`)), slug);
     const seasons = [...html.matchAll(/<h3[^>]*>([^<]*) <span>([^<]*)<\/span><\/h3>\s*<ul>(.*?)<\/ul>/gs)];
     assert.deepStrictEqual(seasons.map(m => [m[1], m[2], listed(m[3]).length]), [["Start here", "learn every season’s color", 1], ["Advent", "violet, or purple", 3], ["Christmas", "white and gold", 7], ["Ordinary Time", "winter, green", 2],
-      ["Lent", "violet, or purple", 3], ["Holy Week", "red, violet and white", 4], ["Easter", "white and gold", 4], ["Ordinary Time", "summer and fall, green", 9]]);
+      ["Lent", "violet, or purple", 3], ["Holy Week", "red, violet and white", 4], ["Easter", "white and gold, red at Pentecost", 4], ["Ordinary Time", "summer and fall, green", 9]]);
     // A circle to fill in beside every song, and no more.
     assert.deepStrictEqual([...html.matchAll(/<g fill="#fff"[^>]*>(.*?)<\/g>/gs)].map(m => m[1].split("<circle").length - 1), seasons.map(m => listed(m[3]).length));
   });
@@ -567,26 +567,23 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     const code = read("kids/now.js"), calendar = /<script type="application\/json" id="kids-calendar">(.*?)<\/script>/s.exec(read("kids/index.html"))[1];
     const coming = day => {
       const el = () => ({ kids: [], appendChild(c) { this.kids.push(c); } }), grid = el(), season = el();
-      const box = { querySelector: s => s === ".kid-grid" ? grid : season };
+      const box = { hidden: true, querySelector: s => s === ".kid-grid" ? grid : season };
       const Day = class extends Date { constructor(...a) { super(...(a.length ? a : [day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 9])); } };
       vm.runInNewContext(code, { Date: Day, document: { getElementById: id => id === "kids-calendar" ? { textContent: calendar } : box, createElement: el } });
-      return grid.kids.map(a => [a.href.replace("/kids/songs/", ""), a.kids[1].kids[0].textContent]);
+      return box.hidden ? [] : grid.kids.map(a => [a.href.replace("/kids/songs/", ""), a.kids[1].kids[0].textContent]);
     };
     const later = (day, n) => new Date(day.getTime() + n * 864e5);
     for (let y = 2027; y < 2041; y++) {
       const year = d => new Date(`${d}, ${y} UTC`);
       const days = songs.flatMap(g => [kit.movedDate(g, y) || (/^[A-Z][a-z]+ \d+$/.test(g.date) ? year(g.date) : null), flyer.SUNDAY[g.slug] && flyer.SUNDAY[g.slug](y)].filter(Boolean).map(d => [g.slug, d]));
       assert.ok(days.length >= 30);
-      for (const [slug, day] of days) {
-        // On the page St. Joseph's song keeps March 19. Epiphany's Sunday can come first: its song is up by then, with the days still to go to January 6.
-        if (slug === "st-joseph") continue;
-        const early = slug === "epiphany" && day.getUTCDate() < 6, when = early ? day.getUTCDate() === 5 ? "Tomorrow" : `In ${6 - day.getUTCDate()} days` : "Today";
-        assert.ok(coming(day).some(c => c[0] === slug && c[1] === when), `${slug}, ${day.toISOString().slice(0, 10)}: ${JSON.stringify(coming(day))}`);
-      }
+      for (const [slug, day] of days) assert.ok(coming(day).some(c => c[0] === slug && c[1] === "Today"), `${slug}, ${day.toISOString().slice(0, 10)}: ${JSON.stringify(coming(day))}`);
       for (const slug of Object.keys(flyer.SUNDAY)) {
         const last = [flyer.SUNDAY[slug](y), slug === "epiphany" ? year("January 6") : kit.movedDate(songs.find(g => g.slug === slug), y)].sort((a, b) => b - a)[0];
         assert.ok(!coming(later(last, 1)).some(([s]) => s === slug), `${slug} ${y}: still there on the day after`);
       }
+      // The last days of a year look ahead into the next.
+      assert.ok(coming(year("December 31")).some(c => c.join() === "mary-mother-of-god,Tomorrow"), `December 31, ${y}: ${JSON.stringify(coming(year("December 31")))}`);
     }
   });
   await test("the flyer's code opens the kids pages, and is drawn square for square", () => {
@@ -623,7 +620,7 @@ const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort(
     const runs = kit.pageRuns(pdf)[0], label = runs.find(r => r.text.trim() === "Shared with you by"), box = fields[0].acroField.getWidgets()[0].getRectangle();
     assert.ok(label && box.x > label.x && box.y < label.y && label.y < box.y + box.height, "the field is not beside its label");
     const bare = s => s.replace(/\s+/g, "").replace(/ʼ/g, "’"), words = bare(runs.map(r => r.text).join("")), [, tune] = /such as <i>([^<]*)<\/i>/.exec(of("flyer")[0].html);
-    for (const said of ["Children’s songs for the church year", "Scan to watch and sing prayers.dougdevitre.org/kids 33 videos in English, two to three minutes each.", "Words on screen, and hand motions under each video.", "At home: after each song, fill in its circle."]) assert.ok(words.includes(bare(said)), `“${said}” is not printed`);
+    for (const said of ["Children’s songs for the church year", "Scan to watch and sing prayers.dougdevitre.org/kids 33 videos in English, two to three minutes each.", "Words on screen, and hand motions under each video.", "At home: after each song, fill in its circle.", "To print: words and motions, or words only, on each song’s page; this flyer, and lessons with coloring pages for"]) assert.ok(words.includes(bare(said)), `“${said}” is not printed`);
     assert.ok(songs.every(g => [2, 3].includes(Math.round(g.duration / 60))), "the songs' length");
     assert.ok(songs.some(g => g.tune === tune), `no song is sung to “${tune}”`);
     const links = [], actions = [];

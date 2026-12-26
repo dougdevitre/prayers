@@ -36,7 +36,7 @@ function dayOf(g, year = sheets.PLANNER_YEAR) {
   const date = sheets.movedDate(g, year);
   return date ? `${monthDay(date)}, ${year}` : g.date;
 }
-// The feasts that many parishes, most in the United States among them, keep on a Sunday, and which Sunday it is in a year. Each is marked with a star, and a line below the songs gives the three dates.
+// The feasts that many parishes, most in the United States among them, keep on a Sunday, and which Sunday it is in a year. Each is marked with a star, and a line below the songs gives the three dates. (Where Epiphany’s Sunday is January 7 or 8, next in 2029, those parishes keep the Baptism of the Lord on the Monday after it. The flyer still has the song’s own “Sunday after Epiphany”.)
 const SUNDAY = {
   "epiphany": year => epiphanySunday(year - 1),
   "ascension": year => new Date(easter(year).getTime() + 42 * 864e5),
@@ -93,7 +93,7 @@ const CSS = `
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#fff}
 body{font-family:"Sheet Sans",sans-serif;font-size:${TYPE}pt;line-height:14.25pt;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-main{display:flex;flex-direction:column;width:612pt;height:792pt;padding:36pt 39.6pt 34pt;overflow:hidden}
+main{display:flex;flex-direction:column;width:612pt;height:792pt;padding:33pt 39.6pt 34pt;overflow:hidden}
 h1,h2,h3{font-family:"Sheet Serif",serif;font-weight:600;color:#132a3a}
 h1{margin-top:-7pt;font-size:55pt;line-height:.95;letter-spacing:-.018em;white-space:nowrap}
 a{color:inherit;text-decoration:none}
@@ -130,7 +130,7 @@ function buildHtml(songs, icons, year = sheets.PLANNER_YEAR) {
     const look = LOOK[r.label], c = sheets.colors(r), last = i === all.length - 1;
     if (!look) throw new Error(`${FLYER_FILE}: no picture for ${r.label}`);
     return `<section class="season">${string(c.band, icons[look.icon], r.songs.length, last)}
-<h3>${esc(look.name || r.season)} <span>${esc(look.note || SEASONS[r.season].color.toLowerCase())}</span></h3>
+<h3>${esc(look.name || r.season)} <span>${esc(look.note || SEASONS[r.season].color.replace(/^./, c => c.toLowerCase()))}</span></h3>
 <ul>${r.songs.map(row).join("\n")}</ul></section>`;
   };
   const list = runs(songs), cut = list.findIndex(r => r.season === "Holy Week");
@@ -150,7 +150,7 @@ function buildHtml(songs, icons, year = sheets.PLANNER_YEAR) {
 <div class="cols"><div>${column(list.slice(0, cut))}</div>
 <div>${column(list.slice(cut))}
 <p class="dates">* In many parishes: ${songs.filter(g => SUNDAY[g.slug]).map(g => monthDay(SUNDAY[g.slug](year))).join(", ")}. <br>These and the ${year} dates change every year.</p></div></div></section>
-<p class="also"><b>To listen to:</b> the first prayers children learn. <b>To print:</b> words and motions, or words only in large type, on each song’s page; lessons with coloring pages for ${esc(taught)}, under “For grown-ups.”</p>
+<p class="also"><b>To listen to:</b> the first prayers children learn. <b>To print:</b> words and motions, or words only, on each song’s page; this&nbsp;flyer, and lessons with coloring pages for ${esc(taught)}, under “For grown-ups.”</p>
 <p class="shared"><b>${SHARED}</b><span class="blank" data-field="shared-by" data-kind="text" data-tip="${SHARED}: the name of your church or school" data-size="11"></span><span class="from">From Stand, a free Christian <br>prayer companion on the web</span></p>
 </main></body></html>`;
 }
@@ -167,6 +167,8 @@ function faultsOnPage() {
     if (r.width && r.height && (r.left < edge.left || r.right > edge.right || r.top < edge.top || r.bottom > edge.bottom)) out.push(`${name(e)} runs off the page`);
   }
   if (main.scrollHeight > main.clientHeight + 1) out.push("the page is too full");
+  // A heading may not wrap and keeps its box, so one too long for its line runs on past it.
+  for (const h of main.querySelectorAll("h1,h2,h3")) if (h.scrollWidth > h.clientWidth) out.push(`${name(h)} is too long for its line`);
   const parts = [...main.children].map(e => e.getBoundingClientRect());
   for (let i = 1; i < parts.length; i++) if (parts[i].top < parts[i - 1].bottom - 1) out.push(`${name(main.children[i])} runs into what is above it`);
   // A column keeps its width, so a title and a day too long to share a line run past the end of it.

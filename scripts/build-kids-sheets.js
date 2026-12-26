@@ -412,7 +412,7 @@ function plannerHtml(songs) {
   };
   const body = `<header class="top"><div><p class="kicker">Kids Songs · The Church Year</p><h1>Song planner</h1></div>
 <p class="how"><strong>How to use this:</strong> find the day you are planning for, then open that song at <strong>${SITE}/kids/songs</strong> to watch it and print its two sheets: the leader’s sheet (words and motions) and the choir edition (words only, in large type). The songs are in church-year order: one song for any time, then Advent onward. Length is the length of the video.</p></header>
-<table><thead><tr><th scope="col"></th><th scope="col">Song</th><th scope="col">Day</th><th scope="col">Tune</th><th scope="col">Length</th><th scope="col">What it teaches</th></tr></thead>
+<table><thead><tr><th scope="col"></th><th scope="col">Song</th><th scope="col">Day</th><th scope="col">Tune</th><th scope="col">Length</th><th scope="col">What it is about</th></tr></thead>
 ${runs(songs).map(r => `<tbody style="${VARS(colors(r))}"><tr class="season"><th scope="rowgroup" colspan="6">${esc(r.label)}<span>${r.songs.length} ${r.songs.length === 1 ? "song" : "songs"}</span></th></tr>
 ${r.songs.map(row).join("\n")}</tbody>`).join("\n")}</table>
 <p class="note">Dates marked ${PLANNER_YEAR} are counted from Easter, ${monthDay(require("./build-kids-pack.js").easter(PLANNER_YEAR))}, ${PLANNER_YEAR}, as each song’s day describes. Some places keep a feast on a different day, so check your parish calendar.</p>`;

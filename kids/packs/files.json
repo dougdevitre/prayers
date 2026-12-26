@@ -4,25 +4,25 @@
       "slug": "christmas-season",
       "file": "Christmas-Season-Pack.pdf",
       "pages": 26,
-      "bytes": 491708,
-      "sha256": "cad52eeaa8d313c7d3bb9fa10e175f18cda398b26961905492d962e2ec21a9ec",
-      "source": "efbee5dd41e9c4538551f5daad3ac117aaeec48b6246ee07baf214d911cc8f49"
+      "bytes": 492176,
+      "sha256": "760dd6b2ab3878117dac961f861f25daf0014ae5a2f8b3ef76d9677c33cde465",
+      "source": "a49e94a102798f16526e02010e7264e43882eb3de046ed043253bf05bc0061ff"
     },
     {
       "slug": "lent-holy-week",
       "file": "Lent-and-Holy-Week-Pack.pdf",
       "pages": 26,
-      "bytes": 487785,
-      "sha256": "b2669c8c8b64dc3d0c8987034258b8fbbe6d81e0da71af8b5d5675ab3625ea4f",
-      "source": "0152b38417ba0c563c32cce36294588843a04d61b2a0e8ac27943eab0f22684f"
+      "bytes": 487875,
+      "sha256": "0046436f630b2d9c8fec239696aa36ffcbaa46cbf6a5ef08486d486f3712f597",
+      "source": "874665ce4c10b61b3561d15357f7e49912e6ac33ade91ba35543c6d6af1276b9"
     },
     {
       "slug": "easter-season",
       "file": "Easter-Season-Pack.pdf",
       "pages": 17,
-      "bytes": 321902,
-      "sha256": "54b3fe7587a3100a2dc0a8512e4060798eaf7e0b6cd06220af80346b369469b8",
-      "source": "dceca399e2d998b61cc1dcc4df482e17d491b1654ff3de34b7117dca2f3011b3"
+      "bytes": 321893,
+      "sha256": "d82c0c6737e55c9938511cdced95bd608a96a7bc328b848bb2ba791a7ece4db2",
+      "source": "3894d88f0069e24988c02d9a2193e9802d75ba23c088563b50bcb5d4716507c8"
     }
   ]
 }

@@ -1,4 +1,4 @@
-// Printed song sheets for the kids' area, four kinds, all under kids/sheets/:
+// Printed song sheets for the kids' area, five kinds, all under kids/sheets/:
 //
 //   <slug>.pdf          the leader's sheet: words with each motion beside its
 //                       line, the lesson and "try this". One Letter page where
@@ -13,6 +13,8 @@
 //                       time it comes back.
 //   Song-Planner.pdf    all 33 songs on two landscape pages for whoever plans
 //                       the music: number, title, day, tune, length, lesson.
+//   Kids-Songs-Flyer.pdf  one page to hand to families: a scan code, and all
+//                       33 songs with their days (scripts/build-kids-flyer.js).
 //   Choir-Book.pdf      every choir sheet in one file, in church-year order: a
 //                       cover, a contents page, then each song on a new page
 //                       at the type size of its own sheet, with one run of
@@ -23,7 +25,8 @@
 // "Serif" is read as the generic one and printed in a fallback face.
 // Run after a song's words, motions or lesson change:
 //
-//   npm run build:kids-sheets
+//   npm run build:kids-sheets               → the PDFs whose sources changed
+//   npm run build:kids-sheets -- --force    → every PDF
 //   CHROMIUM_PATH=/path/to/chrome npm run build:kids-sheets
 //
 // The PDFs are committed; Vercel serves them as they are. files.json records
@@ -360,6 +363,9 @@ function choirHtml(g, icons) {
 // ---- The planner: every song on two landscape pages, for whoever chooses
 // the music. Only what kids/songs.json holds: no key, tempo or range.
 const PLANNER_FILE = "Song-Planner.pdf";
+// The year whose dates the planner and the flyer print, for the days that
+// change every year. Once its last one has passed, tests/kids-sheets.test.js
+// asks for the next.
 const PLANNER_YEAR = 2027;
 // The days that move with Easter, as each song's own "date" words them.
 const FROM_EASTER = { "ash-wednesday": -46, "palm-sunday": -7, "holy-thursday": -3, "good-friday": -2, "holy-saturday": -1, "easter-sunday": 0,
@@ -418,6 +424,9 @@ ${r.songs.map(row).join("\n")}</tbody>`).join("\n")}</table>
 <p class="note">Dates marked ${PLANNER_YEAR} are counted from Easter, ${monthDay(require("./build-kids-pack.js").easter(PLANNER_YEAR))}, ${PLANNER_YEAR}, as each song’s day describes. Some places keep a feast on a different day, so check your parish calendar.</p>`;
   return doc("Kids Songs: song planner", pageCss("Kids Songs · Song planner", { size: "11in 8.5in", margin: ".5in .55in .65in" }) + PLANNER_CSS, body);
 }
+
+// ---- The flyer: one page to hand to families (scripts/build-kids-flyer.js).
+const FLYER_FILE = "Kids-Songs-Flyer.pdf";
 
 // ---- Shared by everything below.
 const DIR = path.join(ROOT, "kids", "sheets");
@@ -739,7 +748,8 @@ function sources() {
   return [
     ...songs.map(g => ({ kind: "sheet", slug: g.slug, file: `${g.slug}.pdf`, html: html(g, icons) })),
     ...songs.map(g => ({ kind: "choir", slug: g.slug, file: `choir/${g.slug}.pdf`, html: choirHtml(g, icons) })),
-    { kind: "planner", slug: "song-planner", file: PLANNER_FILE, html: plannerHtml(songs) }
+    { kind: "planner", slug: "song-planner", file: PLANNER_FILE, html: plannerHtml(songs) },
+    { kind: "flyer", slug: "kids-songs-flyer", file: FLYER_FILE, html: require("./build-kids-flyer.js").buildHtml(songs, icons) }
   ];
 }
 const readFiles = () => fs.existsSync(FILES_JSON) ? JSON.parse(fs.readFileSync(FILES_JSON, "utf8")).files : [];
@@ -759,48 +769,82 @@ const FIT = {
 // Sung lines that take more than one line of type at the size now set.
 const wrapped = () => [...document.querySelectorAll(".blk .t, .words .t")].filter(el => el.getBoundingClientRect().height > parseFloat(getComputedStyle(el).lineHeight) * 1.5).length;
 
-async function build() {
+/** The PDF of one source, at the first of its kind's type sizes that fits its pages: { bytes, pages, type }. */
+async function printSheet(page, s) {
   const { PDFDocument } = require("pdf-lib");
-  const browser = await require("playwright").chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-  const files = [];
-  try {
+  await page.setContent(s.html, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  // Print at each size in turn and count the pages: the first that fits wins.
+  let done = null;
+  for (const { pages, sizes, fewestWraps } of FIT[s.kind]) {
+    for (const size of sizes) {
+      await page.evaluate(v => document.documentElement.style.setProperty("--fs", `${v}pt`), size);
+      // The leader's sheets are tagged for a screen reader, as the season packs are: the title and each verse and chorus are headings.
+      const bytes = await page.pdf({ printBackground: true, preferCSSPageSize: true, tagged: s.kind === "sheet" });
+      const count = (await PDFDocument.load(bytes)).getPageCount();
+      if (count > pages) continue;
+      const wraps = fewestWraps ? await page.evaluate(wrapped) : 0;
+      if (!done || wraps < done.wraps) done = { bytes, pages: count, type: size, wraps };
+      if (!wraps) break;
+    }
+    if (done) break;
+  }
+  if (!done) throw new Error(`${s.file}: does not fit its pages at any type size`);
+  return done;
+}
+
+/** Chromium as Playwright starts it: its own, or the one CHROMIUM_PATH names. */
+const startChromium = () => require("playwright").chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+
+/**
+ * Prints every PDF that is not what files.json records (every PDF, with
+ * `force`), and writes files.json. One whose source and size are the recorded
+ * ones is left as it is, and Chromium is started only if something has to be
+ * printed, so on an unchanged tree the build writes nothing. `launch` and
+ * `log` are the tests' way in.
+ */
+async function build({ force = false, launch = startChromium, log = console.log } = {}) {
+  const flyer = require("./build-kids-flyer.js");
+  const before = readFiles(), files = [], printed = new Set();
+  const current = (file, source) => {
+    const was = before.find(f => f.file === file), at = path.join(DIR, file);
+    return !force && was && was.source === source && fs.existsSync(at) && fs.statSync(at).size === was.bytes ? was : null;
+  };
+  let browser, page;
+  const open = async () => {
+    if (page) return page;
+    browser = await launch();
     // 8.5in less the side margins, at 96px an inch: the width a choir sheet prints at, so its lines, which are counted on screen, break there as they will on paper.
-    const page = await browser.newPage({ viewport: { width: Math.round((8.5 - 1.2) * 96), height: 1000 }, colorScheme: "light" });
+    page = await browser.newPage({ viewport: { width: Math.round((8.5 - 1.2) * 96), height: 1000 }, colorScheme: "light" });
     await page.route(/^https?:/, r => r.abort());
     await page.emulateMedia({ media: "print" });
+    return page;
+  };
+  try {
     for (const s of sources()) {
-      await page.setContent(s.html, { waitUntil: "load" });
-      await page.evaluate(() => document.fonts.ready);
-      // Print at each size in turn and count the pages: the first that fits wins.
-      let done = null;
-      for (const { pages, sizes, fewestWraps } of FIT[s.kind]) {
-        for (const size of sizes) {
-          await page.evaluate(v => document.documentElement.style.setProperty("--fs", `${v}pt`), size);
-          // The leader's sheets are tagged for a screen reader, as the season packs are: the title and each verse and chorus are headings.
-          const bytes = await page.pdf({ printBackground: true, preferCSSPageSize: true, tagged: s.kind === "sheet" });
-          const count = (await PDFDocument.load(bytes)).getPageCount();
-          if (count > pages) continue;
-          const wraps = fewestWraps ? await page.evaluate(wrapped) : 0;
-          if (!done || wraps < done.wraps) done = { bytes, pages: count, type: size, wraps };
-          if (!wraps) break;
-        }
-        if (done) break;
-      }
-      if (!done) throw new Error(`${s.file}: does not fit its pages at any type size`);
+      const source = fingerprint(s.html), was = current(s.file, source);
+      if (was) { files.push(was); continue; }
+      const done = s.kind === "flyer" ? { bytes: await flyer.print(await open(), s.html), pages: 1, type: flyer.TYPE } : await printSheet(await open(), s);
       const out = path.join(DIR, s.file);
       fs.mkdirSync(path.dirname(out), { recursive: true });
       fs.writeFileSync(out, done.bytes);
-      files.push({ file: s.file, kind: s.kind, slug: s.slug, pages: done.pages, type: done.type, bytes: done.bytes.length, source: fingerprint(s.html) });
+      files.push({ file: s.file, kind: s.kind, slug: s.slug, pages: done.pages, type: done.type, bytes: done.bytes.length, source });
+      printed.add(s.file);
     }
-    files.push(await buildBook(page, files));
-  } finally { await browser.close(); }
-  fs.writeFileSync(FILES_JSON, JSON.stringify({ files }, null, 2) + "\n");
-  for (const kind of ["sheet", "choir", "planner", "book"]) {
-    const list = files.filter(f => f.kind === kind);
-    console.log(`${kind}: ${list.length} PDF${list.length === 1 ? "" : "s"} (${list.map(f => `${f.slug}:${f.type}pt${f.pages > 1 ? `/${f.pages}pp` : ""}`).join(" ")})`);
+    // The choir book last: it is printed from the choir sheets as they are now fitted.
+    const book = current(BOOK_FILE, bookSource(files).source);
+    if (!book) printed.add(BOOK_FILE);
+    files.push(book || await buildBook(await open(), files));
+  } finally { if (browser) await browser.close(); }
+  const text = JSON.stringify({ files }, null, 2) + "\n";
+  if (!fs.existsSync(FILES_JSON) || fs.readFileSync(FILES_JSON, "utf8") !== text) fs.writeFileSync(FILES_JSON, text);
+  for (const kind of ["sheet", "choir", "planner", "flyer", "book"]) {
+    const list = files.filter(f => f.kind === kind), now = list.filter(f => printed.has(f.file));
+    log(`${kind}: ${list.length} PDF${list.length === 1 ? "" : "s"}, ${now.length || "none"} printed${now.length ? ` (${now.map(f => `${f.slug}:${f.type}pt${f.pages > 1 ? `/${f.pages}pp` : ""}`).join(" ")})` : ""}`);
   }
 }
 
-module.exports = { CSS, LABEL_CSS, ROOM, ROOM_CSS, SHEET_CSS, CHOIR_CSS, SMALLEST, ICON_DISC, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, footType, pageCss, PLANNER_FILE, PLANNER_YEAR, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, addOutline, outlineOf, tagsOf, pageRuns, pageTexts, esc, colors, seasonAndDay, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles };
+module.exports = { CSS, LABEL_CSS, ROOM, ROOM_CSS, SHEET_CSS, CHOIR_CSS, SMALLEST, ICON_DISC, FONTS, SITE, DIR, SINGING, FINISH_REFRAIN, footType, pageCss, PLANNER_FILE, PLANNER_YEAR, FLYER_FILE, BOOK_FILE, BOOK_FRONT, bookPlan, bookSource, bookFaults, bookmarks, addOutline, outlineOf, tagsOf, pageRuns, pageTexts, esc, colors, seasonAndDay, sheetBody, html, choirParts, choirHtml, plannerHtml, movedDate, sources, fingerprint, readFiles, build };
 
-if (require.main === module) build().catch(e => { console.error(e); process.exit(1); });
+// `npm run build:kids-sheets --force`, without the `--`, keeps the flag for npm, which then says so in npm_config_force.
+if (require.main === module) build({ force: process.argv.includes("--force") || process.env.npm_config_force === "true" }).catch(e => { console.error(e); process.exit(1); });

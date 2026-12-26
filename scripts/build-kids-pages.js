@@ -29,7 +29,7 @@ const { prayerBook } = require("../prayerbook.js");
 const { audioManifest } = require("../audio-manifest.js");
 const PACKS = require("./kids-packs.js");
 const { readFiles, fingerprint } = require("./build-kids-pack.js");
-const { PLANNER_FILE, BOOK_FILE, seasonAndDay } = require("./build-kids-sheets.js");
+const { PLANNER_FILE, FLYER_FILE, BOOK_FILE, seasonAndDay } = require("./build-kids-sheets.js");
 const { shareLinks, shareIcons: ICON } = require("../share.js");
 
 const KIDS_MEDIA = "https://prayers-kids-media.vercel.app";
@@ -427,6 +427,11 @@ ${packs.some(p => p.reviewed) ? `      <section class="landing-section">
         ${packs.filter(p => p.reviewed).map(p => `<p>${esc(p.subtitle)}, with a note to send home in English and Spanish.</p>
         ${packLink(p)}`).join("\n        ")}
       </section>\n` : ""}      <section class="landing-section">
+        <h2 class="section-kicker">Share the songs with families</h2>
+        <p>A flyer to hand out or pin up, on one page: a code that opens the songs, all 33 with their days, and a line for the name of your church or school.</p>
+        <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${FLYER_FILE}" download><span aria-hidden="true">⤓</span> Download the flyer (PDF)</a></p>
+      </section>
+      <section class="landing-section">
         <h2 class="section-kicker">Prayer for you, too</h2>
         <p>Stand is a free prayer companion for grown-ups, for the days when worry is loud. <a href="/">Find out about Stand</a>.</p>
       </section>`
@@ -435,7 +440,7 @@ ${packs.some(p => p.reviewed) ? `      <section class="landing-section">
   return paths;
 }
 
-module.exports = { build, KIDS_MEDIA, packLink, runs };
+module.exports = { build, KIDS_MEDIA, SEASONS, packLink, runs };
 
 if (require.main === module) {
   const paths = build({ SITE_URL: (process.env.SITE_URL || "https://prayers.dougdevitre.org").replace(/\/+$/, "") });

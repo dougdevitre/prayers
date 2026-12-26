@@ -604,6 +604,15 @@
       "source": "b5d35bd52ae52dc099407762300572c870b4ff47df8fb779f0f31a2b40f72295"
     },
     {
+      "file": "Kids-Songs-Flyer.pdf",
+      "kind": "flyer",
+      "slug": "kids-songs-flyer",
+      "pages": 1,
+      "type": 11,
+      "bytes": 99644,
+      "source": "a4984c8dc03a9961fce9140f76d2ac2617e47021797db921b3016e6359815625"
+    },
+    {
       "file": "Choir-Book.pdf",
       "kind": "book",
       "slug": "choir-book",

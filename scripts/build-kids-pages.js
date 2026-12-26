@@ -49,7 +49,7 @@ const SEASONS = {
   "Christmas": { cls: "gold", color: "White and gold", about: "Jesus is born! We celebrate God coming to us as a little baby, and the people who welcomed him." },
   "Ordinary Time": { cls: "green", color: "Green", about: "The growing season. Green like plants, because this is when we grow in faith, day by day." },
   "Lent": { cls: "violet", color: "Violet", about: "Forty days to say sorry, give to others and pray. We make room in our hearts for Jesus." },
-  "Holy Week": { cls: "red", color: "Red and violet", about: "The most important week of the year: Jesus’ last supper, his death on the cross and the quiet wait." },
+  "Holy Week": { cls: "red", color: "Red, violet and white", about: "The most important week of the year: Jesus’ last supper, his death on the cross and the quiet wait." },
   "Easter": { cls: "gold", color: "White and gold", about: "Jesus rose again! Fifty days of alleluias, ending with the Holy Spirit at Pentecost." }
 };
 // The church year in order, for the seasons page.
@@ -287,7 +287,7 @@ function build({ SITE_URL, packs = PACKS, files = readFiles(), out = ROOT }) {
           <a class="kid-tile tile-songs" href="/kids/songs"><span class="kid-tile-icon" aria-hidden="true">♪</span><span class="kid-tile-title">Songs</span><span class="kid-tile-text">33 sing-along videos, from Advent to Christ the King.</span></a>
           <a class="kid-tile tile-prayers" href="/kids/prayers"><span class="kid-tile-icon" aria-hidden="true">✦</span><span class="kid-tile-title">Prayers</span><span class="kid-tile-text">The Sign of the Cross, the Our Father, the Hail Mary and more.</span></a>
           <a class="kid-tile tile-year" href="/kids/church-year"><span class="kid-tile-icon" aria-hidden="true">◐</span><span class="kid-tile-title">Church year</span><span class="kid-tile-text">The seasons, their colors and what each one is for.</span></a>
-          <a class="kid-tile tile-grown" href="/kids/for-grown-ups"><span class="kid-tile-icon" aria-hidden="true">☰</span><span class="kid-tile-title">For grown-ups</span><span class="kid-tile-text">How to lead a song at home, in class or at church.</span></a>
+          <a class="kid-tile tile-grown" href="/kids/for-grown-ups"><span class="kid-tile-icon" aria-hidden="true">☰</span><span class="kid-tile-title">For grown-ups</span><span class="kid-tile-text">How to lead a song, with lessons and coloring pages to print.</span></a>
         </div>
       </section>
       <section class="landing-section">
@@ -428,7 +428,7 @@ ${packs.some(p => p.reviewed) ? `      <section class="landing-section">
         ${packLink(p)}`).join("\n        ")}
       </section>\n` : ""}      <section class="landing-section">
         <h2 class="section-kicker">Share the songs with families</h2>
-        <p>A flyer to hand out or pin up, on one page: a code that opens the songs, all 33 with their days, and a line for the name of your church or school.</p>
+        <p>A flyer to hand out or pin up, on one page: a code that opens the songs, all 33 with their days, and a line for the name of your church or school. Type the name in before printing, or write it by hand. You are welcome to print as many as you need.</p>
         <p class="sheet-link"><a class="pill-button" href="/kids/sheets/${FLYER_FILE}" download><span aria-hidden="true">⤓</span> Download the flyer (PDF)</a></p>
       </section>
       <section class="landing-section">

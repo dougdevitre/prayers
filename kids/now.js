@@ -35,9 +35,15 @@
     if (s === "LAST SUNDAY BEFORE ADVENT") return add(advent1(y), -7);
     return null;
   }
+  // Many parishes keep these three on a Sunday: where it comes after the day itself, within so many days, the song stays up until it is over.
+  var TO_SUNDAY = { "epiphany": 2, "ascension": 3, "corpus-christi": 3 };
   function next(g) {
     var y = today.getFullYear();
-    for (var k = 0; k < 2; k++) { var d = feastIn(g.date, y + k); if (d && d >= today) return d; }
+    for (var k = 0; k < 2; k++) {
+      var d = feastIn(g.date, y + k), wait = d && (7 - d.getDay()) % 7;
+      if (d && d < today && wait <= (TO_SUNDAY[g.slug] || 0)) d = add(d, wait);
+      if (d && d >= today) return d;
+    }
     return null;
   }
   function season() {

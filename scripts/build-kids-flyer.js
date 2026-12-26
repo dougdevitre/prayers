@@ -4,43 +4,44 @@
 // fill in once it has been sung; and a line for the name of whoever shares it,
 // a form field to type into before printing or a rule to write on by hand.
 //
-// Titles, seasons and days are read from kids/songs.json. A day that changes
-// from year to year is printed as a date, marked with its year: the song
-// planner's (PLANNER_YEAR in scripts/build-kids-sheets.js), so setting that
-// one year moves both.
+// Titles, seasons and days are read from kids/songs.json. A day that moves
+// with Easter is printed as a date, marked with its year: the song planner's
+// (PLANNER_YEAR in scripts/build-kids-sheets.js), so setting that one year
+// moves both. Every other day is in the song's own words.
 //
 // Printed with the song sheets, by npm run build:kids-sheets, and recorded
 // with them in kids/sheets/files.json. The build fails, saying what, if
-// anything runs off the page or a title meets its day. It has to work on an
-// office printer in black and white: the code and the small type are pure
-// black, since a printer sets navy as a pattern of dots, and no season is
-// known by its color alone.
+// anything runs off the page or a title and its day do not fit on one line. It
+// has to work on an office printer in black and white: the code and the small
+// type are pure black, since a printer sets navy as a pattern of dots, and no
+// season is known by its color alone.
 
+const { PDFDocument } = require("pdf-lib");
 const { addFields } = require("./workbook-form.js");
 const sheets = require("./build-kids-sheets.js");
 const { runs, SEASONS } = require("./build-kids-pages.js");
+const { easter, epiphanySunday } = require("./build-kids-pack.js");
+const PACKS = require("./kids-packs.js");
 
 const { FLYER_FILE } = sheets;
 const TYPE = 11; // the size of its running text, in points
 const TITLE = "Children’s songs for the church year";
 const ADDRESS = `${sheets.SITE}/kids`;
 const SHARED = "Shared with you by";
-const { esc } = sheets;
+const { esc, monthDay } = sheets;
 
 // ---- The days.
-const monthDay = d => d.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
-/** Christ the King: the last Sunday before Advent, which is the first on or after November 20. */
-function christTheKing(year) {
-  const from = new Date(Date.UTC(year, 10, 20));
-  return new Date(from.getTime() + (7 - from.getUTCDay()) % 7 * 864e5);
-}
-/** A song's day as the flyer words it: a date with its year where the date changes every year, and the song's own words where they say it for good. */
+/** A song's day as the flyer words it. */
 function dayOf(g, year = sheets.PLANNER_YEAR) {
-  const date = g.slug === "christ-the-king" ? christTheKing(year) : sheets.movedDate(g, year);
+  const date = sheets.movedDate(g, year);
   return date ? `${monthDay(date)}, ${year}` : g.date;
 }
-// The feasts that many parishes, most in the United States among them, keep on a Sunday: each is marked with a star, and a line below the songs says so.
-const OFTEN_SUNDAY = ["epiphany", "ascension", "corpus-christi"];
+// The feasts that many parishes, most in the United States among them, keep on a Sunday, and which Sunday it is in a year. Each is marked with a star, and a line below the songs gives the three dates.
+const SUNDAY = {
+  "epiphany": year => epiphanySunday(year - 1),
+  "ascension": year => new Date(easter(year).getTime() + 42 * 864e5),
+  "corpus-christi": year => new Date(easter(year).getTime() + 63 * 864e5)
+};
 
 // ---- The scan code: black squares on white, as one drawing so no line shows between them.
 // Its clear edge, four squares wide, is left by the layout.
@@ -64,13 +65,13 @@ function codeSvg() {
 // Both are whole pixels (32 and 18), so the browser rounds nothing and every
 // song stands beside its circle.
 const HEAD = 24, ROW = 13.5, X = 13;
-// Each season's picture, by the name of a song icon, and its color in words.
+// Each season's picture, by the name of a song icon, and its color in words, where the site's own (SEASONS) want more said: the first song sings “purple”.
 const LOOK = {
   "All seasons": { icon: "wheel", name: "Start here", note: "learn every season’s color" },
-  "Advent": { icon: "candle" },
+  "Advent": { icon: "candle", note: "violet, or purple" },
   "Christmas": { icon: "manger" },
   "Ordinary Time · winter": { icon: "juggle", note: "winter, green" },
-  "Lent": { icon: "cross" },
+  "Lent": { icon: "cross", note: "violet, or purple" },
   "Holy Week": { icon: "palm" },
   "Easter": { icon: "tomb" },
   "Ordinary Time · summer and fall": { icon: "bird", note: "summer and fall, green" }
@@ -105,30 +106,31 @@ ul{list-style:none}
 .year{margin-top:22pt;border-top:1pt solid #000;padding-top:5pt}
 .yearhead{display:flex;justify-content:space-between;align-items:baseline}
 .yearhead h2{font-size:17pt;line-height:18.5pt}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:20pt;margin-top:3pt}
-.season{position:relative;padding-left:33pt}
-.string{position:absolute;left:0;top:0;display:block;width:26pt;overflow:visible}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20pt;margin-top:3pt}
+.season{display:grid;grid-template-columns:33pt minmax(0,1fr)}
+.string{grid-row:1/3;display:block;width:26pt;overflow:visible}
 h3{height:${HEAD}pt;padding-top:4.5pt;font-size:14pt;line-height:17pt;white-space:nowrap}
-h3 span{margin-left:3pt;font-family:"Sheet Sans",sans-serif;font-weight:400;font-size:11pt}
+h3 span{margin-left:3pt;font-family:"Sheet Sans",sans-serif;font-weight:400;font-size:11pt;color:#000}
 .season li{display:flex;justify-content:space-between;align-items:baseline;gap:8pt;height:${ROW}pt;line-height:${ROW}pt;white-space:nowrap}
 .season li a{font-family:"Sheet Serif",serif;font-weight:600;font-size:11.5pt}
-.day{position:relative}
-.day sup{position:absolute;left:100%;font-size:11pt;vertical-align:baseline}
-.dates{margin-top:4pt;padding-left:33pt}
+.day sup{display:inline-block;width:0;font-size:11pt;vertical-align:baseline}
+.dates{margin-top:8.25pt;line-height:13.5pt;padding-left:33pt}
 .also{margin-top:6pt;border-top:1pt solid #000;padding-top:4.5pt}
 .shared{display:flex;align-items:flex-end;gap:7pt;margin-top:auto}
 .shared b{flex:none;font-size:11.5pt}
-.blank{flex:1;height:21pt;margin-right:9pt;border-bottom:1pt solid #000}
+.blank{flex:1;height:15pt;margin-right:9pt;border-bottom:1pt solid #000}
 .from{flex:none;font-size:10.5pt;line-height:12.5pt}
 `;
 
 function buildHtml(songs, icons, year = sheets.PLANNER_YEAR) {
-  const row = g => `<li><a href="https://${ADDRESS}/songs/${esc(g.slug)}">${esc(g.title)}</a> <span class="day">${esc(dayOf(g, year))}${OFTEN_SUNDAY.includes(g.slug) ? "<sup>*</sup>" : ""}</span></li>`;
+  // The seasons whose lessons are released, so a pack's release changes this line and the tests ask for the flyer again.
+  const taught = PACKS.filter(p => p.reviewed).flatMap(p => p.seasons).join(", ").replace(/, ([^,]*)$/, " and $1");
+  const row = g => `<li><a href="https://${ADDRESS}/songs/${esc(g.slug)}">${esc(g.title)}</a> <span class="day">${esc(dayOf(g, year))}${SUNDAY[g.slug] ? "<sup>*</sup>" : ""}</span></li>`;
   const season = (r, i, all) => {
     const look = LOOK[r.label], c = sheets.colors(r), last = i === all.length - 1;
     if (!look) throw new Error(`${FLYER_FILE}: no picture for ${r.label}`);
     return `<section class="season">${string(c.band, icons[look.icon], r.songs.length, last)}
-<h3 style="color:${c.ink}">${esc(look.name || r.season)} <span>${esc(look.note || SEASONS[r.season].color.toLowerCase())}</span></h3>
+<h3>${esc(look.name || r.season)} <span>${esc(look.note || SEASONS[r.season].color.toLowerCase())}</span></h3>
 <ul>${r.songs.map(row).join("\n")}</ul></section>`;
   };
   const list = runs(songs), cut = list.findIndex(r => r.season === "Holy Week");
@@ -140,16 +142,16 @@ function buildHtml(songs, icons, year = sheets.PLANNER_YEAR) {
 <section class="scan"><a class="code" href="https://${ADDRESS}">${code}</a>
 <div><h2>Scan to watch and sing</h2>
 <p class="address"><a href="https://${ADDRESS}">${ADDRESS}</a></p>
-<ul class="facts"><li>${songs.length} videos in English, about three minutes each.</li>
+<ul class="facts"><li>${songs.length} videos in English, two to three minutes each.</li>
 <li>Familiar tunes, such as <i>Twinkle, Twinkle, Little Star</i>.</li>
-<li>Words on screen, and a hand motion for every line.</li>
+<li>Words on screen, and hand motions under each video.</li>
 <li>Free. No sign-in, no ads and nothing collected.</li></ul></div></section>
 <section class="year"><div class="yearhead"><h2>What to sing, and when</h2><p>At home: after each song, fill in its circle.</p></div>
 <div class="cols"><div>${column(list.slice(0, cut))}</div>
 <div>${column(list.slice(cut))}
-<p class="dates">Dates marked ${year} change every year. <br>* Kept on a Sunday in many parishes.</p></div></div></section>
-<p class="also"><b>To listen to:</b> the first prayers children learn. <b>To print:</b> words and motions for every song, a choir edition in large type, and lessons with coloring pages for Christmas, Lent and Holy Week.</p>
-<p class="shared"><b>${SHARED}</b><span class="blank" data-field="shared-by" data-kind="text" data-tip="${SHARED}" data-size="11.5"></span><span class="from">From Stand, a free Christian <br>prayer companion on the web</span></p>
+<p class="dates">* In many parishes: ${songs.filter(g => SUNDAY[g.slug]).map(g => monthDay(SUNDAY[g.slug](year))).join(", ")}. <br>These and the ${year} dates change every year.</p></div></div></section>
+<p class="also"><b>To listen to:</b> the first prayers children learn. <b>To print:</b> words and motions, or words only in large type, on each song’s page; lessons with coloring pages for ${esc(taught)}, under “For grown-ups.”</p>
+<p class="shared"><b>${SHARED}</b><span class="blank" data-field="shared-by" data-kind="text" data-tip="${SHARED}: the name of your church or school" data-size="11"></span><span class="from">From Stand, a free Christian <br>prayer companion on the web</span></p>
 </main></body></html>`;
 }
 
@@ -167,14 +169,14 @@ function faultsOnPage() {
   if (main.scrollHeight > main.clientHeight + 1) out.push("the page is too full");
   const parts = [...main.children].map(e => e.getBoundingClientRect());
   for (let i = 1; i < parts.length; i++) if (parts[i].top < parts[i - 1].bottom - 1) out.push(`${name(main.children[i])} runs into what is above it`);
+  // A column keeps its width, so a title and a day too long to share a line run past the end of it.
   for (const li of main.querySelectorAll(".season li")) {
-    const [title, day] = [...li.children].map(e => e.getBoundingClientRect());
-    if (day.left - title.right < 9) out.push(`${name(li)}: the title meets the day`);
+    if (li.lastElementChild.getBoundingClientRect().right > li.getBoundingClientRect().right + 1) out.push(`${name(li)}: the title and the day are too long for one line`);
   }
   return out;
 }
 
-/** Prints the flyer in `page`, a Playwright page, with its form field. Throws, saying what, if the page does not hold it all. */
+/** Prints the flyer in `page`, a Playwright page, with its form field, typed in black like the words beside it. Throws, saying what, if the page does not hold it all. */
 async function print(page, html) {
   await page.setContent(html, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
@@ -185,7 +187,9 @@ async function print(page, html) {
     return { page: 0, name: d.field, kind: d.kind, tip: d.tip, size: Number(d.size), hit: { x: r.left, y: r.top, w: r.width, h: r.height } };
   }));
   const bytes = await page.pdf({ printBackground: true, preferCSSPageSize: true, tagged: true });
-  return Buffer.from(await addFields(bytes, fields));
+  const pdf = await PDFDocument.load(await addFields(bytes, fields), { updateMetadata: false });
+  for (const [i, field] of pdf.getForm().getFields().entries()) field.acroField.setDefaultAppearance(`0 g /Helvetica ${fields[i].size} Tf`);
+  return Buffer.from(await pdf.save({ useObjectStreams: false, updateFieldAppearances: false }));
 }
 
-module.exports = { TYPE, TITLE, ADDRESS, SHARED, christTheKing, dayOf, buildHtml, print };
+module.exports = { TYPE, TITLE, ADDRESS, SHARED, SUNDAY, dayOf, buildHtml, print };

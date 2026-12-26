@@ -71,6 +71,7 @@
 .season-songs a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700}
 .season-songs span{padding-bottom:6px;color:var(--muted);font-size:.85rem}
 .kids-footer .footer-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+.kids-footer p a{color:inherit}
 .kids .eyebrow a{color:inherit;display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 
 .this-week[hidden]{display:none}
@@ -136,8 +137,7 @@
   .song-nav{grid-template-columns:1fr}
   .song-nav-next{grid-column:auto}
   .song-nav-card img{width:84px}
-  .season-jump{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:18px 10px 0;padding-bottom:6px}
-  .season-jump .season-pill{flex:none}
+  .season-jump{justify-content:flex-start;margin:18px 10px 0}
 }
 @media (prefers-reduced-motion:reduce){.kid-tile,.kid-card{transition:none}.kid-tile:hover,.kid-card:hover{transform:none}}
 @media print{
